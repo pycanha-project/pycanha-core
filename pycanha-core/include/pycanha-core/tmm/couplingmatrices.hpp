@@ -19,26 +19,65 @@
 #include <tuple>
 #include <vector>
 
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
+#include "pycanha-core/tmm/couplingsources.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
 
 namespace pycanha {
+
+/// The three blocks of a CouplingMatrices: diffusive-diffusive,
+/// diffusive-boundary and boundary-boundary.
+enum class CouplingBlock : std::uint8_t {
+    dd,
+    db,
+    bb,
+};
 
 class CouplingMatrices {
     friend class Nodes;
     friend class Couplings;
     friend class ThermalNetwork;
+    friend struct CouplingMatricesTestAccess;
 
   public:
+    using SparseRowMatrix = Eigen::SparseMatrix<double, Eigen::RowMajor>;
+    using StorageIndex = SparseRowMatrix::StorageIndex;
+
     // Interface
     [[nodiscard]] inline Index get_num_diff_nodes() const;
     [[nodiscard]] inline Index get_num_bound_nodes() const;
     [[nodiscard]] inline Index get_num_nodes() const;
 
-    // Numerical values. TODO: Make private
-    Eigen::SparseMatrix<double, Eigen::RowMajor> sparse_dd;
-    Eigen::SparseMatrix<double, Eigen::RowMajor> sparse_db;
-    Eigen::SparseMatrix<double, Eigen::RowMajor> sparse_bb;
+    /// The blocks, read only. Only CouplingMatrices and Couplings change
+    /// which couplings they store, so that the source of every stored
+    /// coupling moves with it.
+    [[nodiscard]] const SparseRowMatrix& sparse_dd() const noexcept {
+        return _sparse_dd;
+    }
+    [[nodiscard]] const SparseRowMatrix& sparse_db() const noexcept {
+        return _sparse_db;
+    }
+    [[nodiscard]] const SparseRowMatrix& sparse_bb() const noexcept {
+        return _sparse_bb;
+    }
+    [[nodiscard]] const SparseRowMatrix& sparse(
+        CouplingBlock block) const noexcept;
+
+    /// Who made each stored coupling of a block, see CouplingSources.
+    [[nodiscard]] const CouplingSources& sources(
+        CouplingBlock block) const noexcept;
+
+    /// The compressed storage of one block, with the values writable in
+    /// place and the pattern read only. Valid until the block's structure
+    /// changes. Writing a value this way changes no source.
+    struct BlockStorage {
+        std::span<const StorageIndex> outer;
+        std::span<const StorageIndex> inner;
+        std::span<double> values;
+    };
+    /// Compresses the block first (see compress()).
+    [[nodiscard]] BlockStorage value_storage(CouplingBlock block);
 
     // Constructors
     CouplingMatrices();
@@ -65,6 +104,12 @@ class CouplingMatrices {
     // Get value
     double get_conductor_value_from_idx(Index idx1, Index idx2);
 
+    /// Who made the coupling between internal nodes idx1 and idx2; nullopt
+    /// when it is not stored or an index is invalid. Lays out the sources of
+    /// couplings inserted one at a time first, which compresses the block.
+    [[nodiscard]] std::optional<Origin> get_source_from_idx(Index idx1,
+                                                            Index idx2);
+
     // Set value
     void set_conductor_value_from_idx(Index idx1, Index idx2, double val);
 
@@ -87,8 +132,9 @@ class CouplingMatrices {
     /// Puts the three blocks in compressed storage. Compressing moves the
     /// stored values, so a value pointer taken before it is lost, while one
     /// taken after it stays valid until structure_version() changes: only an
-    /// insertion leaves a block uncompressed again. Does nothing to a block
-    /// already compressed.
+    /// insertion leaves a block uncompressed again. The sources of couplings
+    /// inserted one at a time are laid into place at the same time. Does
+    /// nothing to a block already compressed whose sources are laid out.
     void compress();
 
     /// Changes whenever a coupling is inserted or removed, or the stored
@@ -132,8 +178,11 @@ class CouplingMatrices {
     BulkReport append_couplings(std::span<const CouplingChunk> chunks);
 
   private:
-    using SparseRowMatrix = Eigen::SparseMatrix<double, Eigen::RowMajor>;
-    using StorageIndex = SparseRowMatrix::StorageIndex;
+    SparseRowMatrix _sparse_dd;
+    SparseRowMatrix _sparse_db;
+    SparseRowMatrix _sparse_bb;
+    // One per block, in block order (dd, db, bb).
+    std::array<CouplingSources, 3> _sources;
 
     std::uint64_t _structure_version = 0;
 
@@ -162,7 +211,18 @@ class CouplingMatrices {
     struct BlockEntry {
         StorageIndex row;
         StorageIndex col;
-        std::uint32_t source;
+        std::uint32_t value_id;
+    };
+
+    // The origin of each entry of a bulk call: one for all of them, or one
+    // per entry, read by the entry's position in the value array.
+    struct EntryOrigins {
+        Origin all = Origin::user;
+        std::span<const Origin> each{};
+
+        [[nodiscard]] Origin of(std::uint32_t value_id) const {
+            return each.empty() ? all : each[value_id];
+        }
     };
 
     // How many entries a merge adds to one row.
@@ -176,8 +236,10 @@ class CouplingMatrices {
     // as the rows go by and closes them in finish().
     class Appender {
       public:
-        Appender(SparseRowMatrix& matrix, Index count);
-        void push(StorageIndex row, StorageIndex col, double value) noexcept;
+        Appender(SparseRowMatrix& matrix, CouplingSources& sources,
+                 Index count);
+        void push(StorageIndex row, StorageIndex col, double value,
+                  Origin origin) noexcept;
         void finish() noexcept;
 
       private:
@@ -185,6 +247,7 @@ class CouplingMatrices {
         std::span<StorageIndex> _outer;
         std::span<StorageIndex> _inner;
         std::span<double> _values;
+        std::span<Origin> _origins;
         Index _fill_row{-1};
     };
 
@@ -193,7 +256,7 @@ class CouplingMatrices {
       public:
         BlockAppenders(CouplingMatrices& matrices,
                        const std::array<Index, 3>& counts);
-        void push(const Resolved& resolved, double value);
+        void push(const Resolved& resolved, double value, Origin origin);
         void finish() noexcept;
 
       private:
@@ -206,11 +269,13 @@ class CouplingMatrices {
     // into the block when they do, collected and merged in place otherwise.
     class BulkWriter {
       public:
-        explicit BulkWriter(CouplingMatrices& matrices) noexcept
-            : _matrices(&matrices) {}
+        BulkWriter(CouplingMatrices& matrices,
+                   const EntryOrigins& origins) noexcept
+            : _matrices(&matrices), _origins(origins) {}
         void plan(const Resolved& resolved);
         void open();
-        void put(const Resolved& resolved, double value, std::uint32_t source);
+        void put(const Resolved& resolved, double value,
+                 std::uint32_t value_id);
         // Closes the appends and runs the merges; returns the entries taken.
         // Bumps the structure version once when a coupling that was not
         // stored before is stored.
@@ -227,11 +292,20 @@ class CouplingMatrices {
             std::vector<BlockEntry> pending;
         };
         CouplingMatrices* _matrices;
+        EntryOrigins _origins;
         std::array<Block, 3> _blocks;
     };
 
     // Block 0 is dd, 1 db, 2 bb.
     [[nodiscard]] SparseRowMatrix& block(int block_id) noexcept;
+    [[nodiscard]] CouplingSources& sources_of(int block_id) noexcept;
+    // The block id of one of the three blocks.
+    [[nodiscard]] int block_id_of(const SparseRowMatrix* matrix) const noexcept;
+
+    // Compresses one block and lays out the sources of its pending inserts.
+    // Every path that moves stored entries starts here, so that the sources
+    // are aligned with the values before they move.
+    void compress_block(int block_id);
 
     // Places a pair of internal node indices in its block.
     [[nodiscard]] Resolved resolve(Index first, Index second) const;
@@ -250,34 +324,46 @@ class CouplingMatrices {
 
     // General bulk path: sorts `entries` by (row, col), keeping call order
     // among duplicates, and merges them into the block in place, from the
-    // back, after one growth of the storage. Returns how many couplings it
-    // inserted (the others were already stored).
+    // back, after one growth of the storage, moving the sources with the
+    // values. Returns how many couplings it inserted (the others were
+    // already stored).
     static Index merge_entries(SparseRowMatrix& matrix,
+                               CouplingSources& sources,
                                std::vector<BlockEntry>& entries,
                                std::span<const double> values,
-                               CouplingMerge merge, BulkReport& report);
+                               const EntryOrigins& origins, CouplingMerge merge,
+                               BulkReport& report);
     static void sort_entries(std::vector<BlockEntry>& entries, Index rows);
     [[nodiscard]] static std::vector<RowGrowth> count_growth(
         SparseRowMatrix& matrix, std::span<const BlockEntry> entries,
         BulkReport& report);
     // Merges one row's sorted entries with its stored ones, writing from
     // `write` down; returns where the row now starts.
-    static Index merge_row(SparseRowMatrix& matrix,
+    static Index merge_row(SparseRowMatrix& matrix, std::span<Origin> stored,
                            std::span<const BlockEntry> row_entries,
-                           std::span<const double> values, CouplingMerge merge,
+                           std::span<const double> values,
+                           const EntryOrigins& origins, CouplingMerge merge,
                            Index old_begin, Index old_end, Index write);
 
-    // Moves every stored entry to its new (row, col) under two monotone maps
-    // (old index -> new index, -1 to drop it; an empty map is the identity)
-    // and resizes the block. The values are never copied, only compacted.
     // Rebuilds the three blocks for a new node order that may move nodes
     // across blocks (old_to_new over all internal indices, old_diff_count
     // diffusive nodes before, diff_count and bound_count after).
     void reorder(std::span<const Index> old_to_new, Index old_diff_count,
                  Index diff_count, Index bound_count);
 
-    static void remap(SparseRowMatrix& matrix, std::span<const Index> row_map,
-                      std::span<const Index> col_map, Index rows, Index cols);
+    // Moves every stored entry of a block to its new (row, col) under two
+    // monotone maps (old index -> new index, -1 to drop it; an empty map is
+    // the identity) and resizes the block. The values and their sources are
+    // never copied, only compacted.
+    void remap_block(int block_id, std::span<const Index> row_map,
+                     std::span<const Index> col_map, Index rows, Index cols);
+
+    // Sizes a block to rows x cols. Growing (nodes appended at the end of
+    // their block) adds empty rows and columns in place and moves nothing;
+    // shrinking drops the entries outside, with their sources.
+    void resize_block(int block_id, Index rows, Index cols);
+    // Sizes the three blocks to the counts of nodes.
+    void resize_blocks(Index diff_count, Index bound_count);
 
     static void _move_node(Index to_idx, Index from_idx);
 

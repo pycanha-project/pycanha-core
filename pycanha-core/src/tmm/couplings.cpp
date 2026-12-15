@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "pycanha-core/globals.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/coupling.hpp"
 #include "pycanha-core/tmm/couplingmatrices.hpp"
@@ -46,16 +47,6 @@ namespace {
 [[nodiscard]] std::uint64_t replaced_structure_version(
     std::uint64_t old_version, const CouplingMatrices& replacement) noexcept {
     return std::max(old_version, replacement.structure_version()) + 1U;
-}
-
-template <typename SparseMatrix>
-void ensure_sparse_dimensions(SparseMatrix& matrix, Index rows, Index cols) {
-    // Nodes appended at the end of their block only add empty rows and
-    // columns, which a conservative resize adds in place; the stored entries
-    // do not move.
-    if (matrix.rows() != rows || matrix.cols() != cols) {
-        matrix.conservativeResize(rows, cols);
-    }
 }
 
 }  // namespace
@@ -141,6 +132,25 @@ const CouplingMatrices& Couplings::get_coupling_matrices() const noexcept {
 CouplingMatrices& Couplings::get_coupling_matrices() noexcept {
     synchronize_structure();
     return _matrices;
+}
+
+std::optional<Origin> Couplings::source(Index node_num_1, Index node_num_2) {
+    const auto indices = get_indices_from_node_numbers(node_num_1, node_num_2);
+    if (!indices.has_value()) {
+        return std::nullopt;
+    }
+    return _matrices.get_source_from_idx(indices->first, indices->second);
+}
+
+std::optional<Origin> Couplings::source(NodeNum node_num_1, NodeNum node_num_2,
+                                        SubmodelId submodel_1,
+                                        SubmodelId submodel_2) {
+    const auto indices = get_indices_from_node_numbers(node_num_1, node_num_2,
+                                                       submodel_1, submodel_2);
+    if (!indices.has_value()) {
+        return std::nullopt;
+    }
+    return _matrices.get_source_from_idx(indices->first, indices->second);
 }
 
 double Couplings::get_coupling_value(Index node_num_1, Index node_num_2) {
@@ -477,12 +487,10 @@ void Couplings::synchronize_structure() {
         return;
     }
 
-    const auto diff_count = to_idx(_nodes->_diff_node_keys.size());
-    const auto bound_count = to_idx(_nodes->_bound_node_keys.size());
-
-    ensure_sparse_dimensions(_matrices.sparse_dd, diff_count, diff_count);
-    ensure_sparse_dimensions(_matrices.sparse_db, diff_count, bound_count);
-    ensure_sparse_dimensions(_matrices.sparse_bb, bound_count, bound_count);
+    // Nodes appended at the end of their block only add empty rows and
+    // columns: the stored couplings do not move.
+    _matrices.resize_blocks(to_idx(_nodes->_diff_node_keys.size()),
+                            to_idx(_nodes->_bound_node_keys.size()));
     _synced_version = _nodes->structure_version();
 }
 
@@ -493,17 +501,15 @@ void Couplings::remap_nodes(char type, std::span<const Index> old_to_new) {
     const auto bound_count = to_idx(_nodes->_bound_node_keys.size());
     const std::span<const Index> identity;
     if (type == 'D') {
-        CouplingMatrices::remap(_matrices.sparse_dd, old_to_new, old_to_new,
-                                diff_count, diff_count);
-        CouplingMatrices::remap(_matrices.sparse_db, old_to_new, identity,
-                                diff_count, bound_count);
-        ensure_sparse_dimensions(_matrices.sparse_bb, bound_count, bound_count);
+        _matrices.remap_block(0, old_to_new, old_to_new, diff_count,
+                              diff_count);
+        _matrices.remap_block(1, old_to_new, identity, diff_count, bound_count);
+        _matrices.resize_block(2, bound_count, bound_count);
     } else {
-        ensure_sparse_dimensions(_matrices.sparse_dd, diff_count, diff_count);
-        CouplingMatrices::remap(_matrices.sparse_db, identity, old_to_new,
-                                diff_count, bound_count);
-        CouplingMatrices::remap(_matrices.sparse_bb, old_to_new, old_to_new,
-                                bound_count, bound_count);
+        _matrices.resize_block(0, diff_count, diff_count);
+        _matrices.remap_block(1, identity, old_to_new, diff_count, bound_count);
+        _matrices.remap_block(2, old_to_new, old_to_new, bound_count,
+                              bound_count);
     }
     _matrices.note_structure_change();
     _synced_version = _nodes->structure_version();
@@ -586,7 +592,9 @@ BulkReport Couplings::add_couplings_impl(std::span<const double> values,
         return resolved;
     };
 
-    CouplingMatrices::BulkWriter writer(_matrices);
+    // Every coupling of a bulk call is the user's.
+    CouplingMatrices::BulkWriter writer(_matrices,
+                                        CouplingMatrices::EntryOrigins{});
     for (std::size_t entry = 0; entry < count; ++entry) {
         const auto resolved = resolve(entry, /*first_pass=*/true);
         if (resolved.block_id >= 0) {
@@ -994,9 +1002,9 @@ Couplings::CouplingArrays Couplings::to_arrays() {
         std::tuple<const Eigen::SparseMatrix<double, Eigen::RowMajor>*,
                    std::span<const NodeNum>, std::span<const NodeNum>>,
         3>
-        blocks{{{&_matrices.sparse_dd, diff, diff},
-                {&_matrices.sparse_db, diff, bound},
-                {&_matrices.sparse_bb, bound, bound}}};
+        blocks{{{&_matrices.sparse_dd(), diff, diff},
+                {&_matrices.sparse_db(), diff, bound},
+                {&_matrices.sparse_bb(), bound, bound}}};
     std::size_t entry = 0U;
     for (const auto& [matrix, rows, cols] : blocks) {
         for (Index row = 0; row < matrix->outerSize(); ++row) {
@@ -1031,9 +1039,9 @@ Couplings::CouplingArraysSm Couplings::to_arrays_sm() {
         std::tuple<const Eigen::SparseMatrix<double, Eigen::RowMajor>*,
                    std::span<const NodeKey>, std::span<const NodeKey>>,
         3>
-        blocks{{{&_matrices.sparse_dd, diff, diff},
-                {&_matrices.sparse_db, diff, bound},
-                {&_matrices.sparse_bb, bound, bound}}};
+        blocks{{{&_matrices.sparse_dd(), diff, diff},
+                {&_matrices.sparse_db(), diff, bound},
+                {&_matrices.sparse_bb(), bound, bound}}};
     for (const auto& [matrix, rows, cols] : blocks) {
         for (Index row = 0; row < matrix->outerSize(); ++row) {
             const NodeKey row_key = rows[to_sizet(row)];
@@ -1131,7 +1139,7 @@ std::optional<std::pair<Index, Index>> Couplings::get_indices_from_node_numbers(
     return std::pair<Index, Index>{*idx1, *idx2};
 }
 
-std::tuple<Index, Index, Eigen::SparseMatrix<double, Eigen::RowMajor>*>
+std::tuple<Index, Index, const Eigen::SparseMatrix<double, Eigen::RowMajor>*>
 Couplings::get_indices_and_sparse_from_node_numbers(Index node_num_1,
                                                     Index node_num_2) {
     const auto indices = get_indices_from_node_numbers(node_num_1, node_num_2);
@@ -1141,18 +1149,15 @@ Couplings::get_indices_and_sparse_from_node_numbers(Index node_num_1,
 
     auto sp_idx1 = indices->first;
     auto sp_idx2 = indices->second;
-    auto* sparse_ptr =
-        static_cast<Eigen::SparseMatrix<double, Eigen::RowMajor>*>(nullptr);
-
-    const auto num_diff_nodes = _matrices.sparse_dd.rows();
-
+    const auto num_diff_nodes = _matrices.sparse_dd().rows();
+    const Eigen::SparseMatrix<double, Eigen::RowMajor>* sparse_ptr =
+        &_matrices.sparse_bb();
     if (sp_idx2 < num_diff_nodes) {
-        sparse_ptr = &_matrices.sparse_dd;
+        sparse_ptr = &_matrices.sparse_dd();
     } else if (sp_idx1 < num_diff_nodes) {
-        sparse_ptr = &_matrices.sparse_db;
+        sparse_ptr = &_matrices.sparse_db();
         sp_idx2 -= num_diff_nodes;
     } else {
-        sparse_ptr = &_matrices.sparse_bb;
         sp_idx1 -= num_diff_nodes;
         sp_idx2 -= num_diff_nodes;
     }

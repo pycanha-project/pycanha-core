@@ -298,6 +298,8 @@ std::string_view to_string(Origin origin) noexcept {
             return "steptas_gmm_reader";
         case Origin::orbital_loads:
             return "orbital_loads";
+        case Origin::radiative:
+            return "radiative";
     }
     return "unknown";
 }

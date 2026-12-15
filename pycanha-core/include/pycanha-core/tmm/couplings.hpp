@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "pycanha-core/globals.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/coupling.hpp"
 #include "pycanha-core/tmm/couplingmatrices.hpp"
@@ -82,6 +83,11 @@ class Couplings {
 
     [[nodiscard]] bool coupling_exists(Index node_num_1, Index node_num_2);
 
+    /// Who made the coupling between two nodes; nullopt when it is not
+    /// stored or a node is unknown.
+    [[nodiscard]] std::optional<Origin> source(Index node_num_1,
+                                               Index node_num_2);
+
     // The same for nodes of submodels: the submodel of each node comes after
     // the other arguments, in node order.
     [[nodiscard]] double get_coupling_value(NodeNum node_num_1,
@@ -116,6 +122,10 @@ class Couplings {
     [[nodiscard]] bool coupling_exists(NodeNum node_num_1, NodeNum node_num_2,
                                        SubmodelId submodel_1,
                                        SubmodelId submodel_2);
+    [[nodiscard]] std::optional<Origin> source(NodeNum node_num_1,
+                                               NodeNum node_num_2,
+                                               SubmodelId submodel_1,
+                                               SubmodelId submodel_2);
 
     /// The coupling stored at position @p cidx. Throws std::logic_error when
     /// one of its nodes belongs to a submodel: use
@@ -295,8 +305,8 @@ class Couplings {
     [[nodiscard]] static std::optional<std::pair<Index, Index>> ordered_pair(
         Index idx1, Index idx2);
 
-    [[nodiscard]] std::tuple<Index, Index,
-                             Eigen::SparseMatrix<double, Eigen::RowMajor>*>
+    [[nodiscard]] std::tuple<
+        Index, Index, const Eigen::SparseMatrix<double, Eigen::RowMajor>*>
     get_indices_and_sparse_from_node_numbers(Index node_num_1,
                                              Index node_num_2);
 

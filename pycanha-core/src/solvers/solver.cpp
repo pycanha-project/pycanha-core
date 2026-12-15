@@ -138,12 +138,12 @@ Solver::Solver(std::shared_ptr<ThermalMathematicalModel> tmm_shptr,
       tnw(tmm.network()),
       ltcs(tnw.conductive_matrices()),
       rtcs(tnw.radiative_matrices()),
-      KLdd(ltcs.sparse_dd),
-      KLdb(ltcs.sparse_db),
-      KLbb(ltcs.sparse_bb),
-      KRdd(rtcs.sparse_dd),
-      KRdb(rtcs.sparse_db),
-      KRbb(rtcs.sparse_bb),
+      KLdd(ltcs.sparse_dd()),
+      KLdb(ltcs.sparse_db()),
+      KLbb(ltcs.sparse_bb()),
+      KRdd(rtcs.sparse_dd()),
+      KRdb(rtcs.sparse_db()),
+      KRbb(rtcs.sparse_bb()),
       T(nullptr, Index{0}),
       Td(nullptr, Index{0}),
       Tb(nullptr, Index{0}),
@@ -237,13 +237,8 @@ void Solver::initialize_common(bool log_warnings) {
     }
     _initialized_structure = tmm.structure_versions();
 
-    KLdd.makeCompressed();
-    KLdb.makeCompressed();
-    KLbb.makeCompressed();
-
-    KRdd.makeCompressed();
-    KRdb.makeCompressed();
-    KRbb.makeCompressed();
+    ltcs.compress();
+    rtcs.compress();
 
     auto& nodes = tmm.nodes();
     N = nodes.num_nodes();

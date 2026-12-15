@@ -2,9 +2,11 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
 
 #include "pycanha-core/globals.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/coupling.hpp"
 #include "pycanha-core/tmm/couplings.hpp"
@@ -32,6 +34,10 @@ class RadiativeCouplings {
     [[nodiscard]] double* get_coupling_value_ref(Index node_num_1,
                                                  Index node_num_2);
 
+    /// Who made the coupling between two nodes, see Couplings::source.
+    [[nodiscard]] std::optional<Origin> source(Index node_num_1,
+                                               Index node_num_2);
+
     // The same for nodes of submodels: the submodel of each node comes after
     // the other arguments, in node order.
     void add_coupling(NodeNum node_num_1, NodeNum node_num_2, double value,
@@ -47,6 +53,10 @@ class RadiativeCouplings {
                                                  NodeNum node_num_2,
                                                  SubmodelId submodel_1,
                                                  SubmodelId submodel_2);
+    [[nodiscard]] std::optional<Origin> source(NodeNum node_num_1,
+                                               NodeNum node_num_2,
+                                               SubmodelId submodel_1,
+                                               SubmodelId submodel_2);
 
     /// Bulk insertion by node number, see Couplings::add_couplings. The
     /// default merge overwrites, as add_coupling does.

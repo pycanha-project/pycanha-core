@@ -2,10 +2,12 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
 #include <utility>
 
 #include "pycanha-core/globals.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/coupling.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
@@ -28,6 +30,18 @@ void RadiativeCouplings::add_coupling(const Coupling& coupling) {
 void RadiativeCouplings::set_coupling_value(Index node_num_1, Index node_num_2,
                                             double value) {
     _couplings.set_coupling_value(node_num_1, node_num_2, value);
+}
+
+std::optional<Origin> RadiativeCouplings::source(Index node_num_1,
+                                                 Index node_num_2) {
+    return _couplings.source(node_num_1, node_num_2);
+}
+
+std::optional<Origin> RadiativeCouplings::source(NodeNum node_num_1,
+                                                 NodeNum node_num_2,
+                                                 SubmodelId submodel_1,
+                                                 SubmodelId submodel_2) {
+    return _couplings.source(node_num_1, node_num_2, submodel_1, submodel_2);
 }
 
 double RadiativeCouplings::get_coupling_value(Index node_num_1,

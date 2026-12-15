@@ -186,13 +186,14 @@ class Solver {
     CouplingMatrices& ltcs;
     CouplingMatrices& rtcs;
 
-    SpMatRow& KLdd;
-    SpMatRow& KLdb;
-    SpMatRow& KLbb;
+    // The coupling blocks, read only: only the coupling classes change them.
+    const SpMatRow& KLdd;
+    const SpMatRow& KLdb;
+    const SpMatRow& KLbb;
 
-    SpMatRow& KRdd;
-    SpMatRow& KRdb;
-    SpMatRow& KRbb;
+    const SpMatRow& KRdd;
+    const SpMatRow& KRdb;
+    const SpMatRow& KRbb;
 
     WrappVectorXd T;
     WrappVectorXd Td;

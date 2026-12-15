@@ -49,14 +49,14 @@ struct RowStorage {
     std::span<double> values;
 };
 
-RowStorage storage_of(SparseMatrix& matrix) {
-    const auto stored = static_cast<std::size_t>(matrix.nonZeros());
-    return {
-        .outer = std::span<const SparseIndex>(
-            matrix.outerIndexPtr(),
-            static_cast<std::size_t>(matrix.outerSize()) + 1U),
-        .inner = std::span<const SparseIndex>(matrix.innerIndexPtr(), stored),
-        .values = std::span<double>(matrix.valuePtr(), stored)};
+// Only the values of a block are written: its pattern, and so the source of
+// each coupling, stays as it is.
+RowStorage storage_of(CouplingMatrices& matrices, CouplingBlock block) {
+    const CouplingMatrices::BlockStorage storage =
+        matrices.value_storage(block);
+    return {.outer = storage.outer,
+            .inner = storage.inner,
+            .values = storage.values};
 }
 
 // Writes the trace entries of one row, `cols` (block columns are `cols` minus
@@ -161,9 +161,9 @@ SparseMatrix pattern_union(std::span<const SparseMatrix* const> traces,
 
 SplitResult split_into_slots(const SparseMatrix& trace,
                              CouplingMatrices& matrices) {
-    SparseMatrix& dd = matrices.sparse_dd;
-    SparseMatrix& db = matrices.sparse_db;
-    SparseMatrix& bb = matrices.sparse_bb;
+    const SparseMatrix& dd = matrices.sparse_dd();
+    const SparseMatrix& db = matrices.sparse_db();
+    const SparseMatrix& bb = matrices.sparse_bb();
     const Index nd = dd.rows();
     const Index num_nodes = nd + db.cols();
     if (trace.rows() != num_nodes || !trace.isCompressed() ||
@@ -175,9 +175,9 @@ SplitResult split_into_slots(const SparseMatrix& trace,
 
     SplitResult result;
     std::vector<Triplet> overflow;
-    const RowStorage dd_rows = storage_of(dd);
-    const RowStorage db_rows = storage_of(db);
-    const RowStorage bb_rows = storage_of(bb);
+    const RowStorage dd_rows = storage_of(matrices, CouplingBlock::dd);
+    const RowStorage db_rows = storage_of(matrices, CouplingBlock::db);
+    const RowStorage bb_rows = storage_of(matrices, CouplingBlock::bb);
     const auto stored = static_cast<std::size_t>(trace.nonZeros());
     const std::span<const SparseIndex> outer(
         trace.outerIndexPtr(), static_cast<std::size_t>(num_nodes) + 1U);
