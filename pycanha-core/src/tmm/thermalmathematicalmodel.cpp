@@ -20,6 +20,7 @@
 #include "pycanha-core/globals.hpp"
 #include "pycanha-core/parameters/entity.hpp"
 #include "pycanha-core/parameters/formulas.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/parameters/parameters.hpp"
 #include "pycanha-core/solvers/solver_registry.hpp"
 #include "pycanha-core/thermaldata/thermaldata.hpp"
@@ -708,16 +709,16 @@ void ThermalMathematicalModel::renumber(std::span<const NodeKey> new_keys,
 
 BulkReport ThermalMathematicalModel::add_conductive_couplings(
     std::span<const NodeNum> node_nums_1, std::span<const NodeNum> node_nums_2,
-    std::span<const double> values, CouplingMerge merge) {
+    std::span<const double> values, CouplingMerge merge, Origin source) {
     return conductive_couplings().add_couplings(node_nums_1, node_nums_2,
-                                                values, merge);
+                                                values, merge, source);
 }
 
 BulkReport ThermalMathematicalModel::add_radiative_couplings(
     std::span<const NodeNum> node_nums_1, std::span<const NodeNum> node_nums_2,
-    std::span<const double> values, CouplingMerge merge) {
+    std::span<const double> values, CouplingMerge merge, Origin source) {
     return radiative_couplings().add_couplings(node_nums_1, node_nums_2, values,
-                                               merge);
+                                               merge, source);
 }
 
 void ThermalMathematicalModel::add_conductive_coupling(Index node_num_1,
@@ -735,35 +736,39 @@ void ThermalMathematicalModel::add_radiative_coupling(Index node_num_1,
 BulkReport ThermalMathematicalModel::add_conductive_couplings(
     std::span<const NodeNum> node_nums_1, std::span<const NodeNum> node_nums_2,
     std::span<const double> values, CouplingMerge merge, SubmodelId submodel_1,
-    SubmodelId submodel_2) {
-    return conductive_couplings().add_couplings(
-        node_nums_1, node_nums_2, values, merge, submodel_1, submodel_2);
+    SubmodelId submodel_2, Origin source) {
+    return conductive_couplings().add_couplings(node_nums_1, node_nums_2,
+                                                values, merge, submodel_1,
+                                                submodel_2, source);
 }
 
 BulkReport ThermalMathematicalModel::add_conductive_couplings(
     std::span<const NodeNum> node_nums_1, std::span<const NodeNum> node_nums_2,
     std::span<const double> values, CouplingMerge merge,
     std::span<const SubmodelId> submodels_1,
-    std::span<const SubmodelId> submodels_2) {
-    return conductive_couplings().add_couplings(
-        node_nums_1, node_nums_2, values, merge, submodels_1, submodels_2);
+    std::span<const SubmodelId> submodels_2, Origin source) {
+    return conductive_couplings().add_couplings(node_nums_1, node_nums_2,
+                                                values, merge, submodels_1,
+                                                submodels_2, source);
 }
 
 BulkReport ThermalMathematicalModel::add_radiative_couplings(
     std::span<const NodeNum> node_nums_1, std::span<const NodeNum> node_nums_2,
     std::span<const double> values, CouplingMerge merge, SubmodelId submodel_1,
-    SubmodelId submodel_2) {
+    SubmodelId submodel_2, Origin source) {
     return radiative_couplings().add_couplings(node_nums_1, node_nums_2, values,
-                                               merge, submodel_1, submodel_2);
+                                               merge, submodel_1, submodel_2,
+                                               source);
 }
 
 BulkReport ThermalMathematicalModel::add_radiative_couplings(
     std::span<const NodeNum> node_nums_1, std::span<const NodeNum> node_nums_2,
     std::span<const double> values, CouplingMerge merge,
     std::span<const SubmodelId> submodels_1,
-    std::span<const SubmodelId> submodels_2) {
+    std::span<const SubmodelId> submodels_2, Origin source) {
     return radiative_couplings().add_couplings(node_nums_1, node_nums_2, values,
-                                               merge, submodels_1, submodels_2);
+                                               merge, submodels_1, submodels_2,
+                                               source);
 }
 
 void ThermalMathematicalModel::add_conductive_coupling(NodeNum node_num_1,
@@ -987,6 +992,7 @@ void ThermalMathematicalModel::internal_callback_transient_after_timestep() {
 void ThermalMathematicalModel::associate_resources() {
     _formulas_shptr->associate(_network, _parameters_shptr);
     _thermal_data_shptr->associate(_network);
+    _network->link_formulas(_formulas_shptr);
 }
 
 void ThermalMathematicalModel::initialize_internal_time_parameter() {

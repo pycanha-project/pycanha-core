@@ -1,7 +1,9 @@
 #pragma once
 
 #include <Eigen/Sparse>
+#include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <memory>
 #include <optional>
@@ -19,6 +21,9 @@
 #include "pycanha-core/tmm/submodels.hpp"
 
 namespace pycanha {
+
+class Formulas;
+enum class EntityType : std::uint8_t;
 
 /// A coupling between two nodes of any submodel.
 struct CouplingSm {
@@ -76,6 +81,14 @@ class Couplings {
     void add_coupling(Index node_num_1, Index node_num_2, double value);
     void add_coupling(const Coupling& coupling);
 
+    /// The address of the stored value of a coupling; nullptr when it is not
+    /// stored. For the library and for advanced users: nothing checks what
+    /// is done with it. It stays valid from the solver's initialize(), which
+    /// puts the couplings in compressed storage, until a coupling is inserted
+    /// or removed or the nodes change, which also makes the solver need
+    /// initialize() again. Before initialize(), any call that compresses the
+    /// couplings may move the value it points to: an insertion, compress(), a
+    /// bulk call, source(), or generated formulas added on couplings.
     [[nodiscard]] double* get_coupling_value_ref(Index node_num_1,
                                                  Index node_num_2);
     [[nodiscard]] IntAddress get_coupling_value_address(Index node_num_1,
@@ -154,47 +167,59 @@ class Couplings {
      * O(stored + k). A coupling that already exists, or that the call gives
      * more than once, is resolved by @p merge.
      *
+     * @p source says who writes. It may write the new couplings and those
+     * whose source does not outrank it (user over file over generated), and
+     * becomes their source; the value that was there is gone. The other
+     * couplings keep their value and are counted in BulkReport::kept.
+     *
      * Pointers into the coupling values (get_coupling_value_ref) are
      * invalidated.
      */
     BulkReport add_couplings(std::span<const NodeNum> node_nums_1,
                              std::span<const NodeNum> node_nums_2,
                              std::span<const double> values,
-                             CouplingMerge merge = CouplingMerge::OVERWRITE);
+                             CouplingMerge merge = CouplingMerge::OVERWRITE,
+                             Origin source = Origin::user);
     /// The same, reading 32-bit node numbers in place.
     BulkReport add_couplings(std::span<const std::int32_t> node_nums_1,
                              std::span<const std::int32_t> node_nums_2,
                              std::span<const double> values,
-                             CouplingMerge merge = CouplingMerge::OVERWRITE);
+                             CouplingMerge merge = CouplingMerge::OVERWRITE,
+                             Origin source = Origin::user);
     /// The same for nodes of submodels: one submodel for each end of every
     /// coupling, or one per coupling and end (arrays as long as the values).
     BulkReport add_couplings(std::span<const NodeNum> node_nums_1,
                              std::span<const NodeNum> node_nums_2,
                              std::span<const double> values,
                              CouplingMerge merge, SubmodelId submodel_1,
-                             SubmodelId submodel_2);
+                             SubmodelId submodel_2,
+                             Origin source = Origin::user);
     BulkReport add_couplings(std::span<const NodeNum> node_nums_1,
                              std::span<const NodeNum> node_nums_2,
                              std::span<const double> values,
                              CouplingMerge merge,
                              std::span<const SubmodelId> submodels_1,
-                             std::span<const SubmodelId> submodels_2);
+                             std::span<const SubmodelId> submodels_2,
+                             Origin source = Origin::user);
     BulkReport add_couplings(std::span<const std::int32_t> node_nums_1,
                              std::span<const std::int32_t> node_nums_2,
                              std::span<const double> values,
                              CouplingMerge merge, SubmodelId submodel_1,
-                             SubmodelId submodel_2);
+                             SubmodelId submodel_2,
+                             Origin source = Origin::user);
     BulkReport add_couplings(std::span<const std::int32_t> node_nums_1,
                              std::span<const std::int32_t> node_nums_2,
                              std::span<const double> values,
                              CouplingMerge merge,
                              std::span<const SubmodelId> submodels_1,
-                             std::span<const SubmodelId> submodels_2);
+                             std::span<const SubmodelId> submodels_2,
+                             Origin source = Origin::user);
 
     /// Specific bulk insertion by internal node index, see
     /// CouplingMatrices::append_couplings. The matrices are first sized to
     /// the current nodes.
-    BulkReport append_couplings(std::span<const CouplingChunk> chunks);
+    BulkReport append_couplings(std::span<const CouplingChunk> chunks,
+                                Origin source = Origin::user);
 
     /// Values of many couplings; a missing coupling or node reads as NaN
     /// and is reported.
@@ -203,10 +228,13 @@ class Couplings {
                           std::span<double> values);
     /// Changes the values of existing couplings, as set_coupling_value does;
     /// a missing coupling or node, or a negative value, is skipped and
-    /// reported.
+    /// reported. @p source as in add_couplings. Outside a solve it
+    /// compresses the matrices first, which moves the values when couplings
+    /// were inserted one at a time before.
     BulkReport set_values(std::span<const NodeNum> node_nums_1,
                           std::span<const NodeNum> node_nums_2,
-                          std::span<const double> values);
+                          std::span<const double> values,
+                          Origin source = Origin::user);
     /// get_values and set_values for nodes of submodels, with submodels as
     /// in add_couplings.
     BulkReport get_values(std::span<const NodeNum> node_nums_1,
@@ -221,12 +249,13 @@ class Couplings {
     BulkReport set_values(std::span<const NodeNum> node_nums_1,
                           std::span<const NodeNum> node_nums_2,
                           std::span<const double> values, SubmodelId submodel_1,
-                          SubmodelId submodel_2);
+                          SubmodelId submodel_2, Origin source = Origin::user);
     BulkReport set_values(std::span<const NodeNum> node_nums_1,
                           std::span<const NodeNum> node_nums_2,
                           std::span<const double> values,
                           std::span<const SubmodelId> submodels_1,
-                          std::span<const SubmodelId> submodels_2);
+                          std::span<const SubmodelId> submodels_2,
+                          Origin source = Origin::user);
 
     /// Every stored coupling as three arrays, in internal order (the dd,
     /// then the db, then the bb block, each row by row).
@@ -255,6 +284,32 @@ class Couplings {
     void synchronize_structure();
 
   private:
+    // The formulas of the model these couplings belong to, and the entity
+    // type (GL or GR) their targets have there. A value written outside a
+    // solve removes a formula of a lower rank on its coupling, which would
+    // overwrite it. The link is this object's, not its couplings': a copy
+    // has none.
+    void link_formulas(std::weak_ptr<Formulas> formulas,
+                       EntityType target) noexcept;
+    // The linked formulas when a write by `source` may meet a formula it
+    // removes: by a user or file, outside a solve, and when the formulas
+    // hold one of a lower rank on these couplings.
+    [[nodiscard]] std::shared_ptr<Formulas> formulas_to_release(
+        Origin source) const;
+    // Removes the formula of the coupling of two internal nodes when it
+    // ranks below `source` (see Formulas::remove_formula_below).
+    void release_formula(Formulas& formulas, Index idx1, Index idx2,
+                         Origin source) const;
+    // After a bulk call by `source` with `count` entries; `index_of(entry,
+    // end)` is the internal index of the first (0) or second (1) node of an
+    // entry.
+    void release_formulas(
+        std::size_t count, Origin source,
+        const std::function<std::optional<Index>(std::size_t, int)>& index_of);
+    // After a single user write onto the coupling of two internal nodes.
+    void after_user_write(bool written, Index idx1, Index idx2) const;
+    [[nodiscard]] NodeNum key_at(Index idx) const;
+
     // Called by Nodes when the nodes of `type`'s block move: old_to_new maps
     // each old position in the block to its new one, -1 when removed.
     void remap_nodes(char type, std::span<const Index> old_to_new);
@@ -268,13 +323,14 @@ class Couplings {
     // names the entry's two nodes.
     template <typename IndexOf, typename Describe>
     BulkReport add_couplings_impl(std::span<const double> values,
-                                  CouplingMerge merge, const IndexOf& index_of,
+                                  CouplingMerge merge, Origin source,
+                                  const IndexOf& index_of,
                                   const Describe& describe);
     template <typename NodeNumber>
     BulkReport add_couplings_sm(std::span<const NodeNumber> node_nums_1,
                                 std::span<const NodeNumber> node_nums_2,
                                 std::span<const double> values,
-                                CouplingMerge merge,
+                                CouplingMerge merge, Origin source,
                                 const SubmodelColumn& submodels_1,
                                 const SubmodelColumn& submodels_2);
     template <typename IndexOf, typename Describe>
@@ -282,7 +338,7 @@ class Couplings {
                                const IndexOf& index_of,
                                const Describe& describe);
     template <typename IndexOf, typename Describe>
-    BulkReport set_values_impl(std::span<const double> values,
+    BulkReport set_values_impl(std::span<const double> values, Origin source,
                                const IndexOf& index_of,
                                const Describe& describe);
     BulkReport get_values_sm(std::span<const NodeNum> node_nums_1,
@@ -292,7 +348,7 @@ class Couplings {
                              const SubmodelColumn& submodels_2);
     BulkReport set_values_sm(std::span<const NodeNum> node_nums_1,
                              std::span<const NodeNum> node_nums_2,
-                             std::span<const double> values,
+                             std::span<const double> values, Origin source,
                              const SubmodelColumn& submodels_1,
                              const SubmodelColumn& submodels_2);
 
@@ -315,6 +371,8 @@ class Couplings {
 
     std::shared_ptr<Nodes> _nodes;
     CouplingMatrices _matrices;
+    std::weak_ptr<Formulas> _formulas;
+    EntityType _formula_target{};
 
     // Nodes::structure_version() the matrix sizes correspond to.
     std::uint64_t _synced_version = std::numeric_limits<std::uint64_t>::max();

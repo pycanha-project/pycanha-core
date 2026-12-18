@@ -26,6 +26,7 @@
 #include "pycanha-core/gmm/primitives/rectangle.hpp"
 #include "pycanha-core/gmm/scene/geometry_item.hpp"
 #include "pycanha-core/parameters/formulas.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/parameters/parameters.hpp"
 #include "pycanha-core/radiative/accumulators.hpp"
 #include "pycanha-core/radiative/device.hpp"
@@ -39,6 +40,7 @@
 #include "pycanha-core/solvers/settings.hpp"
 #include "pycanha-core/solvers/steady_state.hpp"
 #include "pycanha-core/thermaldata/lookup_table.hpp"
+#include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/node.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
 #include "pycanha-core/tmm/radiativecouplings.hpp"
@@ -235,13 +237,20 @@ TEST_CASE("A lone plate follows its emissivity table",
     add_paint_table(*model);
     constexpr double dissipation = 200.0;
     model->nodes().set_qi(1, dissipation);
-    // A coupling the geometry does not produce, to a node without geometry:
-    // the retracer owns it too.
+    // A coupling of an earlier trace that this geometry does not produce, to
+    // a node without geometry: the retracer owns it too.
     pycanha::Node radiator(50);
     radiator.set_type(pycanha::BOUNDARY_NODE);
     radiator.set_T(300.0);
     model->add_node(radiator);
-    model->add_radiative_coupling(1, 50, 0.1);
+    const std::vector<pycanha::NodeNum> plate_node{1};
+    const std::vector<pycanha::NodeNum> radiator_node{50};
+    const std::vector<double> earlier{0.1};
+    REQUIRE(model
+                ->add_radiative_couplings(plate_node, radiator_node, earlier,
+                                          pycanha::CouplingMerge::OVERWRITE,
+                                          pycanha::Origin::radiative)
+                .accepted == 1U);
 
     auto retracer = std::make_shared<rad::RadiativeRetracer>(
         device, *gmm, model, space_node, few_rays());
@@ -331,6 +340,24 @@ TEST_CASE("A lone plate follows its emissivity table",
             transient_retraces(std::map<pycanha::NodeNum, double>{{1, 5.0}});
         REQUIRE(uniform < every_change);
         REQUIRE(per_node == uniform);
+    }
+
+    SECTION("a value of the user stays") {
+        auto& couplings = model->radiative_couplings();
+        couplings.set_coupling_value(1, space_node, 0.5);
+        couplings.set_coupling_value(1, 50, 0.2);
+        retracer->initialize();
+        REQUIRE(couplings.get_coupling_value(1, space_node) == 0.5);
+        SteadyState solver(model);
+        solver.set_settings(converging(100, 1e-6));
+        solver.set_retracer(retracer);
+        solver.initialize();
+        solver.solve();
+        REQUIRE(solver.converged());
+        REQUIRE(solver.report().retraces > 0);
+        REQUIRE(couplings.get_coupling_value(1, space_node) == 0.5);
+        REQUIRE(couplings.get_coupling_value(1, 50) == 0.2);
+        REQUIRE(couplings.source(1, space_node) == pycanha::Origin::user);
     }
 
     SECTION("a formula on a coupling the retracer writes wins") {

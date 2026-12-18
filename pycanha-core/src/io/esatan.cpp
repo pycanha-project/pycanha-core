@@ -18,9 +18,12 @@
 #include <utility>
 #include <vector>
 
+#include "pycanha-core/globals.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/thermaldata/data_model.hpp"
 #include "pycanha-core/thermaldata/named_constants.hpp"
 #include "pycanha-core/thermaldata/thermaldata.hpp"
+#include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/node.hpp"
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
 #include "pycanha-core/utils/logger.hpp"
@@ -120,8 +123,8 @@ void validate_transient_model_request(
 
 void require_rank(const H5::DataSet& dataset, int expected_rank,
                   const std::string& dataset_name) {
-    const int rank = dataset.getSpace().getSimpleExtentNdims();
-    if (rank != expected_rank) {
+    const int num_dims = dataset.getSpace().getSimpleExtentNdims();
+    if (num_dims != expected_rank) {
         throw std::runtime_error("Unexpected rank for dataset '" +
                                  dataset_name + "'.");
     }
@@ -479,6 +482,33 @@ void populate_constants(const H5::Group& analysis_group,
     }
 }
 
+// The couplings of a file whose two nodes are active.
+struct ActiveCouplings {
+    std::vector<NodeNum> node_1;
+    std::vector<NodeNum> node_2;
+    std::vector<double> values;
+};
+
+ActiveCouplings active_couplings(
+    const std::vector<int>& node_1, const std::vector<int>& node_2,
+    const std::vector<double>& values,
+    const std::unordered_set<int>& inactive_nodes) {
+    ActiveCouplings active;
+    active.node_1.reserve(values.size());
+    active.node_2.reserve(values.size());
+    active.values.reserve(values.size());
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        if (inactive_nodes.contains(node_1[i]) ||
+            inactive_nodes.contains(node_2[i])) {
+            continue;
+        }
+        active.node_1.push_back(node_1[i]);
+        active.node_2.push_back(node_2[i]);
+        active.values.push_back(values[i]);
+    }
+    return active;
+}
+
 }  // namespace
 
 std::vector<Index> read_tmd_transient(
@@ -655,16 +685,11 @@ void ESATANReader::read_tmd(const std::string& filepath) {
         throw std::runtime_error("Mismatch in GL dataset sizes.");
     }
 
-    for (std::size_t i = 0; i < gl_values.size(); ++i) {
-        const int node_1 = gl_node_1[i];
-        const int node_2 = gl_node_2[i];
-        if (inactive_nodes.contains(node_1) ||
-            inactive_nodes.contains(node_2)) {
-            continue;
-        }
-
-        _model.add_conductive_coupling(node_1, node_2, gl_values[i]);
-    }
+    const ActiveCouplings gl =
+        active_couplings(gl_node_1, gl_node_2, gl_values, inactive_nodes);
+    static_cast<void>(_model.add_conductive_couplings(
+        gl.node_1, gl.node_2, gl.values, CouplingMerge::OVERWRITE,
+        Origin::esatan_tmm_reader));
 
     const std::vector<int> gr_idx_1 =
         read_int_column_2d(gr_dataset, 0, "conductorsGR");
@@ -683,16 +708,11 @@ void ESATANReader::read_tmd(const std::string& filepath) {
         throw std::runtime_error("Mismatch in GR dataset sizes.");
     }
 
-    for (std::size_t i = 0; i < gr_values.size(); ++i) {
-        const int node_1 = gr_node_1[i];
-        const int node_2 = gr_node_2[i];
-        if (inactive_nodes.contains(node_1) ||
-            inactive_nodes.contains(node_2)) {
-            continue;
-        }
-
-        _model.add_radiative_coupling(node_1, node_2, gr_values[i]);
-    }
+    const ActiveCouplings gr =
+        active_couplings(gr_node_1, gr_node_2, gr_values, inactive_nodes);
+    static_cast<void>(_model.add_radiative_couplings(
+        gr.node_1, gr.node_2, gr.values, CouplingMerge::OVERWRITE,
+        Origin::esatan_tmm_reader));
 
     if (verbose) {
         SPDLOG_LOGGER_INFO(

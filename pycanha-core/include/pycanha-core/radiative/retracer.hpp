@@ -80,21 +80,22 @@ struct RetracerStatistics {
 /**
  * The retracer owns a scene built from the geometry model at construction,
  * with one optical property row per face, and every radiative coupling of
- * the thermal model. Its configuration (trace and accumulator settings, the
- * seed among them, pattern states, retrace thresholds, write-back) is fixed
- * at construction. A face takes the optical properties of its material,
- * with the IR emissivity read from the material's table (see
- * gmm::OpticalMaterial::emissivity_ir_table) at the temperature of the
- * face's node; a face without a node is taken at 273.15 K.
+ * the thermal model that neither the user nor a file set. Its configuration
+ * (trace and accumulator settings, the seed among them, pattern states, retrace
+ * thresholds, write-back) is fixed at construction. A face takes the optical
+ * properties of its material, with the IR emissivity read from the material's
+ * table (see gmm::OpticalMaterial::emissivity_ir_table) at the temperature of
+ * the face's node; a face without a node is taken at 273.15 K.
  *
  * initialize() traces at the selected pattern states and at the current
  * temperatures, inserts into the thermal model the node pairs of the union
  * of those traces (with the couplings to the space node) and writes every
- * radiative coupling of the model: the value of the trace at the current
- * temperatures, or 0 where it has none. A radiative coupling the user needs
- * besides the traced ones must therefore be a formula or a callback, which
- * run after the retracer. Call it before the solver's initialize(), and
- * again after a solve that wrote couplings back.
+ * radiative coupling of the model it owns: the value of the trace at the
+ * current temperatures, or 0 where it has none. A radiative coupling whose
+ * value the user or a file set keeps it, here and during a solve, and its
+ * traced value is dropped. A formula or a callback can still write any of
+ * them, because both run after the retracer. Call it before the solver's
+ * initialize(), and again after a solve that wrote couplings back.
  *
  * During a solve (Solver::set_retracer) it traces again before a callback
  * when a checked node's temperature moved more than its threshold since the

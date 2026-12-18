@@ -94,6 +94,8 @@ set(UNIT_TEST_SOURCES
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_coupling.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_couplings.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_coupling_sources.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_coupling_overrides.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_coupling_producers.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_node.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_sparse_utils.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_structure_versions.cpp"

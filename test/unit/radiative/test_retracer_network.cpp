@@ -8,7 +8,9 @@
 #include <vector>
 
 #include "pycanha-core/globals.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/radiative/results.hpp"
+#include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/couplingmatrices.hpp"
 #include "pycanha-core/tmm/node.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
@@ -43,10 +45,15 @@ std::shared_ptr<pycanha::ThermalMathematicalModel> make_model() {
         node.set_type(pycanha::BOUNDARY_NODE);
         model->add_node(node);
     }
-    model->add_radiative_coupling(1, 2, 1.0);
-    model->add_radiative_coupling(1, 8, 1.0);
-    model->add_radiative_coupling(2, 3, 1.0);
-    model->add_radiative_coupling(8, 9, 1.0);
+    // As a trace leaves them: a later trace may write them again.
+    const std::vector<pycanha::NodeNum> first{1, 1, 2, 8};
+    const std::vector<pycanha::NodeNum> second{2, 8, 3, 9};
+    const std::vector<double> values(4U, 1.0);
+    REQUIRE(model
+                ->add_radiative_couplings(first, second, values,
+                                          pycanha::CouplingMerge::OVERWRITE,
+                                          pycanha::Origin::radiative)
+                .accepted == 4U);
     model->network().synchronize_structure();
     model->network().radiative_matrices().compress();
     return model;

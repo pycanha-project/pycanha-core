@@ -101,8 +101,12 @@ struct GenerationReport {
     // Added in place of a generated formula (of any origin) on the same
     // target, which was removed.
     std::size_t replaced{0U};
-    // Not added because the target already had a user formula, which stays.
-    std::size_t kept_user{0U};
+    // Not added because the target already had a formula whose origin ranks
+    // above this one (user over file over generated), which stays.
+    std::size_t kept_formula{0U};
+    // Not added because the target is a coupling whose value was made by an
+    // origin that ranks above this one, which stays.
+    std::size_t kept_value{0U};
     // Not added because the expression was refused or reads an entity that
     // does not exist. A formula already on the target stays.
     std::vector<FailedFormula> failed;
@@ -253,11 +257,15 @@ class Formulas {
     bool remove_formula(std::string_view entity) noexcept;
 
     // Adds the formulas a generator writes, in order, with their origin
-    // (anything but user, which throws std::invalid_argument). On a target
-    // that already has a formula:
-    // - a user formula stays and the generated one is dropped;
-    // - a generated formula, of any origin, is removed and the new one is
-    //   added at the end of the list.
+    // (anything but user, which throws std::invalid_argument). Origins rank
+    // user over file over generated, and a formula never goes over something
+    // of a higher rank:
+    // - a formula already on the target whose origin ranks higher stays, and
+    //   the new one is dropped;
+    // - on a coupling whose value was made by an origin that ranks higher
+    //   (a user or a file value), the new one is dropped;
+    // - otherwise a formula already on the target is removed and the new one
+    //   is added at the end of the list.
     // A formula that is refused is skipped and reported. One WARN per call
     // sums up the collisions and failures.
     GenerationReport add_generated_formulas(
@@ -332,6 +340,19 @@ class Formulas {
   private:
     // Renumbering nodes (flattening a model) rewrites the formulas' keys.
     friend class ThermalMathematicalModel;
+    // A value written outside a solve removes a formula of a lower rank on
+    // its coupling.
+    friend class Couplings;
+
+    // Whether a value that an origin of rank `writer` writes on a coupling
+    // of type `type` may meet a formula it removes. Reads counters only.
+    [[nodiscard]] bool watches_writes(EntityType type,
+                                      OriginRank writer) const noexcept;
+    // Removes the formula of the coupling of type `type` at the nodes with
+    // these keys when its origin ranks below `writer`; a formula of the
+    // writer's rank or above stays.
+    bool remove_formula_below(EntityType type, NodeNum key_1, NodeNum key_2,
+                              OriginRank writer);
 
     // Why the formulas cannot follow `renumbering`: a formula reads or writes
     // a node that does not exist, whose key a renumbered node would take.
@@ -398,6 +419,24 @@ class Formulas {
     struct PreparedTemplate;
     class Collisions;
 
+    // The live formulas on the couplings of one kind that a value may
+    // remove: those of a generator and those of a file.
+    struct RankCounts {
+        std::size_t generated{0U};
+        std::size_t file{0U};
+    };
+    [[nodiscard]] static EntityType target_type(const Batch& batch) noexcept;
+    // The counter of formulas of `origin` on couplings of `type`; nullptr
+    // when `type` is not a coupling or `origin` is the user.
+    [[nodiscard]] std::size_t* coupling_count(EntityType type,
+                                              Origin origin) noexcept;
+    // Whether a formula of `origin` must not go on `target`: the formula
+    // there or the value of its coupling ranks higher (see
+    // add_generated_formulas). Counts and notes what stays.
+    [[nodiscard]] bool outranked(const Entity& target, Origin origin,
+                                 GenerationReport& report,
+                                 Collisions& collisions);
+
     [[nodiscard]] Entity resolve_entity(std::string_view entity) const;
     [[nodiscard]] std::optional<Entity> try_resolve_entity(
         std::string_view entity) const;
@@ -441,7 +480,8 @@ class Formulas {
     read_formula(const Entity& entity, const std::string& expression);
     void insert_user(const std::shared_ptr<const detail::FormulaShape>& shape,
                      const Entity& target, const detail::ShapeValues& values);
-    // Adds a generated formula to `batch`, under the collision rules.
+    // Adds a generated formula to `batch` in place of any formula on its
+    // target, once outranked() has let it through.
     void insert_generated(std::uint32_t batch, const Entity& target,
                           std::span<const NodeNum> nodes,
                           std::span<const double> numbers,
@@ -494,6 +534,10 @@ class Formulas {
     // next compile, where the order drops it (see compact()).
     std::vector<detail::FormulaRef> _order;
     std::size_t _removed{0U};
+    // Live formulas on the conductive and on the radiative couplings (see
+    // coupling_count).
+    RankCounts _conductive_formulas;
+    RankCounts _radiative_formulas;
     // Target -> formula.
     std::unordered_map<TargetKey, detail::FormulaRef, TargetKey::Hash>
         _positions;

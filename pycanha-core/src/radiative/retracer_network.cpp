@@ -2,13 +2,16 @@
 
 #include <Eigen/Sparse>
 #include <algorithm>
+#include <array>
 #include <cstddef>
+#include <numeric>
 #include <span>
 #include <stdexcept>
 #include <utility>
 #include <vector>
 
 #include "pycanha-core/globals.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/radiative/results.hpp"
 #include "pycanha-core/tmm/couplingmatrices.hpp"
 
@@ -49,8 +52,8 @@ struct RowStorage {
     std::span<double> values;
 };
 
-// Only the values of a block are written: its pattern, and so the source of
-// each coupling, stays as it is.
+// Only the values of a block are written: its pattern and the source of each
+// coupling stay as they are.
 RowStorage storage_of(CouplingMatrices& matrices, CouplingBlock block) {
     const CouplingMatrices::BlockStorage storage =
         matrices.value_storage(block);
@@ -96,6 +99,53 @@ void merge_row(std::span<const SparseIndex> cols,
             ++entry;
         }
     }
+}
+
+// The three blocks of the couplings and the trace written into them.
+struct TraceWrite {
+    RowStorage dd;
+    RowStorage db;
+    RowStorage bb;
+    std::span<const SparseIndex> outer;
+    std::span<const SparseIndex> inner;
+    std::span<const double> values;
+    Index num_diffusive;
+};
+
+// Writes the rows [first, last) of the trace into their slots.
+void write_rows(const TraceWrite& write, Index first, Index last,
+                std::vector<Triplet>& overflow, SplitResult& result) {
+    const auto boundary_offset = static_cast<SparseIndex>(write.num_diffusive);
+    double trace_total = result.trace_total;
+    double overflow_total = result.overflow_total;
+    for (Index row = first; row < last; ++row) {
+        const auto begin = static_cast<std::size_t>(
+            write.outer[static_cast<std::size_t>(row)]);
+        const auto end = static_cast<std::size_t>(
+            write.outer[static_cast<std::size_t>(row) + 1U]);
+        const std::span<const SparseIndex> cols =
+            write.inner.subspan(begin, end - begin);
+        const std::span<const double> row_values =
+            write.values.subspan(begin, end - begin);
+        trace_total =
+            std::accumulate(row_values.begin(), row_values.end(), trace_total);
+        if (row < write.num_diffusive) {
+            // Columns below the offset are diffusive (the dd block), the rest
+            // boundary (the db block); both runs are sorted.
+            const auto split = static_cast<std::size_t>(
+                std::ranges::lower_bound(cols, boundary_offset) - cols.begin());
+            merge_row(cols.first(split), row_values.first(split), 0, write.dd,
+                      row, row, overflow, overflow_total);
+            merge_row(cols.subspan(split), row_values.subspan(split),
+                      boundary_offset, write.db, row, row, overflow,
+                      overflow_total);
+        } else {
+            merge_row(cols, row_values, boundary_offset, write.bb,
+                      row - write.num_diffusive, row, overflow, overflow_total);
+        }
+    }
+    result.trace_total = trace_total;
+    result.overflow_total = overflow_total;
 }
 
 }  // namespace
@@ -175,41 +225,51 @@ SplitResult split_into_slots(const SparseMatrix& trace,
 
     SplitResult result;
     std::vector<Triplet> overflow;
-    const RowStorage dd_rows = storage_of(matrices, CouplingBlock::dd);
-    const RowStorage db_rows = storage_of(matrices, CouplingBlock::db);
-    const RowStorage bb_rows = storage_of(matrices, CouplingBlock::bb);
     const auto stored = static_cast<std::size_t>(trace.nonZeros());
-    const std::span<const SparseIndex> outer(
-        trace.outerIndexPtr(), static_cast<std::size_t>(num_nodes) + 1U);
-    const std::span<const SparseIndex> inner(trace.innerIndexPtr(), stored);
-    const std::span<const double> values(trace.valuePtr(), stored);
-    const auto boundary_offset = static_cast<SparseIndex>(nd);
-    for (Index row = 0; row < num_nodes; ++row) {
-        const auto begin =
-            static_cast<std::size_t>(outer[static_cast<std::size_t>(row)]);
-        const auto end =
-            static_cast<std::size_t>(outer[static_cast<std::size_t>(row) + 1U]);
-        const std::span<const SparseIndex> cols =
-            inner.subspan(begin, end - begin);
-        const std::span<const double> row_values =
-            values.subspan(begin, end - begin);
-        for (const double value : row_values) {
-            result.trace_total += value;
+    const TraceWrite write{
+        .dd = storage_of(matrices, CouplingBlock::dd),
+        .db = storage_of(matrices, CouplingBlock::db),
+        .bb = storage_of(matrices, CouplingBlock::bb),
+        .outer = std::span<const SparseIndex>(
+            trace.outerIndexPtr(), static_cast<std::size_t>(num_nodes) + 1U),
+        .inner = std::span<const SparseIndex>(trace.innerIndexPtr(), stored),
+        .values = std::span<const double>(trace.valuePtr(), stored),
+        .num_diffusive = nd};
+
+    // The couplings a user or a file set keep their value. They are few, so
+    // the rows between them are written without a test, and they get it back
+    // once their own row is written.
+    using RowGuard = CouplingMatrices::RowGuard;
+    struct Guard {
+        RowGuard rows;
+        Index offset = 0;  // the trace row of the block's first row
+    };
+    std::array<Guard, 3> guards{
+        {{.rows = RowGuard(matrices, CouplingBlock::dd, Origin::radiative)},
+         {.rows = RowGuard(matrices, CouplingBlock::db, Origin::radiative)},
+         {.rows = RowGuard(matrices, CouplingBlock::bb, Origin::radiative),
+          .offset = nd}}};
+    Index written = 0;
+    while (written < num_nodes) {
+        Index guarded = num_nodes;
+        for (const Guard& guard : guards) {
+            if (guard.rows.has_next()) {
+                guarded =
+                    std::min(guarded, guard.offset + guard.rows.next_row());
+            }
         }
-        if (row < nd) {
-            // Columns below nd are diffusive (the dd block), the rest
-            // boundary (the db block); both runs are sorted.
-            const auto split = static_cast<std::size_t>(
-                std::ranges::lower_bound(cols, boundary_offset) - cols.begin());
-            merge_row(cols.first(split), row_values.first(split), 0, dd_rows,
-                      row, row, overflow, result.overflow_total);
-            merge_row(cols.subspan(split), row_values.subspan(split),
-                      boundary_offset, db_rows, row, row, overflow,
-                      result.overflow_total);
-        } else {
-            merge_row(cols, row_values, boundary_offset, bb_rows, row - nd, row,
-                      overflow, result.overflow_total);
+        write_rows(write, written, guarded, overflow, result);
+        if (guarded == num_nodes) {
+            break;
         }
+        for (Guard& guard : guards) {
+            guard.rows.before_row(guarded - guard.offset);
+        }
+        write_rows(write, guarded, guarded + 1, overflow, result);
+        for (Guard& guard : guards) {
+            guard.rows.after_row();
+        }
+        written = guarded + 1;
     }
     if (!overflow.empty()) {
         result.overflow.resize(num_nodes, num_nodes);

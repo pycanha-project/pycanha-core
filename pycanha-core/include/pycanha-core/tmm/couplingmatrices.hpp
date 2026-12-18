@@ -34,6 +34,34 @@ enum class CouplingBlock : std::uint8_t {
     bb,
 };
 
+/// How many solves run on the model the couplings belong to. It says so of
+/// the object, not of its couplings: a copy, a moved object and an object
+/// that is assigned other couplings are outside a solve.
+class SolveDepth {
+  public:
+    SolveDepth() = default;
+    SolveDepth(const SolveDepth& /*other*/) noexcept {}
+    SolveDepth(SolveDepth&& /*other*/) noexcept {}
+    SolveDepth& operator=(const SolveDepth& other) noexcept {
+        if (this != &other) {
+            _depth = 0;
+        }
+        return *this;
+    }
+    SolveDepth& operator=(SolveDepth&& /*other*/) noexcept {
+        _depth = 0;
+        return *this;
+    }
+    ~SolveDepth() = default;
+
+    void enter() noexcept { ++_depth; }
+    void leave() noexcept { _depth = _depth > 0 ? _depth - 1 : 0; }
+    [[nodiscard]] bool solving() const noexcept { return _depth > 0; }
+
+  private:
+    int _depth = 0;
+};
+
 class CouplingMatrices {
     friend class Nodes;
     friend class Couplings;
@@ -79,25 +107,80 @@ class CouplingMatrices {
     /// Compresses the block first (see compress()).
     [[nodiscard]] BlockStorage value_storage(CouplingBlock block);
 
+    /// For a generator that rewrites every value of a block through
+    /// value_storage(), row by row: keeps the couplings it may not overwrite
+    /// (see CouplingSources::may_overwrite).
+    ///
+    /// Call before_row() and after_row() around the write of next_row(); the
+    /// rows are written in increasing order and the others need no call. The
+    /// couplings of a user or a file get their value back, and what the
+    /// generator wrote there is dropped. The block's structure must not
+    /// change in between.
+    class RowGuard {
+      public:
+        RowGuard(CouplingMatrices& matrices, CouplingBlock block,
+                 Origin generator);
+
+        /// The next row with a coupling to keep, when there is one.
+        [[nodiscard]] bool has_next() const noexcept {
+            return _next < _values.size();
+        }
+        [[nodiscard]] Index next_row() const noexcept { return _next_row; }
+        /// Nothing happens for a row other than next_row().
+        void before_row(Index row);
+        void after_row();
+
+      private:
+        struct Kept {
+            std::size_t position;
+            double value;
+        };
+        RowGuard(const BlockStorage& storage, const CouplingSources& sources,
+                 Origin generator);
+        // The first coupling from `from` on the generator may not overwrite.
+        [[nodiscard]] std::size_t find_protected(std::size_t from) const;
+        // The row of _next, which is `from` or a later one.
+        [[nodiscard]] Index find_row(Index from) const;
+
+        const CouplingSources* _sources;
+        Origin _generator;
+        std::span<const StorageIndex> _outer;
+        std::span<double> _values;
+        // The protected couplings of the row being written.
+        std::vector<Kept> _kept;
+        std::size_t _next = 0;
+        Index _next_row = 0;
+    };
+
+    /// Between enter_solve() and leave_solve(), which a solver calls once
+    /// per solve, a write changes values only, never a source. A coupling
+    /// inserted then still gets the source of its writer. Solves may nest.
+    void enter_solve() noexcept { _solve_depth.enter(); }
+    void leave_solve() noexcept { _solve_depth.leave(); }
+    [[nodiscard]] bool solving() const noexcept {
+        return _solve_depth.solving();
+    }
+
     // Constructors
     CouplingMatrices();
 
-    // Add couplings
-    void add_ovw_coupling_from_node_idxs(
+    // Add couplings. Each call is a user write and returns whether it wrote
+    // the value; see CouplingSources for what it does to the source.
+    bool add_ovw_coupling_from_node_idxs(
         Index idx1, Index idx2,
         double val);  ///< Add coupling, overwriting if already exists.
-    void add_ovw_coupling_from_node_idxs_verbose(
+    bool add_ovw_coupling_from_node_idxs_verbose(
         Index idx1, Index idx2,
         double val);  ///< Add coupling, overwriting if already exists. Prints
                       ///< message if overwrite.
-    void add_sum_coupling_from_node_idxs(
+    bool add_sum_coupling_from_node_idxs(
         Index idx1, Index idx2,
         double val);  ///< Add coupling, sum the values if already exists.
-    void add_sum_coupling_from_node_idxs_verbose(
+    bool add_sum_coupling_from_node_idxs_verbose(
         Index idx1, Index idx2,
         double val);  ///< Add coupling, sum the values if already exists.
                       ///< Prints message if sum.
-    void add_new_coupling_from_node_idxs(
+    bool add_new_coupling_from_node_idxs(
         Index idx1, Index idx2,
         double val);  ///< Add coupling, only if wasn't there already.
 
@@ -110,8 +193,8 @@ class CouplingMatrices {
     [[nodiscard]] std::optional<Origin> get_source_from_idx(Index idx1,
                                                             Index idx2);
 
-    // Set value
-    void set_conductor_value_from_idx(Index idx1, Index idx2, double val);
+    // Set value, a user write; returns whether the value was written.
+    bool set_conductor_value_from_idx(Index idx1, Index idx2, double val);
 
     // Get value ref
     double* get_conductor_value_ref_from_idx(Index idx1, Index idx2);
@@ -173,9 +256,10 @@ class CouplingMatrices {
      * index out of range, the same node twice or a negative or non-finite
      * value, is rejected whole and reported, never written. The matrices
      * must already have the size of the nodes (Couplings::append_couplings
-     * sees to it).
+     * sees to it). The couplings take @p source as their source.
      */
-    BulkReport append_couplings(std::span<const CouplingChunk> chunks);
+    BulkReport append_couplings(std::span<const CouplingChunk> chunks,
+                                Origin source = Origin::user);
 
   private:
     SparseRowMatrix _sparse_dd;
@@ -183,6 +267,7 @@ class CouplingMatrices {
     SparseRowMatrix _sparse_bb;
     // One per block, in block order (dd, db, bb).
     std::array<CouplingSources, 3> _sources;
+    SolveDepth _solve_depth;
 
     std::uint64_t _structure_version = 0;
 
@@ -223,6 +308,23 @@ class CouplingMatrices {
         [[nodiscard]] Origin of(std::uint32_t value_id) const {
             return each.empty() ? all : each[value_id];
         }
+    };
+
+    // How a bulk call writes onto the couplings already stored.
+    struct MergeRule {
+        EntryOrigins origins;
+        CouplingMerge merge = CouplingMerge::OVERWRITE;
+        bool solving = false;
+    };
+
+    // What became of an existing coupling given a value.
+    enum class ValueWrite : std::uint8_t {
+        // The coupling is not stored.
+        missing,
+        written,
+        // The stored source outranks the producer, see
+        // CouplingSources::write.
+        kept,
     };
 
     // How many entries a merge adds to one row.
@@ -299,6 +401,20 @@ class CouplingMatrices {
     // Block 0 is dd, 1 db, 2 bb.
     [[nodiscard]] SparseRowMatrix& block(int block_id) noexcept;
     [[nodiscard]] CouplingSources& sources_of(int block_id) noexcept;
+    // The value of a stored entry of a block, compressed or not, or nullptr.
+    [[nodiscard]] static double* find_value(SparseRowMatrix& matrix, Index row,
+                                            Index col);
+    // The source of a stored value of a block, which is compressed with its
+    // sources laid out.
+    [[nodiscard]] Origin& source_of(int block_id, const double* value);
+    // Writes a user value onto a stored coupling. The source changes now
+    // when the block's sources are laid out, else at the next compress.
+    void write_user_value(SparseRowMatrix& matrix, Index row, Index col,
+                          double& stored, double value, CouplingMerge merge);
+    // Gives an existing coupling a value, as `producer`. The block must be
+    // compressed unless a solve is running.
+    ValueWrite write_value(Index idx1, Index idx2, double value,
+                           Origin producer);
     // The block id of one of the three blocks.
     [[nodiscard]] int block_id_of(const SparseRowMatrix* matrix) const noexcept;
 
@@ -331,19 +447,18 @@ class CouplingMatrices {
                                CouplingSources& sources,
                                std::vector<BlockEntry>& entries,
                                std::span<const double> values,
-                               const EntryOrigins& origins, CouplingMerge merge,
-                               BulkReport& report);
+                               const MergeRule& rule, BulkReport& report);
     static void sort_entries(std::vector<BlockEntry>& entries, Index rows);
     [[nodiscard]] static std::vector<RowGrowth> count_growth(
         SparseRowMatrix& matrix, std::span<const BlockEntry> entries,
         BulkReport& report);
     // Merges one row's sorted entries with its stored ones, writing from
     // `write` down; returns where the row now starts.
-    static Index merge_row(SparseRowMatrix& matrix, std::span<Origin> stored,
+    static Index merge_row(SparseRowMatrix& matrix, CouplingSources& sources,
                            std::span<const BlockEntry> row_entries,
                            std::span<const double> values,
-                           const EntryOrigins& origins, CouplingMerge merge,
-                           Index old_begin, Index old_end, Index write);
+                           const MergeRule& rule, Index old_begin,
+                           Index old_end, Index write, BulkReport& report);
 
     // Rebuilds the three blocks for a new node order that may move nodes
     // across blocks (old_to_new over all internal indices, old_diff_count
@@ -372,32 +487,6 @@ class CouplingMatrices {
     inline std::tuple<Index, Index, bool> _get_internal_node_numbers(Index i,
                                                                      Index j);
 
-    // The single-coupling writers return whether they inserted a coupling
-    // that was not stored before.
-    using AddCouplingGeneric = bool (*)(
-        Eigen::SparseMatrix<double, Eigen::RowMajor>&, Index, Index, double);
-
-    // Static helpers
-    static bool _add_ovw_coupling_sparse(
-        Eigen::SparseMatrix<double, Eigen::RowMajor>& sparse, Index sp_idx1,
-        Index sp_idx2, double val);
-
-    static bool _add_sum_coupling_sparse(
-        Eigen::SparseMatrix<double, Eigen::RowMajor>& sparse, Index sp_idx1,
-        Index sp_idx2, double val);
-
-    // These can also be static (they don't use `this`)
-    static bool _add_ovw_coupling_sparse_verbose(
-        Eigen::SparseMatrix<double, Eigen::RowMajor>& sparse, Index sp_idx1,
-        Index sp_idx2, double val);
-
-    static bool _add_sum_coupling_sparse_verbose(
-        Eigen::SparseMatrix<double, Eigen::RowMajor>& sparse, Index sp_idx1,
-        Index sp_idx2, double val);
-
-    static bool _add_new_coupling_sparse(
-        Eigen::SparseMatrix<double, Eigen::RowMajor>&, Index, Index, double);
-
     inline std::tuple<Eigen::SparseMatrix<double, Eigen::RowMajor>*, Index,
                       Index>
     _get_sp_ptr_and_sp_idx(Index idx1, Index idx2);
@@ -409,9 +498,10 @@ class CouplingMatrices {
     // Doesn’t depend on object state -> static
     static inline bool _validate_conductor_value(double value);
 
-    void _validate_coupling_call_add_generic(
-        Index idx1, Index idx2, double val,
-        AddCouplingGeneric add_coupling_fun);
+    // The single add: inserts the coupling, or merges the value into the
+    // stored one. `verbose` warns about a duplicate.
+    bool add_single(Index idx1, Index idx2, double val, CouplingMerge merge,
+                    bool verbose);
 
     // TODO
     void _diff_to_bound(Index insert_position, Index int_bound_num);

@@ -11,6 +11,7 @@
 
 namespace pycanha {
 
+class Formulas;
 class Node;
 class Nodes;
 class ConductiveCouplings;
@@ -117,6 +118,10 @@ class ThermalNetwork {
     // An independent copy: nodes and both coupling containers, the
     // containers attached to the copied nodes.
     [[nodiscard]] std::shared_ptr<ThermalNetwork> copy() const;
+
+    // Tells the couplings which formulas belong to the model, see
+    // Couplings::link_formulas.
+    void link_formulas(const std::weak_ptr<Formulas>& formulas) noexcept;
 
     std::shared_ptr<Nodes> _nodes;
     std::shared_ptr<ConductiveCouplings> _conductive_couplings;

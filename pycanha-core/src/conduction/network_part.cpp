@@ -31,6 +31,7 @@
 #include "pycanha-core/gmm/scene/geometry_group.hpp"
 #include "pycanha-core/gmm/scene/geometry_item.hpp"
 #include "pycanha-core/gmm/scene/resolve.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/conductivecouplings.hpp"
 #include "pycanha-core/tmm/couplingmatrices.hpp"
@@ -1006,7 +1007,9 @@ void write_parts(ThermalMathematicalModel& tmm,
     // The tmm was empty, so every temperature is one of the builder's.
     std::ranges::fill(nodes.T_vector, options.initial_temperature);
     report.conductors_created =
-        tmm.conductive_couplings().append_couplings(chunks).accepted;
+        tmm.conductive_couplings()
+            .append_couplings(chunks, Origin::conduction_builder)
+            .accepted;
 }
 
 // Nodes a cut left without any conductor.

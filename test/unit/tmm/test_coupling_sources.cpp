@@ -29,9 +29,8 @@
 
 namespace pycanha {
 
-// Test hook. Every coupling written through the API is the user's, and
-// sources that are all the same would hide an entry moved to the wrong
-// place: the tests give each stored coupling a source drawn at random.
+// Test hook. Sources that are all the same would hide an entry moved to the
+// wrong place: the tests give each stored coupling a source drawn at random.
 struct CouplingMatricesTestAccess {
     static void mix_sources(CouplingMatrices& matrices, std::uint32_t seed) {
         static constexpr std::array<Origin, 7> origins{
@@ -257,7 +256,7 @@ void require_same_blocks(const CouplingMatrices& lhs,
 
 // A model with couplings inserted one at a time since its last compress, in
 // every block and in rows before and after the stored ones, and with writes
-// to a stored coupling, which keeps its source.
+// to a stored coupling, which make it the user's.
 struct PendingInserts {
     Mixed model{make_nodes(40, 6), 31U};
     PairSources expected{model.before};
@@ -279,6 +278,7 @@ struct PendingInserts {
         model.couplings.add_new_coupling(stored.first, stored.second, 1.0);
         REQUIRE(model.couplings.get_coupling_value(stored.first,
                                                    stored.second) == 6.0);
+        expected[stored] = Origin::user;
     }
 
     [[nodiscard]] CouplingMatrices& matrices() {
@@ -311,7 +311,7 @@ TEST_CASE("coupling origins rank the user over files over pycanha",
     REQUIRE(to_string(Origin::radiative) == "radiative");
 }
 
-TEST_CASE("every coupling written through the API is the user's",
+TEST_CASE("a coupling written without a source is the user's",
           "[couplings][sources]") {
     auto nodes = make_nodes(20, 4);
     Couplings couplings(nodes);
@@ -435,8 +435,9 @@ TEST_CASE("a bulk merge moves every source with its coupling",
          {CouplingMerge::OVERWRITE, CouplingMerge::SUM, CouplingMerge::NEW}) {
         Mixed model(make_nodes(40, 6), 23U);
         PairSources expected = model.before;
-        // Random pairs: some stored, some new, some twice in the call. A
-        // stored coupling keeps its source; a new one is the user's.
+        // Random pairs: some stored, some new, some twice in the call. They
+        // are the user's after it, unless only new ones are added: then the
+        // stored ones keep their source.
         std::seed_seq seeds{29U};
         std::mt19937 rng(seeds);
         const CouplingInput input =
@@ -445,9 +446,12 @@ TEST_CASE("a bulk merge moves every source with its coupling",
             input.node_1, input.node_2, input.values, merge);
         REQUIRE(report.accepted == input.values.size());
         for (std::size_t entry = 0; entry < input.values.size(); ++entry) {
-            expected.try_emplace(
-                ordered(input.node_1[entry], input.node_2[entry]),
-                Origin::user);
+            const Pair pair = ordered(input.node_1[entry], input.node_2[entry]);
+            if (merge == CouplingMerge::NEW) {
+                expected.try_emplace(pair, Origin::user);
+            } else {
+                expected.insert_or_assign(pair, Origin::user);
+            }
         }
         REQUIRE(sources_by_pair(model.couplings) == expected);
         require_one_byte_per_entry(matrices_of(model.couplings));
@@ -634,23 +638,36 @@ TEST_CASE("flatten and unflatten move no coupling", "[couplings][sources]") {
     require_same_blocks(matrices, blocks_before);
 }
 
-TEST_CASE("value writes leave the sources alone", "[couplings][sources]") {
+TEST_CASE("a value write makes the coupling the user's",
+          "[couplings][sources]") {
     Mixed model(make_nodes(40, 6), 59U);
-    const PairSources& before = model.before;
+    PairSources expected = model.before;
     const auto pairs = model.couplings.to_arrays();
 
-    for (std::size_t entry = 0; entry < pairs.values.size(); entry += 3U) {
-        model.couplings.set_coupling_value(pairs.node_1[entry],
-                                           pairs.node_2[entry], 7.0);
-    }
-    std::vector<double> values(pairs.values.size(), 8.0);
-    REQUIRE(model.couplings.set_values(pairs.node_1, pairs.node_2, values)
-                .accepted == values.size());
+    // Through a pointer it does not: nothing tells who writes there.
     double* value = model.couplings.get_coupling_value_ref(pairs.node_1[0],
                                                            pairs.node_2[0]);
     REQUIRE(value != nullptr);
     *value = 9.0;
-    REQUIRE(sources_by_pair(model.couplings) == before);
+    REQUIRE(sources_by_pair(model.couplings) == expected);
+
+    std::vector<NodeNum> first;
+    std::vector<NodeNum> second;
+    for (std::size_t entry = 0; entry < pairs.values.size(); entry += 3U) {
+        const NodeNum node_1 = pairs.node_1[entry];
+        const NodeNum node_2 = pairs.node_2[entry];
+        if (entry % 2U == 0U) {
+            model.couplings.set_coupling_value(node_1, node_2, 7.0);
+        } else {
+            first.push_back(node_1);
+            second.push_back(node_2);
+        }
+        expected[ordered(node_1, node_2)] = Origin::user;
+    }
+    const std::vector<double> values(first.size(), 8.0);
+    REQUIRE(model.couplings.set_values(first, second, values).accepted ==
+            values.size());
+    REQUIRE(sources_by_pair(model.couplings) == expected);
 }
 
 TEST_CASE("writing a trace into the coupling slots leaves the sources alone",
@@ -677,6 +694,5 @@ TEST_CASE("writing a trace into the coupling slots leaves the sources alone",
         pycanha::radiative::detail::split_into_slots(trace, radiative);
     REQUIRE(split.overflow.nonZeros() == 1);
     REQUIRE(radiative.structure_version() == version);
-    REQUIRE(tmm.radiative_couplings().get_coupling_value(4, 5) == 2.0);
     REQUIRE(sources_by_pair(tmm.radiative_couplings()) == split_before);
 }

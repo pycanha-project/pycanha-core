@@ -24,6 +24,10 @@ struct BulkReport {
     /// Couplings only: accepted entries that met an existing coupling, or an
     /// earlier entry of the same call, and were resolved by the merge mode.
     std::size_t merged = 0;
+    /// Accepted entries that left the coupling as it was, because its source
+    /// outranks the one of the call (a user value over a file or generated
+    /// one, a file value over a generated one). Their values are dropped.
+    std::size_t kept = 0;
     /// Entries dropped: unknown or duplicated node, bad value, ...
     std::size_t rejected = 0;
     /// Up to max_reported_rejections of them, described.

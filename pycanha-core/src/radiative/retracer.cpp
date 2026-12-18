@@ -24,6 +24,7 @@
 #include "pycanha-core/globals.hpp"
 #include "pycanha-core/gmm/geometrymodel.hpp"
 #include "pycanha-core/gmm/ids.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/parameters/parameters.hpp"
 #include "pycanha-core/parameters/table.hpp"
 #include "pycanha-core/radiative/accumulators.hpp"
@@ -94,13 +95,14 @@ NodePairs node_pairs(const SparseMatrix& matrix, const Nodes& nodes) {
 // Inserts the pairs the model does not hold yet; the others are kept.
 void insert_new_pairs(RadiativeCouplings& couplings, const NodePairs& pairs) {
     if (pairs.first_submodel.empty()) {
-        static_cast<void>(couplings.add_couplings(
-            pairs.first, pairs.second, pairs.values, CouplingMerge::NEW));
+        static_cast<void>(
+            couplings.add_couplings(pairs.first, pairs.second, pairs.values,
+                                    CouplingMerge::NEW, Origin::radiative));
         return;
     }
     static_cast<void>(couplings.add_couplings(
         pairs.first, pairs.second, pairs.values, CouplingMerge::NEW,
-        pairs.first_submodel, pairs.second_submodel));
+        pairs.first_submodel, pairs.second_submodel, Origin::radiative));
 }
 
 double seconds_since(std::chrono::steady_clock::time_point start) {

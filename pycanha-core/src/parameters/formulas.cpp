@@ -117,6 +117,22 @@ bool DerivativeParameterRegistry::contains(
 
 namespace {
 
+// Who made the value of the coupling `target`; nullopt for another target
+// or a coupling that is not stored.
+[[nodiscard]] std::optional<Origin> coupling_source(ThermalNetwork& network,
+                                                    const Entity& target) {
+    const EntityType type = target.type();
+    if ((type != EntityType::gl) && (type != EntityType::gr)) {
+        return std::nullopt;
+    }
+    return detail::at_pair(
+        target.key_1(), target.key_2(), [&network, type](auto... where) {
+            return type == EntityType::gl
+                       ? network.conductive_couplings().source(where...)
+                       : network.radiative_couplings().source(where...);
+        });
+}
+
 constexpr std::uint32_t dropped = std::numeric_limits<std::uint32_t>::max();
 // Shorter runs are evaluated one formula at a time: a block's loops cost
 // more than they save on a few formulas. Measured: blocks lose on runs of
@@ -210,10 +226,12 @@ class Formulas::Collisions {
         }
         SPDLOG_LOGGER_WARN(get_logger(),
                            "Generated formulas ({}): {} added, {} replaced a "
-                           "generated formula, {} dropped for a user formula, "
-                           "{} refused. First: {}",
+                           "formula, {} dropped for a formula and {} for a "
+                           "coupling value of a higher rank, {} refused. "
+                           "First: {}",
                            to_string(origin), report.added, report.replaced,
-                           report.kept_user, report.failed.size(), _first);
+                           report.kept_formula, report.kept_value,
+                           report.failed.size(), _first);
     }
 
   private:
@@ -332,6 +350,9 @@ Formulas::Formulas(CopyKey /*key*/, const Formulas& other,
             continue;
         }
         new_batch[batch] = to_u32(_batches.size());
+        if (auto* count = coupling_count(target_type(stored), stored.origin)) {
+            *count += stored.live;
+        }
         _batches.push_back(stored);
         _batches.back().shape = adopt_shape(stored.shape);
     }
@@ -528,6 +549,9 @@ void Formulas::append(std::uint32_t batch, const Entity& target,
     stored.numbers.insert(stored.numbers.end(), numbers.begin(), numbers.end());
     stored.alive.push_back(1U);
     ++stored.live;
+    if (auto* count = coupling_count(target.type(), stored.origin)) {
+        ++*count;
+    }
     _order.push_back(formula);
     ++_formulas_version;
 }
@@ -542,6 +566,9 @@ void Formulas::append_callable(const std::shared_ptr<CallableFormula>& callable,
         static_cast<void>(target.get_value_ref());
     }
     callable->set_origin(origin);
+    if (auto* count = coupling_count(target.type(), origin)) {
+        ++*count;
+    }
     _batches.push_back(Batch{.shape = nullptr,
                              .callable = callable,
                              .nodes = {},
@@ -560,6 +587,9 @@ void Formulas::erase(detail::FormulaRef formula) noexcept {
     auto& batch = _batches[formula.batch];
     batch.alive[formula.instance] = 0U;
     --batch.live;
+    if (auto* count = coupling_count(target_type(batch), batch.origin)) {
+        --*count;
+    }
     ++_removed;
     ++_formulas_version;
 }
@@ -797,12 +827,6 @@ void Formulas::insert_generated(std::uint32_t batch, const Entity& target,
                                 GenerationReport& report,
                                 Collisions& collisions) {
     const auto existing = _positions.find(key_of(target));
-    if ((existing != _positions.end()) &&
-        (_batches[existing->second.batch].origin == Origin::user)) {
-        ++report.kept_user;
-        collisions.note(target, "the user formula stays");
-        return;
-    }
     const auto& shape = *_batches[batch].shape;
     if (auto missing = missing_input(shape, nodes); missing.has_value()) {
         collisions.note(target, *missing);
@@ -838,11 +862,8 @@ GenerationReport Formulas::add_generated_formulas(
     Collisions collisions;
     for (const auto& generated : formulas) {
         const auto& target = generated.target;
-        if (const auto existing = _positions.find(key_of(target));
-            (existing != _positions.end()) &&
-            (_batches[existing->second.batch].origin == Origin::user)) {
-            ++report.kept_user;
-            collisions.note(target, "the user formula stays");
+        // Before the expression is read: a dropped one is not read.
+        if (outranked(target, origin, report, collisions)) {
             continue;
         }
 
@@ -888,8 +909,12 @@ GenerationReport Formulas::add_generated_formulas(
     Collisions collisions;
     for (std::size_t formula = 0U; formula < prepared.count; ++formula) {
         prepared.gather(formula, values);
-        insert_generated(batch, pattern.resolve(*_network, values.nodes),
-                         values.nodes, values.numbers, report, collisions);
+        const Entity target = pattern.resolve(*_network, values.nodes);
+        if (outranked(target, origin, report, collisions)) {
+            continue;
+        }
+        insert_generated(batch, target, values.nodes, values.numbers, report,
+                         collisions);
     }
     if (prepared.shape->reads_target && (prepared.count > 0U)) {
         warn_self_reference(pattern.resolve(*_network, values.nodes));
@@ -903,6 +928,9 @@ std::size_t Formulas::remove_formulas(Origin origin) {
     for (auto& batch : _batches) {
         if ((batch.origin != origin) || (batch.live == 0U)) {
             continue;
+        }
+        if (auto* count = coupling_count(target_type(batch), origin)) {
+            *count -= batch.live;
         }
         for (std::size_t instance = 0U; instance < batch.alive.size();
              ++instance) {
@@ -1026,6 +1054,98 @@ std::shared_ptr<Formula> Formulas::find(const Entity& entity) const {
 std::shared_ptr<Formula> Formulas::find(std::string_view entity) const {
     const auto resolved = try_resolve_entity(entity);
     return resolved.has_value() ? find(*resolved) : nullptr;
+}
+
+EntityType Formulas::target_type(const Batch& batch) noexcept {
+    return batch.shape != nullptr ? batch.shape->text.target.type
+                                  : batch.callable->entity().type();
+}
+
+std::size_t* Formulas::coupling_count(EntityType type, Origin origin) noexcept {
+    RankCounts* counts = nullptr;
+    if (type == EntityType::gl) {
+        counts = &_conductive_formulas;
+    } else if (type == EntityType::gr) {
+        counts = &_radiative_formulas;
+    } else {
+        return nullptr;
+    }
+    switch (rank(origin)) {
+        case OriginRank::generated:
+            return &counts->generated;
+        case OriginRank::file:
+            return &counts->file;
+        case OriginRank::user:
+            break;
+    }
+    return nullptr;
+}
+
+bool Formulas::outranked(const Entity& target, Origin origin,
+                         GenerationReport& report, Collisions& collisions) {
+    if (const auto existing = _positions.find(key_of(target));
+        existing != _positions.end()) {
+        const Origin held = _batches[existing->second.batch].origin;
+        if (rank(held) > rank(origin)) {
+            ++report.kept_formula;
+            collisions.note(target, "the " + std::string(to_string(held)) +
+                                        " formula stays");
+            return true;
+        }
+    }
+    if (_network == nullptr) {
+        return false;
+    }
+    if (const auto source = coupling_source(*_network, target);
+        source.has_value() && (rank(*source) > rank(origin))) {
+        ++report.kept_value;
+        collisions.note(
+            target, "the " + std::string(to_string(*source)) + " value stays");
+        return true;
+    }
+    return false;
+}
+
+bool Formulas::watches_writes(EntityType type,
+                              OriginRank writer) const noexcept {
+    if ((type != EntityType::gl) && (type != EntityType::gr)) {
+        return false;
+    }
+    const RankCounts& counts =
+        type == EntityType::gl ? _conductive_formulas : _radiative_formulas;
+    switch (writer) {
+        case OriginRank::user:
+            return (counts.generated + counts.file) > 0U;
+        case OriginRank::file:
+            return counts.generated > 0U;
+        case OriginRank::generated:
+            break;
+    }
+    return false;
+}
+
+bool Formulas::remove_formula_below(EntityType type, NodeNum key_1,
+                                    NodeNum key_2, OriginRank writer) {
+    // A target holds the smaller key first.
+    const auto position =
+        _positions.find(TargetKey{.node_1 = std::min(key_1, key_2),
+                                  .node_2 = std::max(key_1, key_2),
+                                  .type = type});
+    if (position == _positions.end()) {
+        return false;
+    }
+    const Origin held = _batches[position->second.batch].origin;
+    if (rank(held) >= writer) {
+        return false;
+    }
+    SPDLOG_LOGGER_DEBUG(get_logger(),
+                        "The {} formula of {} is removed: a value of a "
+                        "higher rank replaced its coupling",
+                        to_string(held),
+                        target_of(position->second).string_representation());
+    erase(position->second);
+    _positions.erase(position);
+    return true;
 }
 
 bool Formulas::remove_formula(const Entity& entity) noexcept {

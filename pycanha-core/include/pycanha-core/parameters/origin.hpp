@@ -14,7 +14,7 @@ enum class Origin : std::uint8_t {
     conduction_builder,
     // The reader of geometry models in the .erg / .etms format.
     etms_reader,
-    // The reader of thermal model input files (.d).
+    // The readers of thermal models (.d and .TMD files).
     esatan_tmm_reader,
     // The reader of geometry models in the STEP-TAS format.
     steptas_gmm_reader,

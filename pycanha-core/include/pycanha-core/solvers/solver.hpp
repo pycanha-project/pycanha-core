@@ -166,6 +166,9 @@ class Solver {
     Solver(std::shared_ptr<ThermalMathematicalModel> tmm_shptr,
            SolverType type);
 
+    // Held for the whole of one solve: the formulas are ready to run, and
+    // the couplings know that writes change values only (see
+    // CouplingMatrices::enter_solve).
     class FormulaExecutionGuard {
       public:
         explicit FormulaExecutionGuard(Solver& solver);

@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "pycanha-core/globals.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
 #include "pycanha-core/tmm/thermalnetwork.hpp"
@@ -220,11 +221,13 @@ class ThermalMathematicalModel {
     BulkReport add_conductive_couplings(
         std::span<const NodeNum> node_nums_1,
         std::span<const NodeNum> node_nums_2, std::span<const double> values,
-        CouplingMerge merge = CouplingMerge::OVERWRITE);
+        CouplingMerge merge = CouplingMerge::OVERWRITE,
+        Origin source = Origin::user);
     BulkReport add_radiative_couplings(
         std::span<const NodeNum> node_nums_1,
         std::span<const NodeNum> node_nums_2, std::span<const double> values,
-        CouplingMerge merge = CouplingMerge::OVERWRITE);
+        CouplingMerge merge = CouplingMerge::OVERWRITE,
+        Origin source = Origin::user);
     void add_conductive_coupling(Index node_num_1, Index node_num_2,
                                  double value);
     void add_radiative_coupling(Index node_num_1, Index node_num_2,
@@ -239,24 +242,29 @@ class ThermalMathematicalModel {
                                         std::span<const double> values,
                                         CouplingMerge merge,
                                         SubmodelId submodel_1,
-                                        SubmodelId submodel_2);
-    BulkReport add_conductive_couplings(
-        std::span<const NodeNum> node_nums_1,
-        std::span<const NodeNum> node_nums_2, std::span<const double> values,
-        CouplingMerge merge, std::span<const SubmodelId> submodels_1,
-        std::span<const SubmodelId> submodels_2);
+                                        SubmodelId submodel_2,
+                                        Origin source = Origin::user);
+    BulkReport add_conductive_couplings(std::span<const NodeNum> node_nums_1,
+                                        std::span<const NodeNum> node_nums_2,
+                                        std::span<const double> values,
+                                        CouplingMerge merge,
+                                        std::span<const SubmodelId> submodels_1,
+                                        std::span<const SubmodelId> submodels_2,
+                                        Origin source = Origin::user);
     BulkReport add_radiative_couplings(std::span<const NodeNum> node_nums_1,
                                        std::span<const NodeNum> node_nums_2,
                                        std::span<const double> values,
                                        CouplingMerge merge,
                                        SubmodelId submodel_1,
-                                       SubmodelId submodel_2);
+                                       SubmodelId submodel_2,
+                                       Origin source = Origin::user);
     BulkReport add_radiative_couplings(std::span<const NodeNum> node_nums_1,
                                        std::span<const NodeNum> node_nums_2,
                                        std::span<const double> values,
                                        CouplingMerge merge,
                                        std::span<const SubmodelId> submodels_1,
-                                       std::span<const SubmodelId> submodels_2);
+                                       std::span<const SubmodelId> submodels_2,
+                                       Origin source = Origin::user);
     void add_conductive_coupling(NodeNum node_num_1, NodeNum node_num_2,
                                  double value, SubmodelId submodel_1,
                                  SubmodelId submodel_2);

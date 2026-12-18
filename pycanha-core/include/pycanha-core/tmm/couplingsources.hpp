@@ -3,28 +3,34 @@
 #include <Eigen/Sparse>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
+#include <unordered_set>
 #include <vector>
 
 #include "pycanha-core/parameters/origin.hpp"
+#include "pycanha-core/tmm/bulk.hpp"
 
 namespace pycanha {
 
 /**
  * Who made each stored coupling of one block (dd, db or bb) of a
- * CouplingMatrices.
+ * CouplingMatrices, so that a producer knows which ones it may overwrite.
+ *
+ * An overwrite is final: the value and the source that were there are gone.
  *
  * Only CouplingMatrices changes it: every path that moves the stored entries
  * of a block (bulk append and merge, single inserts, compress(), node
  * removal, reorder, copy) moves their sources with them. A path that only
- * writes values leaves the sources alone.
+ * writes values through a pointer or a view leaves the sources alone.
  *
  * The sources are dense: one Origin per stored entry, in the order of the
  * block's values once the block is compressed. A coupling inserted one at a
  * time (Eigen's insert, which leaves the block uncompressed) is only
  * recorded, as (row, column, origin), and laid into place at the next
  * compress, so that a single insert stays O(1) amortised instead of shifting
- * every source after it.
+ * every source after it. A user write to a stored coupling of such a block
+ * is recorded in the same way.
  */
 class CouplingSources {
   public:
@@ -36,6 +42,14 @@ class CouplingSources {
         /// One Origin per stored entry, aligned with the block's values.
         dense,
     };
+
+    /// The one rule of which producer may write a stored coupling: it may
+    /// when the stored source ranks at most as high as the producer's. A
+    /// producer can therefore always rewrite its own couplings.
+    [[nodiscard]] static constexpr bool may_overwrite(Origin producer,
+                                                      Origin stored) noexcept {
+        return rank(stored) <= rank(producer);
+    }
 
     [[nodiscard]] Form form() const noexcept { return _form; }
 
@@ -51,11 +65,9 @@ class CouplingSources {
         return _pending.size();
     }
 
-    /// Bytes held, reserved capacity included.
-    [[nodiscard]] std::size_t memory_bytes() const noexcept {
-        return (_origins.capacity() * sizeof(Origin)) +
-               (_pending.capacity() * sizeof(PendingInsert));
-    }
+    /// Bytes held, reserved capacity included; those of the pending user
+    /// writes are estimated from their number.
+    [[nodiscard]] std::size_t memory_bytes() const noexcept;
 
   private:
     friend class CouplingMatrices;
@@ -72,13 +84,47 @@ class CouplingSources {
         _pending.push_back({.row = row, .col = col, .origin = origin});
     }
 
-    // Lays the pending inserts into place. `block` must be compressed and
-    // hold the entries laid out before, in the same relative order, plus
-    // exactly the pending ones: inserting never removes or reorders a stored
-    // entry. Throws std::logic_error when it does not.
+    // A user write to a stored coupling of a block whose sources are not all
+    // laid out.
+    void record_override(StorageIndex row, StorageIndex col);
+
+    // Whether the sources are laid out, so that the entry at position p of
+    // a compressed block has source laid_out()[p].
+    [[nodiscard]] bool is_laid_out() const noexcept {
+        return _pending.empty() && _pending_overrides.empty();
+    }
+
+    // Lays the pending inserts and overrides into place. `block` must be
+    // compressed and hold the entries laid out before, in the same relative
+    // order, plus exactly the pending ones: inserting never removes or
+    // reorders a stored entry. Throws std::logic_error when it does not.
     void apply_pending(const SparseRowMatrix& block);
 
-    // Gives the origins one slot per entry the block stores. Grows to the
+    // Writes `value` onto a stored coupling, given as its value `stored` and
+    // its `source`, as `producer` does under `merge`. Returns false, and
+    // changes nothing, when the stored source outranks the producer.
+    // Otherwise the coupling takes the value and the producer as its source;
+    // during a solve only the value changes.
+    static bool write(Origin& source, double& stored, double value,
+                      Origin producer, CouplingMerge merge, bool solving) {
+        if (!may_overwrite(producer, source)) {
+            return false;
+        }
+        if (merge == CouplingMerge::NEW) {
+            return true;
+        }
+        if (!solving) {
+            source = producer;
+        }
+        stored = merge == CouplingMerge::SUM ? stored + value : value;
+        return true;
+    }
+
+    // The first position from `from` on whose source is not `origin`, or the
+    // number of sources.
+    [[nodiscard]] std::size_t find_other(Origin origin, std::size_t from) const;
+
+    // Gives the sources one slot per entry the block stores. Grows to the
     // exact size, as Eigen grows the block's own arrays, so the sources hold
     // one byte per stored entry rather than a geometric reserve.
     void resize_to(std::size_t stored) {
@@ -92,14 +138,19 @@ class CouplingSources {
     void clear() noexcept {
         _origins.clear();
         _pending.clear();
+        _pending_overrides.clear();
+        _has_other_than_user.reset();
     }
 
     Form _form = Form::dense;
     std::vector<Origin> _origins;
     std::vector<PendingInsert> _pending;
-    // TODO(coupling sources): the generated value that a user or file value
-    // hides, and the rule of which producer may overwrite an entry, are to
-    // live here, next to the origins they depend on.
+    // The (row, column) of every user write since the sources were last laid
+    // out, as one key. A set, because a coupling may be written many times.
+    std::unordered_set<std::uint64_t> _pending_overrides;
+    // Whether a laid-out source is not the user's; unknown until a pending
+    // override asks. Without one an override changes no source.
+    std::optional<bool> _has_other_than_user;
 };
 
 }  // namespace pycanha

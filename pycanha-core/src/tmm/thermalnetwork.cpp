@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "pycanha-core/globals.hpp"
+#include "pycanha-core/parameters/entity.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/conductivecouplings.hpp"
 #include "pycanha-core/tmm/couplingmatrices.hpp"
@@ -91,6 +92,12 @@ std::shared_ptr<ThermalNetwork> ThermalNetwork::copy() const {
     copy_matrices(_radiative_couplings->couplings(), radiative->couplings());
     return std::make_shared<ThermalNetwork>(
         std::move(copied_nodes), std::move(conductive), std::move(radiative));
+}
+
+void ThermalNetwork::link_formulas(
+    const std::weak_ptr<Formulas>& formulas) noexcept {
+    _conductive_couplings->couplings().link_formulas(formulas, EntityType::gl);
+    _radiative_couplings->couplings().link_formulas(formulas, EntityType::gr);
 }
 
 void ThermalNetwork::add_node(Node& node) {

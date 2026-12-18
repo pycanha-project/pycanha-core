@@ -208,9 +208,14 @@ ResolvedSettings Solver::resolved_settings() const {
 Solver::FormulaExecutionGuard::FormulaExecutionGuard(Solver& solver)
     : _solver(solver) {
     _solver.prepare_formulas_for_execution();
+    // Last, because nothing undoes it when the constructor throws.
+    _solver.ltcs.enter_solve();
+    _solver.rtcs.enter_solve();
 }
 
 Solver::FormulaExecutionGuard::~FormulaExecutionGuard() {
+    _solver.ltcs.leave_solve();
+    _solver.rtcs.leave_solve();
     _solver.release_formulas_after_execution();
 }
 
