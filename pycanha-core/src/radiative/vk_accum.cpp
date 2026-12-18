@@ -274,7 +274,15 @@ SolarAccumImpl::SolarAccumImpl(SceneImpl& scene) : _scene(scene) {
     _total_readback = _scene.create_buffer(cell_bytes, readback_usage,
                                            BufferMemory::HostReadback);
     const std::span<const double> areas = _scene.face_areas();
-    const double total_area = std::accumulate(areas.begin(), areas.end(), 0.0);
+    // A sun sample carries at most cos * A of the face it is drawn on, and
+    // only the default emitters draw samples (a planet's faces never do), so
+    // their area bounds every cell. A planet's area here drove the
+    // fixed-point scale to 1: one deposit unit per square metre, and every
+    // lit face got S A whatever its angle to the sun.
+    const std::span<const std::uint32_t> emitters = _scene.default_emitters();
+    const double total_area = std::accumulate(
+        emitters.begin(), emitters.end(), 0.0,
+        [areas](double sum, std::uint32_t face) { return sum + areas[face]; });
     _area_units = std::max<std::uint64_t>(
         1, static_cast<std::uint64_t>(std::ceil(total_area)));
     reset();
@@ -297,7 +305,7 @@ void SolarAccumImpl::reset() {
 }
 
 SolarAccumImpl::BatchSetup SolarAccumImpl::prepare_batch(
-    const SolarState& sun, std::uint64_t rays_per_face) {
+    const SolarState& sun, std::uint64_t rays_per_face, double ray_area) {
     const double norm = sun.direction.norm();
     if (!(norm > 0.0)) {
         throw std::invalid_argument(
@@ -318,8 +326,16 @@ SolarAccumImpl::BatchSetup SolarAccumImpl::prepare_batch(
             "pycanha::radiative: all batches of a solar accumulator must use "
             "the same SolarState; use a fresh accumulator per sun snapshot");
     }
+    // A sun-plane ray carries its rectangle's area, which can exceed the
+    // emitters' total: the deposit units then follow it.
+    const auto ray_units = static_cast<std::uint64_t>(std::ceil(ray_area));
     if (_fp_scale <= 0.0) {
+        _area_units = std::max(_area_units, ray_units);
         _fp_scale = select_fp_scale(rays_per_face * _area_units);
+    } else if (ray_units > _area_units) {
+        throw std::invalid_argument(
+            "pycanha::radiative: a later solar batch carries more energy per "
+            "ray than the accumulator's scale allows; use a fresh accumulator");
     }
     if ((_rays_per_face + rays_per_face) * _area_units >
         max_cumulative_rays(_fp_scale)) {
