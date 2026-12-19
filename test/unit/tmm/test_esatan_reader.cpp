@@ -13,13 +13,17 @@
 
 #include "pycanha-core/globals.hpp"
 #include "pycanha-core/io/esatan.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/solvers/settings.hpp"
 #include "pycanha-core/solvers/steady_state.hpp"
 #include "pycanha-core/thermaldata/data_model.hpp"
 #include "pycanha-core/thermaldata/dense_time_series.hpp"
 #include "pycanha-core/thermaldata/named_constants.hpp"
 #include "pycanha-core/thermaldata/thermaldata.hpp"
+#include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/node.hpp"
+#include "pycanha-core/tmm/nodes.hpp"
+#include "pycanha-core/tmm/nodesources.hpp"
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
 
 namespace {
@@ -340,4 +344,23 @@ TEST_CASE("read_tmd_transient imports named constants from a steady file",
     REQUIRE(constants.int_values()(0, 1) == std::int64_t{0});
     REQUIRE(trim_spaces(constants.char_value(0, 0)) == "0.000");
     REQUIRE(trim_spaces(constants.char_value(0, 1)) == "1.000");
+}
+
+TEST_CASE("a TMD file makes its nodes and every value of them",
+          "[tmm][esatan][sources]") {
+    auto model =
+        std::make_shared<pycanha::ThermalMathematicalModel>("esatan-makers");
+    pycanha::ESATANReader reader(*model);
+    REQUIRE_NOTHROW(reader.read_tmd(get_reference_tmd_path().string()));
+    const pycanha::Nodes& nodes = model->nodes();
+    REQUIRE(nodes.get_num_nodes() > 0);
+    for (const pycanha::NodeNum number : nodes.node_numbers()) {
+        REQUIRE(nodes.owners(number) == pycanha::NodeOwners{.file = true});
+        for (const pycanha::NodeAttribute attribute :
+             {pycanha::NodeAttribute::T, pycanha::NodeAttribute::C,
+              pycanha::NodeAttribute::QS, pycanha::NodeAttribute::FX}) {
+            REQUIRE(nodes.source(number, attribute) ==
+                    pycanha::Origin::esatan_tmm_reader);
+        }
+    }
 }

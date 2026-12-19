@@ -19,6 +19,7 @@
 #include "pycanha-core/parameters/formula_shape.hpp"
 #include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/parameters/parameters.hpp"
+#include "pycanha-core/tmm/nodesources.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
 #include "pycanha-core/tmm/thermalnetwork.hpp"
 
@@ -341,16 +342,18 @@ class Formulas {
     // Renumbering nodes (flattening a model) rewrites the formulas' keys.
     friend class ThermalMathematicalModel;
     // A value written outside a solve removes a formula of a lower rank on
-    // its coupling.
+    // its coupling or node quantity.
     friend class Couplings;
+    friend class Nodes;
 
     // Whether a value that an origin of rank `writer` writes on a coupling
     // of type `type` may meet a formula it removes. Reads counters only.
     [[nodiscard]] bool watches_writes(EntityType type,
                                       OriginRank writer) const noexcept;
-    // Removes the formula of the coupling of type `type` at the nodes with
-    // these keys when its origin ranks below `writer`; a formula of the
-    // writer's rank or above stays.
+    // Removes the formula of type `type` at the nodes with these keys (a
+    // coupling's two, or a node quantity's one and Entity::invalid_node) when
+    // its origin ranks below `writer`; a formula of the writer's rank or
+    // above stays.
     bool remove_formula_below(EntityType type, NodeNum key_1, NodeNum key_2,
                               OriginRank writer);
 
@@ -426,10 +429,10 @@ class Formulas {
         std::size_t file{0U};
     };
     [[nodiscard]] static EntityType target_type(const Batch& batch) noexcept;
-    // The counter of formulas of `origin` on couplings of `type`; nullptr
-    // when `type` is not a coupling or `origin` is the user.
-    [[nodiscard]] std::size_t* coupling_count(EntityType type,
-                                              Origin origin) noexcept;
+    // The counter of formulas of `origin` on targets of `type` (couplings
+    // or node quantities); nullptr when `origin` is the user.
+    [[nodiscard]] std::size_t* rank_count(EntityType type,
+                                          Origin origin) noexcept;
     // Whether a formula of `origin` must not go on `target`: the formula
     // there or the value of its coupling ranks higher (see
     // add_generated_formulas). Counts and notes what stays.
@@ -535,9 +538,13 @@ class Formulas {
     std::vector<detail::FormulaRef> _order;
     std::size_t _removed{0U};
     // Live formulas on the conductive and on the radiative couplings (see
-    // coupling_count).
+    // rank_count).
     RankCounts _conductive_formulas;
     RankCounts _radiative_formulas;
+    // Live formulas on each node quantity, shared with the nodes of the
+    // model (see Nodes::link_formulas).
+    std::shared_ptr<NodeFormulaCounts> _node_counts{
+        std::make_shared<NodeFormulaCounts>()};
     // Target -> formula.
     std::unordered_map<TargetKey, detail::FormulaRef, TargetKey::Hash>
         _positions;

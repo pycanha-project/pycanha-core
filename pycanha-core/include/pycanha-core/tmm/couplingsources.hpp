@@ -48,7 +48,7 @@ class CouplingSources {
     /// producer can therefore always rewrite its own couplings.
     [[nodiscard]] static constexpr bool may_overwrite(Origin producer,
                                                       Origin stored) noexcept {
-        return rank(stored) <= rank(producer);
+        return pycanha::may_overwrite(producer, stored);
     }
 
     [[nodiscard]] Form form() const noexcept { return _form; }

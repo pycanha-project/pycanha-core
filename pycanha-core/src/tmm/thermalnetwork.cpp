@@ -98,6 +98,7 @@ void ThermalNetwork::link_formulas(
     const std::weak_ptr<Formulas>& formulas) noexcept {
     _conductive_couplings->couplings().link_formulas(formulas, EntityType::gl);
     _radiative_couplings->couplings().link_formulas(formulas, EntityType::gr);
+    _nodes->link_formulas(formulas);
 }
 
 void ThermalNetwork::add_node(Node& node) {

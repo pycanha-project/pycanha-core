@@ -988,15 +988,22 @@ void write_parts(ThermalMathematicalModel& tmm,
     nodes.reserve(to_idx(total_nodes));
     std::vector<CouplingChunk> chunks;
     std::int32_t offset = 0;
+    // Every node starts at the initial temperature, given in the batch so
+    // that the temperature is the builder's.
+    std::vector<double> temperature;
     for (const NetworkPart* part : order) {
+        temperature.assign(part->node_numbers.size(),
+                           options.initial_temperature);
         report.nodes_created +=
             nodes
                 .add_nodes(NodeBatch{.type = 'D',
                                      .numbers = part->node_numbers,
+                                     .temperature = temperature,
                                      .capacity = part->thermal_capacity,
                                      .fx = part->position_x,
                                      .fy = part->position_y,
-                                     .fz = part->position_z})
+                                     .fz = part->position_z,
+                                     .source = Origin::conduction_builder})
                 .accepted;
         chunks.push_back(CouplingChunk{.idx_1 = part->coupling_index_1,
                                        .idx_2 = part->coupling_index_2,
@@ -1004,8 +1011,6 @@ void write_parts(ThermalMathematicalModel& tmm,
                                        .offset = offset});
         offset += static_cast<std::int32_t>(part->node_numbers.size());
     }
-    // The tmm was empty, so every temperature is one of the builder's.
-    std::ranges::fill(nodes.T_vector, options.initial_temperature);
     report.conductors_created =
         tmm.conductive_couplings()
             .append_couplings(chunks, Origin::conduction_builder)
@@ -1201,7 +1206,9 @@ BulkReport assign_node_areas(ThermalModel& model) {
             areas.push_back(area);
         }
     }
-    return model.tmm().nodes().set_values(NodeAttribute::A, node_nums, areas);
+    // A builder value: an area the user or a file set stays.
+    return model.tmm().nodes().set_values(NodeAttribute::A, node_nums, areas,
+                                          Origin::conduction_builder);
 }
 
 }  // namespace pycanha::conduction

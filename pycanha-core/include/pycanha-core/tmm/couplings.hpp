@@ -171,6 +171,7 @@ class Couplings {
      * whose source does not outrank it (user over file over generated), and
      * becomes their source; the value that was there is gone. The other
      * couplings keep their value and are counted in BulkReport::kept.
+     * Origin::none writes nothing: every entry is rejected.
      *
      * Pointers into the coupling values (get_coupling_value_ref) are
      * invalidated.

@@ -33,6 +33,8 @@
 #include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/parameters/parameters.hpp"
 #include "pycanha-core/parameters/table.hpp"
+#include "pycanha-core/tmm/bulk.hpp"
+#include "pycanha-core/tmm/nodesources.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
 #include "pycanha-core/tmm/thermalnetwork.hpp"
 #include "pycanha-core/utils/logger.hpp"
@@ -117,13 +119,54 @@ bool DerivativeParameterRegistry::contains(
 
 namespace {
 
-// Who made the value of the coupling `target`; nullopt for another target
-// or a coupling that is not stored.
-[[nodiscard]] std::optional<Origin> coupling_source(ThermalNetwork& network,
-                                                    const Entity& target) {
-    const EntityType type = target.type();
-    if ((type != EntityType::gl) && (type != EntityType::gr)) {
+// The node attribute a formula of type `type` targets; nullopt for a
+// coupling.
+[[nodiscard]] std::optional<NodeAttribute> node_attribute_of(
+    EntityType type) noexcept {
+    switch (type) {
+        case EntityType::t:
+            return NodeAttribute::T;
+        case EntityType::c:
+            return NodeAttribute::C;
+        case EntityType::qs:
+            return NodeAttribute::QS;
+        case EntityType::qa:
+            return NodeAttribute::QA;
+        case EntityType::qe:
+            return NodeAttribute::QE;
+        case EntityType::qi:
+            return NodeAttribute::QI;
+        case EntityType::qr:
+            return NodeAttribute::QR;
+        case EntityType::gl:
+        case EntityType::gr:
+            break;
+    }
+    return std::nullopt;
+}
+
+// The node quantity a formula of type `type` targets; nullopt for a
+// coupling.
+[[nodiscard]] std::optional<NodeQuantity> node_quantity_of(
+    EntityType type) noexcept {
+    const auto attribute = node_attribute_of(type);
+    if (!attribute.has_value()) {
         return std::nullopt;
+    }
+    return quantity_of(*attribute);
+}
+
+// Who made the value `target` writes: a stored coupling or a node quantity;
+// nullopt for a coupling that is not stored or a node that does not exist.
+[[nodiscard]] std::optional<Origin> value_source(ThermalNetwork& network,
+                                                 const Entity& target) {
+    const EntityType type = target.type();
+    if (const auto attribute = node_attribute_of(type); attribute.has_value()) {
+        return detail::at_node(
+            target.key_1(),
+            [&network, &attribute](NodeNum number, auto... submodel) {
+                return network.nodes().source(number, *attribute, submodel...);
+            });
     }
     return detail::at_pair(
         target.key_1(), target.key_2(), [&network, type](auto... where) {
@@ -350,7 +393,7 @@ Formulas::Formulas(CopyKey /*key*/, const Formulas& other,
             continue;
         }
         new_batch[batch] = to_u32(_batches.size());
-        if (auto* count = coupling_count(target_type(stored), stored.origin)) {
+        if (auto* count = rank_count(target_type(stored), stored.origin)) {
             *count += stored.live;
         }
         _batches.push_back(stored);
@@ -549,7 +592,7 @@ void Formulas::append(std::uint32_t batch, const Entity& target,
     stored.numbers.insert(stored.numbers.end(), numbers.begin(), numbers.end());
     stored.alive.push_back(1U);
     ++stored.live;
-    if (auto* count = coupling_count(target.type(), stored.origin)) {
+    if (auto* count = rank_count(target.type(), stored.origin)) {
         ++*count;
     }
     _order.push_back(formula);
@@ -566,7 +609,7 @@ void Formulas::append_callable(const std::shared_ptr<CallableFormula>& callable,
         static_cast<void>(target.get_value_ref());
     }
     callable->set_origin(origin);
-    if (auto* count = coupling_count(target.type(), origin)) {
+    if (auto* count = rank_count(target.type(), origin)) {
         ++*count;
     }
     _batches.push_back(Batch{.shape = nullptr,
@@ -587,7 +630,7 @@ void Formulas::erase(detail::FormulaRef formula) noexcept {
     auto& batch = _batches[formula.batch];
     batch.alive[formula.instance] = 0U;
     --batch.live;
-    if (auto* count = coupling_count(target_type(batch), batch.origin)) {
+    if (auto* count = rank_count(target_type(batch), batch.origin)) {
         --*count;
     }
     ++_removed;
@@ -852,7 +895,7 @@ void Formulas::insert_generated(std::uint32_t batch, const Entity& target,
 
 GenerationReport Formulas::add_generated_formulas(
     Origin origin, std::span<const GeneratedFormula> formulas) {
-    if (origin == Origin::user) {
+    if (origin == Origin::user || origin == Origin::none) {
         throw std::invalid_argument(
             "Generated formulas need a generator origin; add user formulas "
             "with add_formula");
@@ -929,7 +972,7 @@ std::size_t Formulas::remove_formulas(Origin origin) {
         if ((batch.origin != origin) || (batch.live == 0U)) {
             continue;
         }
-        if (auto* count = coupling_count(target_type(batch), origin)) {
+        if (auto* count = rank_count(target_type(batch), origin)) {
             *count -= batch.live;
         }
         for (std::size_t instance = 0U; instance < batch.alive.size();
@@ -1061,13 +1104,29 @@ EntityType Formulas::target_type(const Batch& batch) noexcept {
                                   : batch.callable->entity().type();
 }
 
-std::size_t* Formulas::coupling_count(EntityType type, Origin origin) noexcept {
+std::size_t* Formulas::rank_count(EntityType type, Origin origin) noexcept {
     RankCounts* counts = nullptr;
+    NodeFormulaCounts::RankCounts* node_counts = nullptr;
     if (type == EntityType::gl) {
         counts = &_conductive_formulas;
     } else if (type == EntityType::gr) {
         counts = &_radiative_formulas;
-    } else {
+    } else if (const auto quantity = node_quantity_of(type);
+               quantity.has_value() && _node_counts != nullptr) {
+        node_counts = _node_counts->of(*quantity);
+    }
+    if (node_counts != nullptr) {
+        switch (rank(origin)) {
+            case OriginRank::generated:
+                return &node_counts->generated;
+            case OriginRank::file:
+                return &node_counts->file;
+            case OriginRank::user:
+                break;
+        }
+        return nullptr;
+    }
+    if (counts == nullptr) {
         return nullptr;
     }
     switch (rank(origin)) {
@@ -1096,7 +1155,7 @@ bool Formulas::outranked(const Entity& target, Origin origin,
     if (_network == nullptr) {
         return false;
     }
-    if (const auto source = coupling_source(*_network, target);
+    if (const auto source = value_source(*_network, target);
         source.has_value() && (rank(*source) > rank(origin))) {
         ++report.kept_value;
         collisions.note(
@@ -1126,11 +1185,13 @@ bool Formulas::watches_writes(EntityType type,
 
 bool Formulas::remove_formula_below(EntityType type, NodeNum key_1,
                                     NodeNum key_2, OriginRank writer) {
-    // A target holds the smaller key first.
-    const auto position =
-        _positions.find(TargetKey{.node_1 = std::min(key_1, key_2),
-                                  .node_2 = std::max(key_1, key_2),
-                                  .type = type});
+    // A coupling target holds the smaller key first; a node quantity's has
+    // one key.
+    const bool coupling = (type == EntityType::gl) || (type == EntityType::gr);
+    const auto position = _positions.find(
+        TargetKey{.node_1 = coupling ? std::min(key_1, key_2) : key_1,
+                  .node_2 = coupling ? std::max(key_1, key_2) : key_2,
+                  .type = type});
     if (position == _positions.end()) {
         return false;
     }
@@ -1140,7 +1201,7 @@ bool Formulas::remove_formula_below(EntityType type, NodeNum key_1,
     }
     SPDLOG_LOGGER_DEBUG(get_logger(),
                         "The {} formula of {} is removed: a value of a "
-                        "higher rank replaced its coupling",
+                        "higher rank replaced its target",
                         to_string(held),
                         target_of(position->second).string_representation());
     erase(position->second);

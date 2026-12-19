@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "pycanha-core/globals.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 
 namespace pycanha {
 
@@ -84,6 +85,9 @@ struct NodeBatch {
     std::span<const double> fz{};
     std::span<const double> eps{};
     std::span<const double> aph{};
+    /// Who makes the nodes: they and every one of their values get it as
+    /// their maker (see Nodes::owners and Nodes::source).
+    Origin source = Origin::user;
 };
 
 /// Node attribute selector for the bulk getters and setters.

@@ -10,6 +10,7 @@
 #include <functional>
 #include <limits>
 #include <memory>
+#include <numeric>
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -601,6 +602,16 @@ BulkReport length_mismatch(const char* function, std::size_t count,
     return report;
 }
 
+// The WARN and report of a bulk call by Origin::none. It marks a value
+// nobody gave: such a value may be stored, but nobody writes one.
+BulkReport refuse_none(const char* function, std::size_t count) {
+    constexpr const char* reason =
+        "a coupling needs a writer, and none is nobody";
+    BulkReport report = BulkReport::reject_all(count, reason);
+    SPDLOG_LOGGER_WARN(pycanha::get_logger(), "{}: {}", function, reason);
+    return report;
+}
+
 // Whether a submodel column fits a call of `count` entries.
 bool fits(const SubmodelColumn& submodels, std::size_t count) {
     return submodels.array.empty() || submodels.array.size() == count;
@@ -739,6 +750,9 @@ BulkReport Couplings::add_couplings_sm(std::span<const NodeNumber> node_nums_1,
     if (!fits(submodels_1, count) || !fits(submodels_2, count)) {
         return length_mismatch("add_couplings", count, submodel_length_reason);
     }
+    if (source == Origin::none) {
+        return refuse_none("add_couplings", count);
+    }
     BulkReport report;
     if (all_root(submodels_1, submodels_2)) {
         // A number outside the node number range is simply not found.
@@ -866,6 +880,14 @@ BulkReport Couplings::add_couplings(std::span<const std::int32_t> node_nums_1,
 
 BulkReport Couplings::append_couplings(std::span<const CouplingChunk> chunks,
                                        Origin source) {
+    if (source == Origin::none) {
+        return refuse_none(
+            "append_couplings",
+            std::accumulate(chunks.begin(), chunks.end(), std::size_t{0},
+                            [](std::size_t sum, const CouplingChunk& chunk) {
+                                return sum + chunk.values.size();
+                            }));
+    }
     synchronize_structure();
     return _matrices.append_couplings(chunks, source);
 }
@@ -977,6 +999,9 @@ BulkReport Couplings::set_values(std::span<const NodeNum> node_nums_1,
         node_nums_2.size() != values.size() || _nodes == nullptr) {
         return length_mismatch("set_values", values.size(), node_length_reason);
     }
+    if (source == Origin::none) {
+        return refuse_none("set_values", values.size());
+    }
     return set_values_impl(
         values, source,
         [this, node_nums_1, node_nums_2](std::size_t entry, int end) {
@@ -1035,6 +1060,9 @@ BulkReport Couplings::set_values_sm(std::span<const NodeNum> node_nums_1,
         !fits(submodels_2, values.size())) {
         return length_mismatch("set_values", values.size(),
                                submodel_length_reason);
+    }
+    if (source == Origin::none) {
+        return refuse_none("set_values", values.size());
     }
     return set_values_impl(
         values, source,

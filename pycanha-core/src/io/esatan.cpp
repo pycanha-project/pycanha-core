@@ -24,7 +24,6 @@
 #include "pycanha-core/thermaldata/named_constants.hpp"
 #include "pycanha-core/thermaldata/thermaldata.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
-#include "pycanha-core/tmm/node.hpp"
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
 #include "pycanha-core/utils/logger.hpp"
 
@@ -51,6 +50,67 @@ enum class RealNodeAttrIndex : std::uint8_t {
 
 struct TMDNodeAttributeInfo {
     RealNodeAttrIndex attr_index;
+};
+
+// The columns of the active nodes of one type, as a .TMD file gives them.
+struct TmdNodeColumns {
+    std::vector<NodeNum> numbers;
+    std::vector<double> t;
+    std::vector<double> c;
+    std::vector<double> qs;
+    std::vector<double> qa;
+    std::vector<double> qe;
+    std::vector<double> qi;
+    std::vector<double> qr;
+    std::vector<double> a;
+    std::vector<double> fx;
+    std::vector<double> fy;
+    std::vector<double> fz;
+    std::vector<double> eps;
+    std::vector<double> aph;
+
+    // Appends node `row` of the file; `tabs` turns its temperature into
+    // kelvin.
+    template <typename Columns>
+    void push(int number, const Columns& attrs, std::size_t row, double tabs) {
+        const auto at = [&attrs, row](RealNodeAttrIndex index) {
+            return attrs.at(static_cast<std::size_t>(index)).at(row);
+        };
+        numbers.push_back(number);
+        t.push_back(at(RealNodeAttrIndex::T) + tabs);
+        c.push_back(at(RealNodeAttrIndex::C));
+        qs.push_back(at(RealNodeAttrIndex::QS));
+        qa.push_back(at(RealNodeAttrIndex::QA));
+        qe.push_back(at(RealNodeAttrIndex::QE));
+        qi.push_back(at(RealNodeAttrIndex::QI));
+        qr.push_back(at(RealNodeAttrIndex::QR));
+        a.push_back(at(RealNodeAttrIndex::A));
+        fx.push_back(at(RealNodeAttrIndex::FX));
+        fy.push_back(at(RealNodeAttrIndex::FY));
+        fz.push_back(at(RealNodeAttrIndex::FZ));
+        eps.push_back(at(RealNodeAttrIndex::EPS));
+        aph.push_back(at(RealNodeAttrIndex::APH));
+    }
+
+    // The batch of these nodes, of type `type`, made by the reader.
+    [[nodiscard]] NodeBatch batch(char type) const {
+        return NodeBatch{.type = type,
+                         .numbers = numbers,
+                         .temperature = t,
+                         .capacity = c,
+                         .qs = qs,
+                         .qa = qa,
+                         .qe = qe,
+                         .qi = qi,
+                         .qr = qr,
+                         .a = a,
+                         .fx = fx,
+                         .fy = fy,
+                         .fz = fz,
+                         .eps = eps,
+                         .aph = aph,
+                         .source = Origin::esatan_tmm_reader};
+    }
 };
 
 TMDNodeAttributeInfo get_tmd_node_attribute_info(DataModelAttribute attribute) {
@@ -623,6 +683,15 @@ void ESATANReader::read_tmd(const std::string& filepath) {
 
     std::unordered_set<int> inactive_nodes;
 
+    // The active nodes go in as two batches, diffusive and boundary, made by
+    // the reader. A batch refuses every copy of a repeated number, so the
+    // reader keeps the first copy of a node the file gives twice.
+    TmdNodeColumns diffusive;
+    TmdNodeColumns boundary;
+    std::unordered_set<int> active_nodes;
+    active_nodes.reserve(node_numbers.size());
+    std::size_t repeated = 0;
+    int first_repeated = 0;
     for (std::size_t i = 0; i < node_numbers.size(); ++i) {
         const int node_number = node_numbers[i];
         const char node_type = node_types[i];
@@ -631,42 +700,23 @@ void ESATANReader::read_tmd(const std::string& filepath) {
             inactive_nodes.insert(node_number);
             continue;
         }
-
-        Node node(node_number);
-        if (node_type == 'B') {
-            node.set_type('B');
+        if (!active_nodes.insert(node_number).second) {
+            if (repeated++ == 0) {
+                first_repeated = node_number;
+            }
+            continue;
         }
-
-        node.set_T(
-            node_attrs[static_cast<std::size_t>(RealNodeAttrIndex::T)][i] +
-            tabs);
-        node.set_C(
-            node_attrs[static_cast<std::size_t>(RealNodeAttrIndex::C)][i]);
-        node.set_qa(
-            node_attrs[static_cast<std::size_t>(RealNodeAttrIndex::QA)][i]);
-        node.set_qe(
-            node_attrs[static_cast<std::size_t>(RealNodeAttrIndex::QE)][i]);
-        node.set_qi(
-            node_attrs[static_cast<std::size_t>(RealNodeAttrIndex::QI)][i]);
-        node.set_qr(
-            node_attrs[static_cast<std::size_t>(RealNodeAttrIndex::QR)][i]);
-        node.set_qs(
-            node_attrs[static_cast<std::size_t>(RealNodeAttrIndex::QS)][i]);
-        node.set_a(
-            node_attrs[static_cast<std::size_t>(RealNodeAttrIndex::A)][i]);
-        node.set_aph(
-            node_attrs[static_cast<std::size_t>(RealNodeAttrIndex::APH)][i]);
-        node.set_eps(
-            node_attrs[static_cast<std::size_t>(RealNodeAttrIndex::EPS)][i]);
-        node.set_fx(
-            node_attrs[static_cast<std::size_t>(RealNodeAttrIndex::FX)][i]);
-        node.set_fy(
-            node_attrs[static_cast<std::size_t>(RealNodeAttrIndex::FY)][i]);
-        node.set_fz(
-            node_attrs[static_cast<std::size_t>(RealNodeAttrIndex::FZ)][i]);
-
-        _model.add_node(node);
+        (node_type == 'B' ? boundary : diffusive)
+            .push(node_number, node_attrs, i, tabs);
     }
+    if (repeated > 0) {
+        SPDLOG_LOGGER_WARN(pycanha::get_logger(),
+                           "Read TMD {}: {} nodes given again, e.g. node {}; "
+                           "the first copy of each is kept",
+                           filepath, repeated, first_repeated);
+    }
+    static_cast<void>(_model.add_nodes(diffusive.batch('D')));
+    static_cast<void>(_model.add_nodes(boundary.batch('B')));
 
     const std::vector<int> gl_idx_1 =
         read_int_column_2d(gl_dataset, 0, "conductorsGL");

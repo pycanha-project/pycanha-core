@@ -349,6 +349,44 @@ TEST_CASE("a coupling written without a source is the user's",
             to_sizet(matrices.get_num_diff_diff_couplings()));
 }
 
+TEST_CASE("nobody can write a coupling", "[couplings][sources]") {
+    auto nodes = make_nodes(20, 4);
+    Couplings couplings(nodes);
+    couplings.add_ovw_coupling(1, 2, 1.0);
+    const std::vector<NodeNum> first{1, 5};
+    const std::vector<NodeNum> second{2, 6};
+    const std::vector<double> values{3.0, 3.0};
+
+    const BulkReport added = couplings.add_couplings(
+        first, second, values, CouplingMerge::OVERWRITE, Origin::none);
+    REQUIRE(added.accepted == 0U);
+    REQUIRE(added.rejected == 2U);
+
+    const std::vector<NodeNum> stored_1{1};
+    const std::vector<NodeNum> stored_2{2};
+    const std::vector<double> stored_value{3.0};
+    const BulkReport set =
+        couplings.set_values(stored_1, stored_2, stored_value, Origin::none);
+    REQUIRE(set.accepted == 0U);
+    REQUIRE(set.rejected == 1U);
+
+    // Nodes 5 and 6 by internal index: 4 and 5.
+    const std::vector<std::int32_t> chunk_1{4};
+    const std::vector<std::int32_t> chunk_2{5};
+    const std::vector<double> chunk_values{3.0};
+    const std::array<CouplingChunk, 1> chunks{CouplingChunk{
+        .idx_1 = chunk_1, .idx_2 = chunk_2, .values = chunk_values}};
+    const BulkReport appended =
+        couplings.append_couplings(chunks, Origin::none);
+    REQUIRE(appended.accepted == 0U);
+    REQUIRE(appended.rejected == 1U);
+
+    REQUIRE(couplings.get_coupling_value(1, 2) == 1.0);
+    const PairSources sources = sources_by_pair(couplings);
+    REQUIRE(sources.size() == 1U);
+    REQUIRE(sources.begin()->second == Origin::user);
+}
+
 TEST_CASE("only a stored coupling has a source", "[couplings][sources]") {
     Couplings couplings(make_nodes(20, 4));
     couplings.add_ovw_coupling(3, 1001, 1.0);

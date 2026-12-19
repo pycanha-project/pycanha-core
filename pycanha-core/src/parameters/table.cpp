@@ -300,6 +300,8 @@ std::string_view to_string(Origin origin) noexcept {
             return "orbital_loads";
         case Origin::radiative:
             return "radiative";
+        case Origin::none:
+            return "none";
     }
     return "unknown";
 }

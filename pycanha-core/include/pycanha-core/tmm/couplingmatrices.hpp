@@ -23,6 +23,7 @@
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/couplingsources.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
+#include "pycanha-core/tmm/solvedepth.hpp"
 
 namespace pycanha {
 
@@ -32,34 +33,6 @@ enum class CouplingBlock : std::uint8_t {
     dd,
     db,
     bb,
-};
-
-/// How many solves run on the model the couplings belong to. It says so of
-/// the object, not of its couplings: a copy, a moved object and an object
-/// that is assigned other couplings are outside a solve.
-class SolveDepth {
-  public:
-    SolveDepth() = default;
-    SolveDepth(const SolveDepth& /*other*/) noexcept {}
-    SolveDepth(SolveDepth&& /*other*/) noexcept {}
-    SolveDepth& operator=(const SolveDepth& other) noexcept {
-        if (this != &other) {
-            _depth = 0;
-        }
-        return *this;
-    }
-    SolveDepth& operator=(SolveDepth&& /*other*/) noexcept {
-        _depth = 0;
-        return *this;
-    }
-    ~SolveDepth() = default;
-
-    void enter() noexcept { ++_depth; }
-    void leave() noexcept { _depth = _depth > 0 ? _depth - 1 : 0; }
-    [[nodiscard]] bool solving() const noexcept { return _depth > 0; }
-
-  private:
-    int _depth = 0;
 };
 
 class CouplingMatrices {
