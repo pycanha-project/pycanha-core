@@ -346,10 +346,18 @@ void Solver::callback_transient_after_timestep() {
     check_model_unchanged("after time step");
 }
 
+void Solver::compile_formulas() { tmm.formulas().compile_formulas(); }
+
 void Solver::prepare_formulas_for_execution() {
     tmm.parameters().reset_table_ranges();
-    tmm.formulas().validate_for_execution();
-    tmm.formulas().compile_formulas();
+    if (!tmm.formulas().is_compiled_current()) {
+        throw ModelChangedError(std::format(
+            "{}: the formulas changed after initialize() in a way that "
+            "cannot be edited in place (a formula moved, a parameter added or "
+            "removed, or a formula added whose target or inputs do not "
+            "exist); a solve never compiles them: call initialize() again",
+            name()));
+    }
     tmm.formulas().lock_parameters_for_execution();
 }
 

@@ -83,6 +83,8 @@ class Nodes {
     friend class Couplings;
     friend class ThermalNetwork;
     friend class ThermalMathematicalModel;
+    // Marks the node quantities its formulas target (see formula_mark).
+    friend class Formulas;
 
   public:
     int estimated_number_of_nodes{100};  // TODO: Is this useful? Delete?
@@ -289,6 +291,12 @@ class Nodes {
     // it. The link is this object's, not its nodes': a copy has none.
     std::weak_ptr<Formulas> _formulas;
     std::shared_ptr<const NodeFormulaCounts> _formula_counts;
+
+    // The structure version for which the formulas marked every node
+    // quantity they target (see formula_mark); no_marks when they have not.
+    // A copy has none: its formulas mark it when they are compiled.
+    static constexpr std::uint64_t no_marks = ~std::uint64_t{0};
+    std::uint64_t _formula_marks_at{no_marks};
 
   public:
     // Constructors
@@ -877,29 +885,58 @@ class Nodes {
     // After a setter wrote `quantity` of the node at internal index `index`:
     // outside a solve the value becomes the user's and a formula of a lower
     // rank on it goes. All but that removal happens here, in the setter.
+    // The value drops its formula mark: nothing below the user goes on a
+    // user's value again without marking it. A formula is looked up only
+    // where the mark was set, or where the marks are not complete.
     void after_user_write(NodeQuantity quantity, Index index) {
         if (_solve_depth.solving()) {
             return;
         }
-        _sources.of(quantity)[to_sizet(index)] =
-            std::to_underlying(Origin::user);
-        if (_formula_counts != nullptr &&
-            _formula_counts->may_hold_below(quantity, OriginRank::user)) {
+        std::uint8_t& made_by = _sources.of(quantity)[to_sizet(index)];
+        // Without a formula of a lower rank on this quantity anywhere, the
+        // maker is only stored: reading it first would cost a cache miss on
+        // a large model.
+        if (_formula_counts == nullptr ||
+            !_formula_counts->may_hold_below(quantity, OriginRank::user)) {
+            made_by = std::to_underlying(Origin::user);
+            return;
+        }
+        const bool marked = detail::has_formula_mark(made_by);
+        made_by = std::to_underlying(Origin::user);
+        if (marked || !formula_marks_complete()) {
             release_user_formula(quantity, index);
         }
     }
     // Removes the formula a user value on `quantity` of the node at internal
     // index `index` outranks, if there is one. Out of line: it is rare.
-    void release_user_formula(NodeQuantity quantity, Index index) const;
+    void release_user_formula(NodeQuantity quantity, Index index);
+    // Whether every node quantity that a formula targets carries the mark:
+    // the formulas marked them for this structure.
+    [[nodiscard]] bool formula_marks_complete() const noexcept {
+        return _formula_marks_at == _structure_version;
+    }
+    // The formulas marked every node quantity they target, for this
+    // structure.
+    void complete_formula_marks() noexcept {
+        _formula_marks_at = _structure_version;
+    }
+    // The marks no longer tell where the formulas are.
+    void forget_formula_marks() noexcept { _formula_marks_at = no_marks; }
+    // Sets or clears the formula mark of `quantity` of the node whose value
+    // is at `value`, which a compiled formula holds; nothing for a pointer
+    // into no value of that quantity.
+    void set_formula_mark(NodeQuantity quantity, const double* value,
+                          bool marked) noexcept;
     // The linked formulas when a value of rank `writer` written now may
     // remove one on `quantity`: outside a solve, with a formula of a lower
     // rank on that quantity of some node. Reads counters only until then.
     [[nodiscard]] std::shared_ptr<Formulas> formulas_to_release(
         NodeQuantity quantity, OriginRank writer) const;
     // Removes the formula on `quantity` of the node at internal index
-    // `index` when its origin ranks below `writer`.
+    // `index` when its origin ranks below `writer`, and clears the formula
+    // mark there unless a formula the writer cannot remove stays.
     void release_formula(Formulas& formulas, NodeQuantity quantity, Index index,
-                         OriginRank writer) const;
+                         OriginRank writer);
     // After a bulk write of `quantity` by `source` onto the nodes at the
     // internal indices `written`: outside a solve the values take their
     // writer as maker, and a formula of a lower rank on them goes.

@@ -267,6 +267,7 @@ void CrankNicolson::initialize() {
     } else {
         prepare(/*log_warnings=*/true);
     }
+    compile_formulas();
     _network->allocate();
     if (const auto hint = _network->hint(_resolved)) {
         warn(*hint);

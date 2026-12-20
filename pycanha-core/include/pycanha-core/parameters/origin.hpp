@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <string_view>
+#include <utility>
 
 namespace pycanha {
 
@@ -62,6 +63,43 @@ enum class OriginRank : std::uint8_t {
                                            Origin stored) noexcept {
     return rank(stored) <= rank(producer);
 }
+
+namespace detail {
+
+// A maker as stored beside a coupling or a node value: the Origin in the low
+// bits (the eight origins take three), and in the top bit a mark that a
+// formula of a generator or a file may target the value (a user formula is
+// never removed by a value write, so it needs none). The formulas set the
+// mark on their targets when they are compiled and keep it while they are
+// edited; a value write looks a formula up only where the mark is set, or
+// where the marks are not complete. Every read of a stored maker drops the
+// mark.
+inline constexpr std::uint8_t formula_mark = 0x80U;
+inline constexpr std::uint8_t origin_bits = 0x7FU;
+
+// The maker held in a stored byte, without the formula mark.
+[[nodiscard]] constexpr Origin origin_in(std::uint8_t stored) noexcept {
+    return static_cast<Origin>(stored & origin_bits);
+}
+[[nodiscard]] constexpr Origin origin_in(Origin stored) noexcept {
+    return origin_in(std::to_underlying(stored));
+}
+// Whether a stored byte carries the formula mark.
+[[nodiscard]] constexpr bool has_formula_mark(std::uint8_t stored) noexcept {
+    return (stored & formula_mark) != 0U;
+}
+[[nodiscard]] constexpr bool has_formula_mark(Origin stored) noexcept {
+    return has_formula_mark(std::to_underlying(stored));
+}
+// `maker` as stored in place of `stored`: it keeps the formula mark there.
+[[nodiscard]] constexpr Origin with_mark_of(Origin maker,
+                                            Origin stored) noexcept {
+    const auto mark =
+        static_cast<std::uint8_t>(std::to_underlying(stored) & formula_mark);
+    return static_cast<Origin>(std::to_underlying(maker) | mark);
+}
+
+}  // namespace detail
 
 // The enumerator name, e.g. "conduction_builder".
 [[nodiscard]] std::string_view to_string(Origin origin) noexcept;

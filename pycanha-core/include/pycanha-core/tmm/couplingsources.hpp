@@ -54,7 +54,8 @@ class CouplingSources {
     [[nodiscard]] Form form() const noexcept { return _form; }
 
     /// The sources laid out so far, one per stored entry of the compressed
-    /// block; the pending single inserts are not among them.
+    /// block; the pending single inserts are not among them. Each may carry
+    /// the formula mark: detail::origin_in() reads the source.
     [[nodiscard]] std::span<const Origin> laid_out() const noexcept {
         return _origins;
     }
@@ -103,25 +104,26 @@ class CouplingSources {
     // Writes `value` onto a stored coupling, given as its value `stored` and
     // its `source`, as `producer` does under `merge`. Returns false, and
     // changes nothing, when the stored source outranks the producer.
-    // Otherwise the coupling takes the value and the producer as its source;
-    // during a solve only the value changes.
+    // Otherwise the coupling takes the value and the producer as its source,
+    // which keeps the formula mark; during a solve only the value changes.
     static bool write(Origin& source, double& stored, double value,
                       Origin producer, CouplingMerge merge, bool solving) {
-        if (!may_overwrite(producer, source)) {
+        const Origin held = source;
+        if (!may_overwrite(producer, detail::origin_in(held))) {
             return false;
         }
         if (merge == CouplingMerge::NEW) {
             return true;
         }
         if (!solving) {
-            source = producer;
+            source = detail::with_mark_of(producer, held);
         }
         stored = merge == CouplingMerge::SUM ? stored + value : value;
         return true;
     }
 
-    // The first position from `from` on whose source is not `origin`, or the
-    // number of sources.
+    // The first position from `from` on whose source (without its formula
+    // mark) is not `origin`, or the number of sources.
     [[nodiscard]] std::size_t find_other(Origin origin, std::size_t from) const;
 
     // Gives the sources one slot per entry the block stores. Grows to the

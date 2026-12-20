@@ -35,6 +35,7 @@ void SteadyState::initialize() {
             return;
         }
     }
+    compile_formulas();
     _network->allocate();
     if (const auto hint = _network->hint(_resolved)) {
         warn(*hint);

@@ -176,17 +176,28 @@ std::shared_ptr<Formulas> Couplings::formulas_to_release(Origin source) const {
 }
 
 void Couplings::release_formula(Formulas& formulas, Index idx1, Index idx2,
-                                Origin source) const {
-    static_cast<void>(formulas.remove_formula_below(
-        _formula_target, key_at(idx1), key_at(idx2), rank(source)));
+                                Origin source) {
+    const auto release = formulas.remove_formula_below(
+        _formula_target, key_at(idx1), key_at(idx2), rank(source));
+    // A user write dropped the mark already (see
+    // CouplingMatrices::write_user_value).
+    if ((rank(source) != OriginRank::user) &&
+        (release != Formulas::Release::kept)) {
+        _matrices.clear_formula_mark(idx1, idx2);
+    }
 }
 
-void Couplings::after_user_write(bool written, Index idx1, Index idx2) const {
-    if (!written) {
+void Couplings::after_user_write(bool written, Index idx1, Index idx2) {
+    // The write dropped the coupling's mark (see
+    // CouplingMatrices::write_user_value); a formula is looked up only where
+    // it was set, or where the marks are not complete. Inside a solve
+    // nothing is looked up.
+    if (!written || _matrices.solving() ||
+        (!_matrices._write_marked && _matrices.formula_marks_complete())) {
         return;
     }
-    const auto formulas = formulas_to_release(Origin::user);
-    if (formulas != nullptr) {
+    if (const auto formulas = formulas_to_release(Origin::user);
+        formulas != nullptr) {
         release_formula(*formulas, idx1, idx2, Origin::user);
     }
 }
@@ -716,6 +727,7 @@ void Couplings::release_formulas(
     if (formulas == nullptr) {
         return;
     }
+    const bool marks_complete = _matrices.formula_marks_complete();
     for (std::size_t entry = 0; entry < count; ++entry) {
         const auto first = index_of(entry, 0);
         const auto second = index_of(entry, 1);
@@ -724,9 +736,16 @@ void Couplings::release_formulas(
         }
         // A coupling the call did not take (NEW, or a value of a higher
         // rank) keeps its formula.
-        const auto owner = _matrices.get_source_from_idx(*first, *second);
-        if (owner.has_value() && rank(*owner) == rank(source)) {
+        const auto stored = _matrices.stored_source_from_idx(*first, *second);
+        if (stored.has_value() &&
+            rank(detail::origin_in(*stored)) == rank(source) &&
+            (!marks_complete || detail::has_formula_mark(*stored))) {
             release_formula(*formulas, *first, *second, source);
+            // The merge kept the mark, which a user value drops.
+            if ((rank(source) == OriginRank::user) &&
+                detail::has_formula_mark(*stored)) {
+                _matrices.clear_formula_mark(*first, *second);
+            }
         }
     }
 }
@@ -936,6 +955,7 @@ BulkReport Couplings::set_values_impl(std::span<const double> values,
         _matrices.compress();
     }
     const auto formulas = formulas_to_release(source);
+    const bool marks_complete = _matrices.formula_marks_complete();
     for (std::size_t entry = 0; entry < values.size(); ++entry) {
         // -1 for an unknown node.
         const Index first = index_of(entry, 0).value_or(-1);
@@ -959,7 +979,8 @@ BulkReport Couplings::set_values_impl(std::span<const double> values,
         ++report.accepted;
         if (write == CouplingMatrices::ValueWrite::kept) {
             ++report.kept;
-        } else if (formulas != nullptr) {
+        } else if ((formulas != nullptr) &&
+                   (_matrices._write_marked || !marks_complete)) {
             release_formula(*formulas, first, second, source);
         }
     }

@@ -176,7 +176,8 @@ Nodes::Nodes(Nodes&& other) noexcept
       _submodel_tables(std::move(other._submodel_tables)),
       _structure_version(other._structure_version),
       _mapped_version(other._mapped_version),
-      _sources(std::move(other._sources)) {
+      _sources(std::move(other._sources)),
+      _formula_marks_at(other._formula_marks_at) {
     SPDLOG_LOGGER_TRACE(pycanha::get_logger(),
                         "Move constructor of TNs called");
 
@@ -382,7 +383,7 @@ std::shared_ptr<Formulas> Nodes::formulas_to_release(NodeQuantity quantity,
     return _formulas.lock();
 }
 
-void Nodes::release_user_formula(NodeQuantity quantity, Index index) const {
+void Nodes::release_user_formula(NodeQuantity quantity, Index index) {
     if (const auto formulas = _formulas.lock(); formulas != nullptr) {
         release_formula(*formulas, quantity, index, OriginRank::user);
     }
@@ -2862,13 +2863,39 @@ void Nodes::after_bulk_write(
     // A span, not the vector: a byte store may alias the vector.
     const std::span<std::uint8_t> made_by(_sources.of(quantity));
     const std::uint8_t maker = std::to_underlying(source);
-    for (const auto& target : written) {
-        made_by[to_sizet(target.first)] = maker;
+    const auto formulas = formulas_to_release(quantity, rank(source));
+    const bool marks_complete = formula_marks_complete();
+    // Which written values had the mark, while the release needs it.
+    std::vector<std::uint8_t> marked;
+    if (formulas != nullptr && marks_complete) {
+        marked.reserve(written.size());
+        std::ranges::transform(
+            written, std::back_inserter(marked), [made_by](const auto& target) {
+                return static_cast<std::uint8_t>(
+                    made_by[to_sizet(target.first)] & detail::formula_mark);
+            });
     }
-    if (const auto formulas = formulas_to_release(quantity, rank(source));
-        formulas != nullptr) {
+    // A user value drops the formula mark (see after_user_write); any other
+    // keeps it.
+    if (rank(source) == OriginRank::user) {
         for (const auto& target : written) {
-            release_formula(*formulas, quantity, target.first, rank(source));
+            made_by[to_sizet(target.first)] = maker;
+        }
+    } else {
+        for (const auto& target : written) {
+            std::uint8_t& byte = made_by[to_sizet(target.first)];
+            const auto mark =
+                static_cast<std::uint8_t>(byte & detail::formula_mark);
+            byte = static_cast<std::uint8_t>(mark | maker);
+        }
+    }
+    if (formulas == nullptr) {
+        return;
+    }
+    for (std::size_t entry = 0; entry < written.size(); ++entry) {
+        if (!marks_complete || marked[entry] != 0U) {
+            release_formula(*formulas, quantity, written[entry].first,
+                            rank(source));
         }
     }
 }
@@ -2906,7 +2933,7 @@ BulkReport Nodes::set_values_impl(NodeAttribute attribute,
         }
         if (reads_makers &&
             !may_overwrite(source,
-                           static_cast<Origin>(made_by[to_sizet(*index)]))) {
+                           detail::origin_in(made_by[to_sizet(*index)]))) {
             ++report.kept;
             continue;
         }
@@ -3167,6 +3194,34 @@ namespace {
     return std::nullopt;
 }
 
+// The attribute that holds the values of a node quantity formulas can
+// target; nullopt for any other.
+[[nodiscard]] std::optional<NodeAttribute> attribute_of(
+    NodeQuantity quantity) noexcept {
+    switch (quantity) {
+        case NodeQuantity::T:
+            return NodeAttribute::T;
+        case NodeQuantity::C:
+            return NodeAttribute::C;
+        case NodeQuantity::QS:
+            return NodeAttribute::QS;
+        case NodeQuantity::QA:
+            return NodeAttribute::QA;
+        case NodeQuantity::QE:
+            return NodeAttribute::QE;
+        case NodeQuantity::QI:
+            return NodeAttribute::QI;
+        case NodeQuantity::QR:
+            return NodeAttribute::QR;
+        case NodeQuantity::A:
+        case NodeQuantity::POSITION:
+        case NodeQuantity::EPS:
+        case NodeQuantity::APH:
+            break;
+    }
+    return std::nullopt;
+}
+
 }  // namespace
 
 template <typename... Where>
@@ -3219,11 +3274,45 @@ void Nodes::link_formulas(const std::weak_ptr<Formulas>& formulas) noexcept {
 }
 
 void Nodes::release_formula(Formulas& formulas, NodeQuantity quantity,
-                            Index index, OriginRank writer) const {
+                            Index index, OriginRank writer) {
     const auto type = entity_type_of(quantity);
     if (!type.has_value()) {
         return;
     }
-    static_cast<void>(formulas.remove_formula_below(
-        *type, key_at(index), Entity::invalid_node, writer));
+    const auto release = formulas.remove_formula_below(
+        *type, key_at(index), Entity::invalid_node, writer);
+    // No formula is left that a write of this rank leaves alone.
+    if ((release != Formulas::Release::kept) || (writer == OriginRank::user)) {
+        std::uint8_t& made_by = _sources.of(quantity).at(to_sizet(index));
+        made_by = static_cast<std::uint8_t>(made_by & detail::origin_bits);
+    }
+}
+
+void Nodes::set_formula_mark(NodeQuantity quantity, const double* value,
+                             bool marked) noexcept {
+    const auto attribute = attribute_of(quantity);
+    if (!attribute.has_value()) {
+        return;
+    }
+    const std::vector<double>* values = dense_storage(*attribute);
+    if (values == nullptr) {
+        values = load_storage(*attribute);
+    }
+    if (values == nullptr) {
+        return;
+    }
+    // std::less orders pointers into different arrays too.
+    const std::less<> before;
+    if (before(value, values->data()) ||
+        !before(value, std::to_address(values->end()))) {
+        return;
+    }
+    std::vector<std::uint8_t>& made_by = _sources.of(quantity);
+    const auto index = to_sizet(std::distance(values->data(), value));
+    if (index >= made_by.size()) {
+        return;
+    }
+    made_by[index] = static_cast<std::uint8_t>(
+        marked ? (made_by[index] | detail::formula_mark)
+               : (made_by[index] & detail::origin_bits));
 }

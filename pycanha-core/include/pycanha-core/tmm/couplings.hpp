@@ -298,9 +298,13 @@ class Couplings {
     [[nodiscard]] std::shared_ptr<Formulas> formulas_to_release(
         Origin source) const;
     // Removes the formula of the coupling of two internal nodes when it
-    // ranks below `source` (see Formulas::remove_formula_below).
+    // ranks below `source` (see Formulas::remove_formula_below). After a
+    // write of a file the coupling's formula mark is cleared unless a
+    // formula of a file or the user stays; a user write dropped it already,
+    // since nothing below the user goes back on a user's value without
+    // marking it again.
     void release_formula(Formulas& formulas, Index idx1, Index idx2,
-                         Origin source) const;
+                         Origin source);
     // After a bulk call by `source` with `count` entries; `index_of(entry,
     // end)` is the internal index of the first (0) or second (1) node of an
     // entry.
@@ -308,7 +312,9 @@ class Couplings {
         std::size_t count, Origin source,
         const std::function<std::optional<Index>(std::size_t, int)>& index_of);
     // After a single user write onto the coupling of two internal nodes.
-    void after_user_write(bool written, Index idx1, Index idx2) const;
+    // Outside a solve a formula is looked up only where the coupling carries
+    // the formula mark, or where the marks are not complete.
+    void after_user_write(bool written, Index idx1, Index idx2);
     [[nodiscard]] NodeNum key_at(Index idx) const;
 
     // Called by Nodes when the nodes of `type`'s block move: old_to_new maps

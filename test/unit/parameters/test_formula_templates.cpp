@@ -352,7 +352,7 @@ TEST_CASE("Removing most formulas of a template packs it and keeps the rest",
     REQUIRE(model.order().size() == 5U);
 }
 
-TEST_CASE("Adding formulas to a compiled template makes it stale",
+TEST_CASE("Adding formulas to a compiled template edits it",
           "[formulas][templates]") {
     TemplateModel model;
     const CouplingSlots slots(1, 2);
@@ -365,7 +365,7 @@ TEST_CASE("Adding formulas to a compiled template makes it stale",
     const CouplingSlots more(3, 11);
     model.formulas.add_formulas(coupling_template(), more.nodes(),
                                 more.numbers());
-    REQUIRE_FALSE(model.formulas.is_compiled_current());
+    REQUIRE(model.formulas.is_compiled_current());
     model.formulas.apply_formulas();
     for (int node = 1; node <= 11; ++node) {
         REQUIRE(model.gl(node, node + 1) ==

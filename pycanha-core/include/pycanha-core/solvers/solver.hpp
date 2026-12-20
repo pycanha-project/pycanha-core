@@ -242,6 +242,12 @@ class Solver {
     /// std::invalid_argument for contradictory settings.
     void initialize_common(bool log_warnings = true);
 
+    /// Compiles the model's formulas, so that solve() never does: it
+    /// throws ModelChangedError when they changed afterwards in a way that
+    /// cannot be edited in place (see Formulas::compile_formulas). Called by
+    /// initialize(), after the matrices took their final storage.
+    void compile_formulas();
+
     /// Builds what initialize() needs that depends only on the settings and
     /// the model's structure (sizes, patterns, the analysis of the
     /// factorization) and calls mark_prepared() when it succeeds.

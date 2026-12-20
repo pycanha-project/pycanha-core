@@ -139,7 +139,8 @@ void CouplingSources::apply_pending(const SparseRowMatrix& block) {
     _pending.clear();
 
     for (const std::uint64_t key : _pending_overrides) {
-        origins[pattern.at(row_of(key), col_of(key))] = Origin::user;
+        Origin& source = origins[pattern.at(row_of(key), col_of(key))];
+        source = detail::with_mark_of(Origin::user, source);
     }
     // A fresh set, so that its buckets are freed as well.
     _pending_overrides = {};
@@ -156,7 +157,8 @@ std::size_t CouplingSources::find_other(Origin origin, std::size_t from) const {
         const unsigned different = std::accumulate(
             stored.begin(), stored.end(), 0U,
             [origin](unsigned found, Origin source) {
-                return found | static_cast<unsigned>(source != origin);
+                return found | static_cast<unsigned>(
+                                   detail::origin_in(source) != origin);
             });
         if (different != 0U) {
             break;
@@ -169,12 +171,13 @@ std::size_t CouplingSources::find_other(Origin origin, std::size_t from) const {
     constexpr std::uint64_t every_byte = 0x0101010101010101U;
     static_assert(sizeof(Origin) == 1U);
     const std::uint64_t same = every_byte * static_cast<std::uint8_t>(origin);
+    const std::uint64_t without_marks = every_byte * detail::origin_bits;
     while (position + word <= origins.size()) {
         std::array<Origin, word> stored{};
         std::ranges::copy(origins.subspan(position).first<word>(),
                           stored.begin());
         const std::uint64_t different =
-            std::bit_cast<std::uint64_t>(stored) ^ same;
+            (std::bit_cast<std::uint64_t>(stored) & without_marks) ^ same;
         if (different != 0U) {
             static_assert(std::endian::native == std::endian::little);
             return position +
@@ -182,7 +185,8 @@ std::size_t CouplingSources::find_other(Origin origin, std::size_t from) const {
         }
         position += word;
     }
-    while (position < origins.size() && origins[position] == origin) {
+    while (position < origins.size() &&
+           detail::origin_in(origins[position]) == origin) {
         ++position;
     }
     return position;

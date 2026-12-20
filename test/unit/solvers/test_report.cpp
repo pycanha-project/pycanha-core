@@ -337,10 +337,12 @@ TEST_CASE("Tables queried outside their range are reported once per solve",
     REQUIRE(has_text(warnings.front(), "held"));
     REQUIRE_FALSE(has_text(warnings.front(), "extrapolated"));
 
-    // The next solve starts with a clean record.
+    // The next solve starts with a clean record. Removing a table changes
+    // the parameters' structure, which needs initialize() again.
     model->parameters().remove_table("extrapolated");
     REQUIRE(model->formulas().remove_formula("QI2"));
     REQUIRE(model->formulas().remove_formula("QI1"));
+    solver.initialize();
     solver.solve();
     REQUIRE(solver.report().warnings.empty());
 }

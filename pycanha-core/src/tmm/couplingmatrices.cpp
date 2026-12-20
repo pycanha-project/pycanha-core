@@ -8,8 +8,10 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <iostream>
 #include <iterator>
+#include <memory>
 #include <numeric>
 #include <optional>
 #include <span>
@@ -135,6 +137,15 @@ double CouplingMatrices::get_conductor_value_from_idx(Index idx1, Index idx2) {
 
 std::optional<Origin> CouplingMatrices::get_source_from_idx(Index idx1,
                                                             Index idx2) {
+    const auto stored = stored_source_from_idx(idx1, idx2);
+    if (!stored.has_value()) {
+        return std::nullopt;
+    }
+    return detail::origin_in(*stored);
+}
+
+std::optional<Origin> CouplingMatrices::stored_source_from_idx(Index idx1,
+                                                               Index idx2) {
     auto [sp_ptr, sp_idx1, sp_idx2] = _get_sp_ptr_and_sp_idx(idx1, idx2);
     if (sp_ptr == nullptr) {
         return std::nullopt;
@@ -146,6 +157,85 @@ std::optional<Origin> CouplingMatrices::get_source_from_idx(Index idx1,
         return std::nullopt;
     }
     return source_of(block_id, stored);
+}
+
+void CouplingMatrices::set_formula_mark(const double* value,
+                                        bool marked) noexcept {
+    for (int block_id = 0; block_id < 3; ++block_id) {
+        const auto& matrix = block(block_id);
+        const std::span<const double> values(matrix.valuePtr(),
+                                             to_sizet(matrix.nonZeros()));
+        // std::less orders pointers into different arrays too.
+        const std::less<> before;
+        if (before(value, values.data()) ||
+            !before(value, std::to_address(values.end()))) {
+            continue;
+        }
+        auto& origins = sources_of(block_id)._origins;
+        const auto position = to_sizet(std::distance(values.data(), value));
+        if (position >= origins.size()) {
+            return;
+        }
+        const auto stored = std::to_underlying(origins[position]);
+        origins[position] =
+            static_cast<Origin>(marked ? (stored | detail::formula_mark)
+                                       : (stored & detail::origin_bits));
+        _marks_in_use = _marks_in_use || marked;
+        return;
+    }
+}
+
+void CouplingMatrices::set_formula_marks(
+    std::span<const double* const> values) noexcept {
+    struct Block {
+        std::span<const double> values;
+        std::span<Origin> origins;
+    };
+    const std::array<Block, 3> blocks{
+        Block{
+            .values = {_sparse_dd.valuePtr(), to_sizet(_sparse_dd.nonZeros())},
+            .origins = _sources[0]._origins},
+        Block{
+            .values = {_sparse_db.valuePtr(), to_sizet(_sparse_db.nonZeros())},
+            .origins = _sources[1]._origins},
+        Block{
+            .values = {_sparse_bb.valuePtr(), to_sizet(_sparse_bb.nonZeros())},
+            .origins = _sources[2]._origins}};
+    // std::less orders pointers into different arrays too.
+    const std::less<> before;
+    for (const double* value : values) {
+        for (const Block& stored : blocks) {
+            if (before(value, stored.values.data()) ||
+                !before(value, std::to_address(stored.values.end()))) {
+                continue;
+            }
+            const auto position =
+                to_sizet(std::distance(stored.values.data(), value));
+            if (position < stored.origins.size()) {
+                Origin& source = stored.origins[position];
+                source = static_cast<Origin>(std::to_underlying(source) |
+                                             detail::formula_mark);
+                _marks_in_use = true;
+            }
+            break;
+        }
+    }
+}
+
+void CouplingMatrices::clear_formula_mark(Index idx1, Index idx2) {
+    auto [sp_ptr, sp_idx1, sp_idx2] = _get_sp_ptr_and_sp_idx(idx1, idx2);
+    if (sp_ptr == nullptr || !sp_ptr->isCompressed()) {
+        return;
+    }
+    const int block_id = block_id_of(sp_ptr);
+    if (!sources_of(block_id).is_laid_out()) {
+        return;
+    }
+    if (const double* stored = find_value(*sp_ptr, sp_idx1, sp_idx2);
+        stored != nullptr) {
+        Origin& source = source_of(block_id, stored);
+        source = detail::origin_in(source);
+    }
 }
 
 bool CouplingMatrices::set_conductor_value_from_idx(Index idx1, Index idx2,
@@ -594,9 +684,16 @@ void CouplingMatrices::write_user_value(SpMat& matrix, Index row, Index col,
     const int block_id = block_id_of(&matrix);
     CouplingSources& block_sources = sources_of(block_id);
     if (matrix.isCompressed() && block_sources.is_laid_out()) {
-        source_of(block_id, &stored) = Origin::user;
+        // A user value drops the formula mark: Couplings releases the
+        // formula of a lower rank there, and nothing below the user goes
+        // on a user's value again without marking it. The mark is read only
+        // where one can be.
+        Origin& source = source_of(block_id, &stored);
+        _write_marked = _marks_in_use && detail::has_formula_mark(source);
+        source = Origin::user;
         return;
     }
+    _write_marked = false;
     // Compressing here would cost a pass over the block for every write that
     // follows an insert, and would move the values.
     block_sources.record_override(static_cast<StorageIndex>(row),
@@ -625,9 +722,10 @@ CouplingMatrices::ValueWrite CouplingMatrices::write_value(Index idx1,
         compress_block(block_id);
         stored = find_value(*sp_ptr, sp_idx1, sp_idx2);
     }
-    const bool written =
-        CouplingSources::write(source_of(block_id, stored), *stored, value,
-                               producer, CouplingMerge::OVERWRITE, solving());
+    Origin& source = source_of(block_id, stored);
+    const bool written = CouplingSources::write(
+        source, *stored, value, producer, CouplingMerge::OVERWRITE, solving());
+    _write_marked = !solving() && detail::has_formula_mark(source);
     return written ? ValueWrite::written : ValueWrite::kept;
 }
 
@@ -650,7 +748,8 @@ std::size_t CouplingMatrices::RowGuard::find_protected(std::size_t from) const {
     const auto origins = _sources->laid_out();
     std::size_t position = _sources->find_other(_generator, from);
     while (position < origins.size() &&
-           CouplingSources::may_overwrite(_generator, origins[position])) {
+           CouplingSources::may_overwrite(
+               _generator, detail::origin_in(origins[position]))) {
         position = _sources->find_other(_generator, position + 1U);
     }
     return position;

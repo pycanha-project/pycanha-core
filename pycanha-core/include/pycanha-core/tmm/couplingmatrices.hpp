@@ -38,6 +38,8 @@ enum class CouplingBlock : std::uint8_t {
 class CouplingMatrices {
     friend class Nodes;
     friend class Couplings;
+    // Marks the couplings its formulas target (see formula_mark).
+    friend class Formulas;
     friend class ThermalNetwork;
     friend struct CouplingMatricesTestAccess;
 
@@ -245,6 +247,49 @@ class CouplingMatrices {
     std::uint64_t _structure_version = 0;
 
     void note_structure_change() noexcept { ++_structure_version; }
+
+    // The structure version for which the formulas marked every coupling
+    // they target (see formula_mark); no_marks when they have not.
+    static constexpr std::uint64_t no_marks = ~std::uint64_t{0};
+    // Mutable: forgetting the marks changes no coupling, so it goes through
+    // the read-only couplings, which leave the blocks as they are (the
+    // writable access sizes them to the nodes).
+    mutable std::uint64_t _formula_marks_at = no_marks;
+    // Whether the coupling the last value write outside a solve wrote
+    // carried the formula mark: Couplings reads it right after the write.
+    bool _write_marked = false;
+    // Whether a coupling of these blocks may carry the formula mark. Without
+    // one a user write stores its source without reading the one there: on
+    // a large model the read would be a cache miss.
+    bool _marks_in_use = false;
+
+    // Whether every coupling that a formula of a generator or a file
+    // targets carries the mark: the formulas marked them for this structure.
+    [[nodiscard]] bool formula_marks_complete() const noexcept {
+        return _formula_marks_at == _structure_version;
+    }
+    // The formulas marked every coupling they target, for this structure;
+    // `any_marked` says whether they marked one.
+    void complete_formula_marks(bool any_marked) noexcept {
+        _formula_marks_at = _structure_version;
+        _marks_in_use = any_marked;
+    }
+    // The marks no longer tell where the formulas are.
+    void forget_formula_marks() const noexcept { _formula_marks_at = no_marks; }
+    // Sets or clears the formula mark of the stored coupling whose value is
+    // at `value`, which a compiled formula holds; nothing for a pointer into
+    // no block. The blocks are compressed with their sources laid out.
+    void set_formula_mark(const double* value, bool marked) noexcept;
+    // Sets the formula mark of every stored coupling whose value is at one
+    // of `values`, in one pass.
+    void set_formula_marks(std::span<const double* const> values) noexcept;
+    // Clears the formula mark of the coupling between internal nodes idx1
+    // and idx2, if it is stored and its block is laid out.
+    void clear_formula_mark(Index idx1, Index idx2);
+    // The source of the coupling between internal nodes idx1 and idx2 as it
+    // is stored, with its formula mark (see get_source_from_idx).
+    [[nodiscard]] std::optional<Origin> stored_source_from_idx(Index idx1,
+                                                               Index idx2);
 
     // A coupling position in one block, compared in storage order.
     struct BlockPosition {

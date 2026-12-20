@@ -33,8 +33,11 @@
 #include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/parameters/parameters.hpp"
 #include "pycanha-core/parameters/table.hpp"
+#include "pycanha-core/solvers/model_changed_error.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
+#include "pycanha-core/tmm/conductivecouplings.hpp"
 #include "pycanha-core/tmm/nodesources.hpp"
+#include "pycanha-core/tmm/radiativecouplings.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
 #include "pycanha-core/tmm/thermalnetwork.hpp"
 #include "pycanha-core/utils/logger.hpp"
@@ -118,6 +121,22 @@ bool DerivativeParameterRegistry::contains(
 }
 
 namespace {
+
+// Sets a flag for the scope, and clears it when the scope ends, also on an
+// exception.
+class FlagScope {
+  public:
+    explicit FlagScope(bool& flag) noexcept : _flag(flag) { _flag = true; }
+    ~FlagScope() { _flag = false; }
+
+    FlagScope(const FlagScope&) = delete;
+    FlagScope& operator=(const FlagScope&) = delete;
+    FlagScope(FlagScope&&) = delete;
+    FlagScope& operator=(FlagScope&&) = delete;
+
+  private:
+    bool& _flag;
+};
 
 // The node attribute a formula of type `type` targets; nullopt for a
 // coupling.
@@ -366,7 +385,10 @@ Formulas::Formulas(std::shared_ptr<ThermalNetwork> network,
                    std::shared_ptr<Parameters> parameters)
     : _network(std::move(network)),
       _parameters(std::move(parameters)),
-      _parameters_with_derivatives(_parameters) {}
+      _parameters_with_derivatives(_parameters) {
+    // Marks other formulas may have left say nothing about these.
+    forget_all_marks();
+}
 
 Formulas::Formulas(CopyKey /*key*/, const Formulas& other,
                    std::shared_ptr<ThermalNetwork> network,
@@ -412,7 +434,7 @@ Formulas::Formulas(CopyKey /*key*/, const Formulas& other,
     }
     _positions.reserve(other._positions.size());
     for (const auto& [target, formula] : other._positions) {
-        if (new_batch[formula.batch] != left_out) {
+        if ((new_batch[formula.batch] != left_out) && other.is_alive(formula)) {
             _positions.emplace(target, moved(formula));
         }
     }
@@ -430,6 +452,10 @@ Formulas::Formulas(CopyKey /*key*/, const Formulas& other,
                            "cannot be copied): {}",
                            callables.size(), joined_names(callables));
     }
+    // The network is a copy too: its couplings carry the marks of the
+    // copied formulas (and of the callables left out, which only cost a
+    // lookup), so the marks stand as they were.
+    _marks_set = other._marks_set;
 }
 
 void Formulas::associate(std::shared_ptr<ThermalNetwork> network,
@@ -440,6 +466,7 @@ void Formulas::associate(std::shared_ptr<ThermalNetwork> network,
     _shapes.clear();
     _validated.reset();
     _compiled.reset();
+    forget_all_marks();
 }
 
 Entity Formulas::resolve_entity(std::string_view entity) const {
@@ -574,6 +601,7 @@ std::uint32_t Formulas::batch_for(
                              .nodes = {},
                              .numbers = {},
                              .alive = {},
+                             .positions = {},
                              .live = 0U,
                              .origin = origin});
     const auto batch = to_u32(_batches.size() - 1U);
@@ -584,31 +612,39 @@ std::uint32_t Formulas::batch_for(
 void Formulas::append(std::uint32_t batch, const Entity& target,
                       std::span<const NodeNum> nodes,
                       std::span<const double> numbers) {
+    const bool edit = program_editable();
     auto& stored = _batches[batch];
     const detail::FormulaRef formula{.batch = batch,
                                      .instance = to_u32(stored.alive.size())};
-    _positions.emplace(key_of(target), formula);
+    place(key_of(target), formula);
     stored.nodes.insert(stored.nodes.end(), nodes.begin(), nodes.end());
     stored.numbers.insert(stored.numbers.end(), numbers.begin(), numbers.end());
     stored.alive.push_back(1U);
+    stored.positions.push_back(0U);
     ++stored.live;
     if (auto* count = rank_count(target.type(), stored.origin)) {
         ++*count;
     }
     _order.push_back(formula);
     ++_formulas_version;
+    if (edit && edit_append(formula)) {
+        keep_program_current();
+    } else if (_marks_set) {
+        forget_all_marks();
+    }
 }
 
 void Formulas::append_callable(const std::shared_ptr<CallableFormula>& callable,
                                Origin origin) {
     const auto& target = callable->entity();
-    if (_positions.contains(key_of(target))) {
+    if (has_live(key_of(target))) {
         throw std::invalid_argument(already_exists(target));
     }
     if (is_load(target.type()) && target.exists()) {
         static_cast<void>(target.get_value_ref());
     }
     callable->set_origin(origin);
+    const bool edit = program_editable();
     if (auto* count = rank_count(target.type(), origin)) {
         ++*count;
     }
@@ -617,16 +653,23 @@ void Formulas::append_callable(const std::shared_ptr<CallableFormula>& callable,
                              .nodes = {},
                              .numbers = {},
                              .alive = {1U},
+                             .positions = {0U},
                              .live = 1U,
                              .origin = origin});
     const detail::FormulaRef formula{.batch = to_u32(_batches.size() - 1U),
                                      .instance = 0U};
-    _positions.emplace(key_of(target), formula);
+    place(key_of(target), formula);
     _order.push_back(formula);
     ++_formulas_version;
+    if (edit && edit_append(formula)) {
+        keep_program_current();
+    } else if (_marks_set) {
+        forget_all_marks();
+    }
 }
 
 void Formulas::erase(detail::FormulaRef formula) noexcept {
+    const bool edit = program_editable();
     auto& batch = _batches[formula.batch];
     batch.alive[formula.instance] = 0U;
     --batch.live;
@@ -635,6 +678,31 @@ void Formulas::erase(detail::FormulaRef formula) noexcept {
     }
     ++_removed;
     ++_formulas_version;
+    if (!edit) {
+        return;
+    }
+    // Silenced at the next run of the program (see silence_removed): the
+    // write that removed it pays for no lookup into the program. Its target
+    // keeps its mark, which a value write drops itself and which otherwise
+    // only costs one lookup more.
+    try {
+        _removed_since_run.push_back(formula);
+    } catch (const std::exception& exception) {
+        // The program stays stale: the next initialize() compiles it.
+        log_noexcept(spdlog::level::warn,
+                     std::string("A removed formula left the compiled "
+                                 "formulas stale: ") +
+                         exception.what());
+        return;
+    }
+    keep_program_current();
+}
+
+void Formulas::silence_removed() {
+    for (const auto formula : _removed_since_run) {
+        _program.silence(_batches[formula.batch].positions[formula.instance]);
+    }
+    _removed_since_run.clear();
 }
 
 std::pair<std::shared_ptr<const detail::FormulaShape>, detail::ShapeValues>
@@ -654,7 +722,7 @@ Formulas::read_formula(const Entity& entity, const std::string& expression) {
 void Formulas::insert_user(
     const std::shared_ptr<const detail::FormulaShape>& shape,
     const Entity& target, const detail::ShapeValues& values) {
-    if (_positions.contains(key_of(target))) {
+    if (has_live(key_of(target))) {
         throw std::invalid_argument(already_exists(target));
     }
     if (shape->reads_target) {
@@ -686,7 +754,7 @@ void Formulas::add_formula(std::string_view entity, double value) {
 
 void Formulas::add_formula(const Entity& entity,
                            const std::string& formula_string) {
-    if (_positions.contains(key_of(entity))) {
+    if (has_live(key_of(entity))) {
         throw std::invalid_argument(already_exists(entity));
     }
     const auto [shape, values] = read_formula(entity, formula_string);
@@ -830,7 +898,7 @@ void Formulas::add_formulas(const FormulaTemplate& shape,
     for (std::size_t formula = 0U; formula < prepared.count; ++formula) {
         prepared.gather(formula, values);
         const auto target = pattern.resolve(*_network, values.nodes);
-        if (_positions.contains(key_of(target))) {
+        if (has_live(key_of(target))) {
             throw std::invalid_argument(already_exists(target));
         }
         if (auto missing = missing_input(*prepared.shape, values.nodes);
@@ -856,6 +924,8 @@ void Formulas::add_formulas(const FormulaTemplate& shape,
         warn_self_reference(pattern.resolve(*_network, values.nodes));
     }
     const auto batch = batch_for(prepared.shape, Origin::user);
+    _batches[batch].positions.reserve(_batches[batch].positions.size() +
+                                      prepared.count);
     for (std::size_t formula = 0U; formula < prepared.count; ++formula) {
         prepared.gather(formula, values);
         settle_load_storage(*prepared.shape, values.nodes);
@@ -869,7 +939,7 @@ void Formulas::insert_generated(std::uint32_t batch, const Entity& target,
                                 std::span<const double> numbers,
                                 GenerationReport& report,
                                 Collisions& collisions) {
-    const auto existing = _positions.find(key_of(target));
+    const auto existing = find_live(key_of(target));
     const auto& shape = *_batches[batch].shape;
     if (auto missing = missing_input(shape, nodes); missing.has_value()) {
         collisions.note(target, *missing);
@@ -947,6 +1017,8 @@ GenerationReport Formulas::add_generated_formulas(
                                   (prepared.count * prepared.nodes.size()));
     _batches[batch].numbers.reserve(_batches[batch].numbers.size() +
                                     (prepared.count * prepared.numbers.size()));
+    _batches[batch].positions.reserve(_batches[batch].positions.size() +
+                                      prepared.count);
 
     GenerationReport report;
     Collisions collisions;
@@ -967,6 +1039,9 @@ GenerationReport Formulas::add_generated_formulas(
 }
 
 std::size_t Formulas::remove_formulas(Origin origin) {
+    // A compiled program is edited: each formula removed writes to a scratch
+    // value from now on, and the storage is packed at the next compile.
+    const bool edit = program_editable();
     std::size_t removed = 0U;
     for (auto& batch : _batches) {
         if ((batch.origin != origin) || (batch.live == 0U)) {
@@ -982,6 +1057,12 @@ std::size_t Formulas::remove_formulas(Origin origin) {
             }
             _positions.erase(key_of(target_of(batch, instance)));
             batch.alive[instance] = 0U;
+            if (edit) {
+                const auto position = batch.positions[instance];
+                mark_target(target_type(batch), _program.target_at(position),
+                            /*marked=*/false);
+                _program.silence(position);
+            }
             ++removed;
         }
         batch.live = 0U;
@@ -990,7 +1071,11 @@ std::size_t Formulas::remove_formulas(Origin origin) {
     if (removed > 0U) {
         _removed += removed;
         ++_formulas_version;
-        compact();
+        if (edit) {
+            keep_program_current();
+        } else {
+            compact();
+        }
     }
     SPDLOG_LOGGER_DEBUG(get_logger(), "Removed {} formulas of origin {}",
                         removed, to_string(origin));
@@ -1008,8 +1093,8 @@ std::optional<std::size_t> Formulas::order_position(
 }
 
 bool Formulas::move_formula(const Entity& target, const Entity& before) {
-    const auto moved = _positions.find(key_of(target));
-    const auto anchor = _positions.find(key_of(before));
+    const auto moved = find_live(key_of(target));
+    const auto anchor = find_live(key_of(before));
     if ((moved == _positions.end()) || (anchor == _positions.end())) {
         SPDLOG_LOGGER_INFO(get_logger(),
                            "Formula '{}' not moved before '{}': both need a "
@@ -1049,7 +1134,7 @@ bool Formulas::move_formula(std::string_view target, std::string_view before) {
 }
 
 bool Formulas::move_formula_to_end(const Entity& target) {
-    const auto moved = _positions.find(key_of(target));
+    const auto moved = find_live(key_of(target));
     if (moved == _positions.end()) {
         SPDLOG_LOGGER_INFO(get_logger(),
                            "Formula '{}' not moved: it has no formula",
@@ -1078,7 +1163,7 @@ bool Formulas::move_formula_to_end(std::string_view target) {
 }
 
 bool Formulas::contains(const Entity& entity) const noexcept {
-    return _positions.contains(key_of(entity));
+    return has_live(key_of(entity));
 }
 
 bool Formulas::contains(std::string_view entity) const {
@@ -1087,7 +1172,7 @@ bool Formulas::contains(std::string_view entity) const {
 }
 
 std::shared_ptr<Formula> Formulas::find(const Entity& entity) const {
-    const auto position = _positions.find(key_of(entity));
+    const auto position = find_live(key_of(entity));
     if (position == _positions.end()) {
         return nullptr;
     }
@@ -1142,7 +1227,7 @@ std::size_t* Formulas::rank_count(EntityType type, Origin origin) noexcept {
 
 bool Formulas::outranked(const Entity& target, Origin origin,
                          GenerationReport& report, Collisions& collisions) {
-    if (const auto existing = _positions.find(key_of(target));
+    if (const auto existing = find_live(key_of(target));
         existing != _positions.end()) {
         const Origin held = _batches[existing->second.batch].origin;
         if (rank(held) > rank(origin)) {
@@ -1183,21 +1268,22 @@ bool Formulas::watches_writes(EntityType type,
     return false;
 }
 
-bool Formulas::remove_formula_below(EntityType type, NodeNum key_1,
-                                    NodeNum key_2, OriginRank writer) {
+Formulas::Release Formulas::remove_formula_below(EntityType type, NodeNum key_1,
+                                                 NodeNum key_2,
+                                                 OriginRank writer) {
     // A coupling target holds the smaller key first; a node quantity's has
     // one key.
     const bool coupling = (type == EntityType::gl) || (type == EntityType::gr);
-    const auto position = _positions.find(
-        TargetKey{.node_1 = coupling ? std::min(key_1, key_2) : key_1,
-                  .node_2 = coupling ? std::max(key_1, key_2) : key_2,
-                  .type = type});
+    const auto position =
+        find_live(TargetKey{.node_1 = coupling ? std::min(key_1, key_2) : key_1,
+                            .node_2 = coupling ? std::max(key_1, key_2) : key_2,
+                            .type = type});
     if (position == _positions.end()) {
-        return false;
+        return Release::none;
     }
     const Origin held = _batches[position->second.batch].origin;
     if (rank(held) >= writer) {
-        return false;
+        return Release::kept;
     }
     SPDLOG_LOGGER_DEBUG(get_logger(),
                         "The {} formula of {} is removed: a value of a "
@@ -1205,12 +1291,38 @@ bool Formulas::remove_formula_below(EntityType type, NodeNum key_1,
                         to_string(held),
                         target_of(position->second).string_representation());
     erase(position->second);
-    _positions.erase(position);
-    return true;
+    ++_tombstones;
+    _tombstone_keys.push_back(position->first);
+    return Release::removed;
+}
+
+Formulas::PositionMap::iterator Formulas::find_live(const TargetKey& key) {
+    const auto found = _positions.find(key);
+    return (found != _positions.end()) && is_alive(found->second)
+               ? found
+               : _positions.end();
+}
+
+Formulas::PositionMap::const_iterator Formulas::find_live(
+    const TargetKey& key) const {
+    const auto found = _positions.find(key);
+    return (found != _positions.end()) && is_alive(found->second)
+               ? found
+               : _positions.end();
+}
+
+void Formulas::place(const TargetKey& key, detail::FormulaRef formula) {
+    const auto [entry, added] = _positions.try_emplace(key, formula);
+    if (!added) {
+        // Only a tombstone can be there: the callers checked for a live
+        // formula.
+        entry->second = formula;
+        --_tombstones;
+    }
 }
 
 bool Formulas::remove_formula(const Entity& entity) noexcept {
-    const auto position = _positions.find(key_of(entity));
+    const auto position = find_live(key_of(entity));
     if (position == _positions.end()) {
         // noexcept function: compose without std::format and use the
         // non-formatting log path (see pycanha::log_noexcept).
@@ -1270,6 +1382,7 @@ void Formulas::pack(std::uint32_t batch, std::vector<std::uint32_t>& moved) {
     stored.nodes.resize(kept * node_count);
     stored.numbers.resize(kept * number_count);
     stored.alive.assign(kept, 1U);
+    stored.positions.assign(kept, 0U);
     stored.live = kept;
     if (kept > 0U) {
         return;
@@ -1354,6 +1467,8 @@ void Formulas::renumber_nodes(const detail::NodeRenumbering& renumbering) {
         }
     }
     _positions.clear();
+    _tombstones = 0U;
+    _tombstone_keys.clear();
     for (const auto formula : _order) {
         if (is_alive(formula)) {
             _positions.emplace(key_of(target_of(formula)), formula);
@@ -1366,6 +1481,16 @@ void Formulas::compact() {
     if (_removed == 0U) {
         return;
     }
+    // Before any batch is packed, while the tombstones still name the dead
+    // formulas.
+    for (const TargetKey& key : _tombstone_keys) {
+        if (const auto entry = _positions.find(key);
+            (entry != _positions.end()) && !is_alive(entry->second)) {
+            _positions.erase(entry);
+        }
+    }
+    _tombstone_keys.clear();
+    _tombstones = 0U;
 
     // A batch more than half removed is packed; the others keep their
     // holes, which cost a byte each, until they are.
@@ -1525,12 +1650,126 @@ void Formulas::validate_for_execution() {
 
 void Formulas::compile_formulas() {
     validate_for_execution();
-    if (is_compiled_current()) {
+    if (is_compiled_current() && !_edited) {
         return;
     }
 
+    // An edited program still holds the removed formulas.
+    _removed_since_run.clear();
+    compact();
     build_program();
     _compiled = current_stamp();
+    _edited = false;
+}
+
+bool Formulas::program_editable() const noexcept {
+    return !_running && is_compiled_current();
+}
+
+void Formulas::keep_program_current() noexcept {
+    if (_validated.has_value()) {
+        _validated->formulas = _formulas_version;
+    }
+    if (_compiled.has_value()) {
+        _compiled->formulas = _formulas_version;
+    }
+    _edited = true;
+}
+
+bool Formulas::edit_append(detail::FormulaRef formula) {
+    if (problem(formula).has_value()) {
+        return false;
+    }
+    const std::array<detail::FormulaRef, 1> added{formula};
+    const auto pointers = collect_pointers(added);
+    auto& batch = _batches[formula.batch];
+    const auto position = to_u32(_program.size());
+    if (batch.shape == nullptr) {
+        _program.append_callable(*batch.callable, formula,
+                                 pointers.targets.front());
+    } else {
+        const auto& shape = *batch.shape;
+        const double* time = _parameters->time_ptr();
+        std::vector<detail::TableView> tables;
+        std::ranges::transform(shape.lowered.tables, std::back_inserter(tables),
+                               [this, time](const std::string& name) {
+                                   return _parameters->table(name).view(time);
+                               });
+        _program.append_formula(&shape, shape.lowered,
+                                to_u32(shape.inputs.size()), tables, formula,
+                                pointers.targets.front(), pointers.inputs,
+                                batch.numbers_of(formula.instance));
+    }
+    batch.positions[formula.instance] = position;
+    // Only a value write of a higher rank removes a formula: the user's
+    // need no mark.
+    if (rank(batch.origin) != OriginRank::user) {
+        mark_target(target_type(batch), pointers.targets.front(),
+                    /*marked=*/true);
+    }
+    return true;
+}
+
+void Formulas::mark_target(EntityType type, const double* value, bool marked) {
+    if (_network == nullptr) {
+        return;
+    }
+    if (type == EntityType::gl) {
+        _network->conductive_matrices().set_formula_mark(value, marked);
+    } else if (type == EntityType::gr) {
+        _network->radiative_matrices().set_formula_mark(value, marked);
+    } else if (const auto quantity = node_quantity_of(type);
+               quantity.has_value()) {
+        _network->nodes().set_formula_mark(*quantity, value, marked);
+    }
+}
+
+void Formulas::mark_compiled_targets() {
+    if (_network == nullptr) {
+        return;
+    }
+    // Only a value write of a higher rank removes a formula: the user's
+    // need no mark. The couplings are marked in one pass per kind.
+    std::vector<const double*> conductive;
+    std::vector<const double*> radiative;
+    for (std::size_t position = 0U; position < _program.size(); ++position) {
+        const auto& batch = _batches[_program.formula_at(position).batch];
+        if (rank(batch.origin) == OriginRank::user) {
+            continue;
+        }
+        const auto type = target_type(batch);
+        if (type == EntityType::gl) {
+            conductive.push_back(_program.target_at(position));
+        } else if (type == EntityType::gr) {
+            radiative.push_back(_program.target_at(position));
+        } else {
+            mark_target(type, _program.target_at(position), /*marked=*/true);
+        }
+    }
+    auto& conductive_matrices = _network->conductive_matrices();
+    auto& radiative_matrices = _network->radiative_matrices();
+    conductive_matrices.set_formula_marks(conductive);
+    radiative_matrices.set_formula_marks(radiative);
+    conductive_matrices.complete_formula_marks(!conductive.empty());
+    radiative_matrices.complete_formula_marks(!radiative.empty());
+    _network->nodes().complete_formula_marks();
+    _marks_set = true;
+}
+
+void Formulas::forget_all_marks() noexcept {
+    _marks_set = false;
+    if (_network == nullptr) {
+        return;
+    }
+    // Through the read-only couplings, which leave the coupling blocks as
+    // they are. The network's own read-only access to the matrices goes
+    // through its pointer to the couplings, reaches their writable access
+    // and sizes every block to the nodes: an empty block of a model with
+    // 1e7 nodes allocates 40 MB.
+    const ThermalNetwork& read_only = *_network;
+    read_only.conductive_couplings().matrices().forget_formula_marks();
+    read_only.radiative_couplings().matrices().forget_formula_marks();
+    _network->nodes().forget_formula_marks();
 }
 
 detail::FormulaPointers Formulas::collect_pointers(
@@ -1673,6 +1912,11 @@ void Formulas::build_program() {
     }
     program.finish();
     _program = std::move(program);
+    for (std::size_t position = 0U; position < _program.size(); ++position) {
+        const auto formula = _program.formula_at(position);
+        _batches[formula.batch].positions[formula.instance] = to_u32(position);
+    }
+    mark_compiled_targets();
 }
 
 std::vector<std::optional<double>> Formulas::shared_numbers(
@@ -1706,6 +1950,13 @@ void Formulas::apply_formulas() {
         return;
     }
     if (!is_compiled_current()) {
+        if (_executing) {
+            throw solvers::ModelChangedError(
+                "The formulas changed during the solve in a way that cannot "
+                "be edited in place (a formula moved, or one added whose "
+                "target or inputs do not exist); a solve never compiles them: "
+                "call initialize() again");
+        }
         compile_formulas();
     }
     if (debug_formulas) {
@@ -1716,6 +1967,8 @@ void Formulas::apply_formulas() {
 }
 
 void Formulas::run_program() {
+    silence_removed();
+    const FlagScope running(_running);
     const int threads = detail::active_threads();
     _program.reserve_workers(static_cast<std::size_t>(threads));
     const auto program = _program.view();
@@ -1755,7 +2008,10 @@ void Formulas::call_run(const detail::ProgramView& program,
     const auto callables =
         program.callables.subspan(run.callable_begin, run.count);
     for (std::size_t formula = 0U; formula < targets.size(); ++formula) {
-        *targets[formula] = callables[formula]->call();
+        // A removed callable is not called (see FormulaProgram::silence).
+        if (callables[formula] != nullptr) {
+            *targets[formula] = callables[formula]->call();
+        }
     }
 }
 
@@ -1906,19 +2162,29 @@ int Formulas::fastest_threads(double serial_ns, int threads) {
 }
 
 void Formulas::run_program_logged() {
+    silence_removed();
+    const FlagScope running(_running);
     const auto program = _program.view();
+    // A removed formula still runs until the next compile, into a scratch
+    // value: it is not logged.
     const auto log = [this](std::size_t position) {
-        SPDLOG_LOGGER_INFO(
-            get_logger(), "{} = {}",
-            target_of(_program.formula_at(position)).string_representation(),
-            _program.value_at(position));
+        const auto formula = _program.formula_at(position);
+        if (!is_alive(formula)) {
+            return;
+        }
+        SPDLOG_LOGGER_INFO(get_logger(), "{} = {}",
+                           target_of(formula).string_representation(),
+                           _program.value_at(position));
     };
     for (const auto& run : _program.runs()) {
         if (run.callables) {
             for (std::uint32_t formula = 0U; formula < run.count; ++formula) {
-                *program.targets[run.first + formula] =
-                    program.callables[run.callable_begin + formula]->call();
-                log(run.first + formula);
+                auto* const callable =
+                    program.callables[run.callable_begin + formula];
+                if (callable != nullptr) {
+                    *program.targets[run.first + formula] = callable->call();
+                    log(run.first + formula);
+                }
             }
             continue;
         }
@@ -1953,9 +2219,11 @@ void Formulas::lock_parameters_for_execution() {
     }
 
     parameter_storage->lock_structure();
+    _executing = true;
 }
 
 void Formulas::unlock_parameters() noexcept {
+    _executing = false;
     if (_parameters == nullptr) {
         return;
     }

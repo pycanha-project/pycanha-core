@@ -90,7 +90,8 @@ struct NodeMakers {
  * one byte per node for its makers and one Origin per node and quantity,
  * kept as its byte: a byte vector grows and fills by memset, one of an enum
  * type element by element. A quantity nobody has given holds Origin::none,
- * which anyone may write.
+ * which anyone may write. The byte of a quantity may also carry the formula
+ * mark (see formula_mark), which origin() drops.
  *
  * An overwrite is final: the value and the origin that were there are gone.
  *
@@ -103,7 +104,7 @@ class NodeSources {
   public:
     /// Who made `quantity` of the node at internal index `index`.
     [[nodiscard]] Origin origin(NodeQuantity quantity, Index index) const {
-        return static_cast<Origin>(of(quantity).at(to_sizet(index)));
+        return detail::origin_in(of(quantity).at(to_sizet(index)));
     }
     /// How many nodes the record of `quantity` holds: one per node.
     [[nodiscard]] std::size_t size(NodeQuantity quantity) const {

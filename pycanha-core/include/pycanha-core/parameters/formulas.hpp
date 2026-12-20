@@ -306,18 +306,29 @@ class Formulas {
     // their own value pointers and numbers. Formulas that read no formula
     // target, and whose target no earlier formula reads, run first, grouped
     // by shape; the rest keep insertion order. That gives the same results
-    // as insertion order. Validates first when needed, and does nothing
-    // while the compiled state is current, so a solve on an unchanged model
-    // compiles nothing. Call it ahead of a solve to pay the compile cost
-    // earlier.
+    // as insertion order. Validates first when needed. A solver's
+    // initialize() calls it; a solve never compiles.
+    //
+    // Once compiled, adding or removing a formula edits the program instead
+    // of making it stale: a removed formula writes to a scratch value of its
+    // own from then on, and an added one runs after all the others. The
+    // values are those of a full compile. Compiling again lays the formulas
+    // out anew; it does nothing while the program is current and unedited.
+    // A change that cannot be an edit makes the program stale: moving a
+    // formula, adding or removing a parameter, changing the network's
+    // structure, or adding a formula whose target or inputs do not exist.
     void compile_formulas();
     // Publishes the tables evaluated at a parameter, then, while `active`,
-    // compiles if anything changed since the last compile and runs the
-    // program.
+    // runs the program. Outside a solve it compiles first when the program
+    // is stale; inside one (see lock_parameters_for_execution) a stale
+    // program throws solvers::ModelChangedError, since a solve never
+    // compiles.
     void apply_formulas();
     // Builds the derivatives of every shape that reads only parameters, so
     // that a shape without derivatives is reported now.
     void calculate_derivatives();
+    // A solve locks the parameters' structure while it runs, and formulas
+    // are not compiled until it unlocks them.
     void lock_parameters_for_execution();
     void unlock_parameters() noexcept;
     // Current while nothing the formulas point into changed since the last
@@ -332,7 +343,7 @@ class Formulas {
     // reaches it; nothing is kept.
     [[nodiscard]] Range formulas() const { return Range(*this); }
     [[nodiscard]] std::size_t size() const noexcept {
-        return _positions.size();
+        return _positions.size() - _tombstones;
     }
 
     // Built on each call by one pass over the formulas.
@@ -350,12 +361,21 @@ class Formulas {
     // of type `type` may meet a formula it removes. Reads counters only.
     [[nodiscard]] bool watches_writes(EntityType type,
                                       OriginRank writer) const noexcept;
+    // What a value write found on its target.
+    enum class Release : std::uint8_t {
+        // No formula.
+        none,
+        // A formula of a lower rank, now removed.
+        removed,
+        // A formula of the writer's rank or above, which stays.
+        kept,
+    };
     // Removes the formula of type `type` at the nodes with these keys (a
     // coupling's two, or a node quantity's one and Entity::invalid_node) when
     // its origin ranks below `writer`; a formula of the writer's rank or
     // above stays.
-    bool remove_formula_below(EntityType type, NodeNum key_1, NodeNum key_2,
-                              OriginRank writer);
+    Release remove_formula_below(EntityType type, NodeNum key_1, NodeNum key_2,
+                                 OriginRank writer);
 
     // Why the formulas cannot follow `renumbering`: a formula reads or writes
     // a node that does not exist, whose key a renumbered node would take.
@@ -396,6 +416,9 @@ class Formulas {
         std::vector<NodeNum> nodes;
         std::vector<double> numbers;
         std::vector<std::uint8_t> alive;
+        // Per formula, its position in the compiled program; meaningful
+        // while the program is current.
+        std::vector<std::uint32_t> positions;
         std::size_t live{0U};
         Origin origin{Origin::user};
 
@@ -497,6 +520,41 @@ class Formulas {
     [[nodiscard]] std::optional<std::string> problem(
         detail::FormulaRef formula) const;
     void settle_network_storage();
+    using PositionMap =
+        std::unordered_map<TargetKey, detail::FormulaRef, TargetKey::Hash>;
+    // The entry of the live formula on `key`, or end(): a value write
+    // leaves the entry of the formula it removes as a tombstone until the
+    // next compact().
+    [[nodiscard]] PositionMap::iterator find_live(const TargetKey& key);
+    [[nodiscard]] PositionMap::const_iterator find_live(
+        const TargetKey& key) const;
+    [[nodiscard]] bool has_live(const TargetKey& key) const {
+        return find_live(key) != _positions.end();
+    }
+    // Enters `formula` as the formula of `key`, over a tombstone if there is
+    // one.
+    void place(const TargetKey& key, detail::FormulaRef formula);
+    // Whether a change of the formulas made now can edit the compiled
+    // program: it is current and not running.
+    [[nodiscard]] bool program_editable() const noexcept;
+    // After an edit: the compiled and validated states follow the formula
+    // list as it now is.
+    void keep_program_current() noexcept;
+    // Sets or clears the formula mark (see formula_mark) of the value at
+    // `value`, the target of a formula of type `type`.
+    void mark_target(EntityType type, const double* value, bool marked);
+    // Marks the target of every compiled formula of a generator or a file
+    // (only a value write of a higher rank removes one); the marks are then
+    // complete for the network's structure as it is.
+    void mark_compiled_targets();
+    // The marks no longer tell where the formulas are: a formula was added
+    // without its mark, or these formulas are new on the network.
+    void forget_all_marks() noexcept;
+    // Appends the formula just added to the compiled program; false, and
+    // nothing appended, when it cannot run (see problem()).
+    [[nodiscard]] bool edit_append(detail::FormulaRef formula);
+    // Silences in the program the formulas removed since it last ran.
+    void silence_removed();
     void compact();
     void pack(std::uint32_t batch, std::vector<std::uint32_t>& moved);
     [[nodiscard]] detail::FormulaPointers collect_pointers(
@@ -545,9 +603,16 @@ class Formulas {
     // model (see Nodes::link_formulas).
     std::shared_ptr<NodeFormulaCounts> _node_counts{
         std::make_shared<NodeFormulaCounts>()};
-    // Target -> formula.
-    std::unordered_map<TargetKey, detail::FormulaRef, TargetKey::Hash>
-        _positions;
+    // Target -> formula. A value write leaves the entry of the formula it
+    // removed in place, pointing at that dead formula (a tombstone), until
+    // the next compact(): erasing the entry would cost more than the rest
+    // of the write.
+    PositionMap _positions;
+    std::size_t _tombstones{0U};
+    // The keys of the tombstones, so that compact() erases those entries
+    // without walking the whole map. A key whose entry took a new formula
+    // since is skipped there.
+    std::vector<TargetKey> _tombstone_keys;
     // The batch new formulas of a shape and origin go to.
     std::unordered_map<BatchKey, std::uint32_t, BatchKey::Hash> _open;
     // Shapes by key, while a batch uses them.
@@ -558,6 +623,18 @@ class Formulas {
     std::optional<Stamp> _validated;
     std::optional<Stamp> _compiled;
     detail::FormulaProgram _program;
+    // The program was edited since it was compiled.
+    bool _edited{false};
+    // Formulas removed from a current program since it last ran, which
+    // still write their targets there until silence_removed().
+    std::vector<detail::FormulaRef> _removed_since_run;
+    // The program is running: a change now cannot edit it.
+    bool _running{false};
+    // A solve runs (the parameters are locked for it): nothing compiles.
+    bool _executing{false};
+    // These formulas completed the marks of the network since they were
+    // last forgotten, so an add that is not an edit must forget them.
+    bool _marks_set{false};
     // Reused by every run_group call.
     std::vector<detail::BlockTask> _block_tasks;
     std::vector<const detail::ProgramRun*> _evaluated_watches;
