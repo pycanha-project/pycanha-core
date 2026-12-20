@@ -2,9 +2,13 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <numbers>
+#include <span>
 #include <stdexcept>
+#include <string>
 
 #include "pycanha-core/gmm/geometrymodel.hpp"
 #include "pycanha-core/gmm/mesh/thermal_mesh.hpp"
@@ -80,11 +84,118 @@ void check_cosine_angle(rad::RadiativeScene& scene,
     REQUIRE(result.total(1) == 0.0);
 }
 
+// A unit plate at z = 0 (faces 0/1) under unit sheets (faces
+// 2/3, 4/5, ...), side 1 of each facing +z. Sheet k is at height
+// sheets[k][0] along its edge x = 0 and sheets[k][1] along its edge x = 1.
+[[nodiscard]] std::unique_ptr<pycanha::gmm::GeometryModel>
+make_plate_under_sheets(std::span<const std::array<double, 2>> sheets) {
+    using pycanha::gmm::GeometryItem;
+    using pycanha::gmm::Rectangle;
+    using pycanha::gmm::ThermalMesh;
+    auto model = std::make_unique<pycanha::gmm::GeometryModel>("layers");
+    model->add(std::make_shared<GeometryItem>(
+        "plate", Rectangle({0.0, 0.0, 0.0}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}),
+        ThermalMesh{}));
+    for (std::size_t k = 0; k < sheets.size(); ++k) {
+        const double z0 = sheets[k][0];
+        const double z1 = sheets[k][1];
+        model->add(std::make_shared<GeometryItem>(
+            "sheet_" + std::to_string(k),
+            Rectangle({0.0, 0.0, z0}, {1.0, 0.0, z1}, {0.0, 1.0, z0}),
+            ThermalMesh{}));
+    }
+    return model;
+}
+
+// The sun along `direction` (sun -> scene) on a scene built on a Device of
+// its own.
+[[nodiscard]] rad::SolarResult trace_sun(
+    const pycanha::gmm::GeometryModel& model,
+    std::span<const std::array<float, 6>> rows, std::span<const int> pair_rows,
+    const std::array<double, 3>& direction) {
+    rad::Device device = rad::Device::create();
+    rad::RadiativeScene scene(device, model.mesh_parts(),
+                              make_materials(rows, pair_rows));
+    const rad::SolarState sun{
+        .direction = {direction[0], direction[1], direction[2]},
+        .irradiance = solar_constant};
+    rad::TraceSettings settings;
+    settings.rays_per_face = 5'000;
+    settings.seed = 29;
+    rad::SolarAccumulator acc(scene);
+    scene.accumulate_solar(sun, acc, settings);
+    return acc.result();
+}
+
+// The sun straight down (-z).
+[[nodiscard]] rad::SolarResult trace_vertical_sun(
+    const pycanha::gmm::GeometryModel& model,
+    std::span<const std::array<float, 6>> rows,
+    std::span<const int> pair_rows) {
+    return trace_sun(model, rows, pair_rows, {0.0, 0.0, -1.0});
+}
+
 // Bit-equality of two solar results (integer cells make this exact).
 void require_bit_identical(const rad::SolarResult& result,
                            const rad::SolarResult& reference) {
     REQUIRE(result.direct.cwiseEqual(reference.direct).all());
     REQUIRE(result.total.cwiseEqual(reference.total).all());
+}
+
+// The scenes of close layers: 50 um between the layers, a vertical sun. CHECK,
+// not REQUIRE, so that a failure reports all of them.
+constexpr double layer_height = 0.5;
+constexpr double layer_gap = 5e-5;
+constexpr double layer_margin = 1e-3 * solar_constant;
+constexpr std::array<float, 6> clear_row{1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F};
+
+// Two clear sheets 50 um apart over a black plate. Every ray through the
+// upper sheet reaches the plate; the lower sheet is in the upper one's
+// shadow and adds no sun of its own, so the plate gets one sun, not two.
+void check_clear_sheets_apart() {
+    const std::array<std::array<double, 2>, 2> sheets{
+        {{layer_height, layer_height},
+         {layer_height + layer_gap, layer_height + layer_gap}}};
+    const auto model = make_plate_under_sheets(sheets);
+    const std::array<std::array<float, 6>, 2> rows{gray_row(1.0F), clear_row};
+    const std::array<int, 3> pair_rows{0, 1, 1};
+    const rad::SolarResult result = trace_vertical_sun(*model, rows, pair_rows);
+    CHECK(result.direct(0) == 0.0);
+    CHECK(result.total(0) ==
+          Catch::Approx(solar_constant).margin(layer_margin));
+    CHECK(result.total.sum() ==
+          Catch::Approx(solar_constant).margin(layer_margin));
+}
+
+// The same sheets meeting along the edge x = 0 and 0.5 mm apart at x = 1:
+// over the strip where they are closer than the offset (a third of the
+// plate or more) the sun must not pass twice either.
+void check_clear_sheets_meeting() {
+    const std::array<std::array<double, 2>, 2> sheets{
+        {{layer_height, layer_height},
+         {layer_height, layer_height + (10.0 * layer_gap)}}};
+    const auto model = make_plate_under_sheets(sheets);
+    const std::array<std::array<float, 6>, 2> rows{gray_row(1.0F), clear_row};
+    const std::array<int, 3> pair_rows{0, 1, 1};
+    const rad::SolarResult result = trace_vertical_sun(*model, rows, pair_rows);
+    CHECK(result.total(0) ==
+          Catch::Approx(solar_constant).margin(layer_margin));
+}
+
+// One black sheet 50 um over the black plate: the plate is in its shadow,
+// and the sheet takes the whole sun.
+void check_black_sheet_on_plate() {
+    const std::array<std::array<double, 2>, 1> sheets{{{layer_gap, layer_gap}}};
+    const auto model = make_plate_under_sheets(sheets);
+    const std::array<std::array<float, 6>, 1> rows{gray_row(1.0F)};
+    const std::array<int, 2> pair_rows{0, 0};
+    const rad::SolarResult result = trace_vertical_sun(*model, rows, pair_rows);
+    CHECK(result.direct(0) == 0.0);
+    CHECK(result.total(0) == 0.0);
+    CHECK(result.direct(2) ==
+          Catch::Approx(solar_constant).margin(layer_margin));
+    CHECK(result.total.sum() ==
+          Catch::Approx(solar_constant).margin(layer_margin));
 }
 
 }  // namespace
@@ -140,6 +251,106 @@ TEST_CASE("radiative solar: occlusion shadows completely",
     REQUIRE(result.direct(3) ==
             Catch::Approx(solar_constant).margin(1e-3 * solar_constant));
     REQUIRE(result.direct(2) == 0.0);
+}
+
+TEST_CASE("radiative solar: overlapping occluders shade their union",
+          "[radiative][gpu][solar]") {
+    if (!rad::is_available()) {
+        SUCCEED("no RT-capable GPU device: skipped");
+        return;
+    }
+    // A unit plate at z = 0 under a sun from +z, and above it three strips
+    // across it that overlap: x in [0, 0.5] at z = 1, [0.25, 0.75] at z = 2
+    // and [0.1, 0.4] at z = 3. A shadow ray from x < 0.75 meets one to three
+    // of them; the plate keeps its sun on x in [0.75, 1] only.
+    using pycanha::gmm::GeometryItem;
+    using pycanha::gmm::Rectangle;
+    using pycanha::gmm::ThermalMesh;
+    auto model = std::make_unique<pycanha::gmm::GeometryModel>("stack");
+    model->add(std::make_shared<GeometryItem>(
+        "plate", Rectangle({0.0, 0.0, 0.0}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}),
+        ThermalMesh{}));
+    const std::array<std::array<double, 3>, 3> strips{
+        {{0.0, 0.5, 1.0}, {0.25, 0.75, 2.0}, {0.1, 0.4, 3.0}}};
+    for (std::size_t index = 0; index < strips.size(); ++index) {
+        const auto& [x0, x1, z] = strips.at(index);
+        model->add(std::make_shared<GeometryItem>(
+            "strip_" + std::to_string(index),
+            Rectangle({x0, -0.5, z}, {x1, -0.5, z}, {x0, 1.5, z}),
+            ThermalMesh{}));
+    }
+    const std::array<std::array<float, 6>, 1> rows{gray_row(1.0F)};
+    const std::array<int, 4> pair_rows{0, 0, 0, 0};
+    rad::Device device = rad::Device::create();
+    rad::RadiativeScene scene(device, model->mesh_parts(),
+                              make_materials(rows, pair_rows));
+
+    const rad::SolarState sun{.direction = {0.0, 0.0, -1.0},
+                              .irradiance = solar_constant};
+    rad::TraceSettings settings;
+    settings.rays_per_face = 20'000;
+    settings.seed = 5;
+    rad::SolarAccumulator acc(scene);
+    scene.accumulate_solar(sun, acc, settings);
+    const rad::SolarResult result = acc.result();
+
+    const double expected = 0.25 * solar_constant;
+    const double sigma =
+        solar_constant *
+        std::sqrt(0.25 * 0.75 / static_cast<double>(settings.rays_per_face));
+    REQUIRE(result.direct(0) == Catch::Approx(expected).margin(5.0 * sigma));
+    // The top strip is in full sun; the plate's underside never sees it.
+    REQUIRE(result.direct(6) == Catch::Approx(0.3 * 2.0 * solar_constant)
+                                    .margin(1e-3 * 0.6 * solar_constant));
+    REQUIRE(result.direct(1) == 0.0);
+}
+
+TEST_CASE("radiative solar: close layers still shadow",
+          "[radiative][gpu][solar]") {
+    if (!rad::is_available()) {
+        SUCCEED("no RT-capable GPU device: skipped");
+        return;
+    }
+    // Three scenes with layers 50 um apart. A shadow ray leaves a face by the
+    // ray-origin offset (about 2 um in these unit scenes, more far from the
+    // origin), and the ray traced back along the shadow line checks the
+    // stretch it skips: a layer that close to a face must shadow it.
+    check_clear_sheets_apart();
+    check_clear_sheets_meeting();
+    check_black_sheet_on_plate();
+}
+
+TEST_CASE("radiative solar: a close layer still shadows at grazing sun",
+          "[radiative][gpu][solar]") {
+    if (!rad::is_available()) {
+        SUCCEED("no RT-capable GPU device: skipped");
+        return;
+    }
+    // A black sheet 5 um over a black unit plate, the sun 2e-5 rad above
+    // their plane, coming from +x. To clear a face by the ray offset (about 2
+    // um here) the shadow-ray origin would have to go about 0.1 m along the
+    // shadow line; it stops at MAX_SHADOW_LIFT offsets (about 2 cm), lower
+    // than the offset, and the two rays must still cover the whole line.
+    constexpr double gap = 5e-6;
+    constexpr double cos_sun = 2e-5;
+    const double sin_sun = std::sqrt(1.0 - (cos_sun * cos_sun));
+    const std::array<std::array<double, 2>, 1> sheets{{{gap, gap}}};
+    const auto model = make_plate_under_sheets(sheets);
+    const std::array<std::array<float, 6>, 1> rows{gray_row(1.0F)};
+    const std::array<int, 2> pair_rows{0, 0};
+    const rad::SolarResult result =
+        trace_sun(*model, rows, pair_rows, {-sin_sun, 0.0, -cos_sun});
+
+    // Nothing shades the sheet: the cosine law holds at that angle too.
+    const double grazing = solar_constant * cos_sun;
+    CHECK(result.direct(2) == Catch::Approx(grazing).margin(1e-3 * grazing));
+    // The plate sees the sun only under the sheet's edge x = 1, on a strip
+    // gap * tan(theta) wide (a quarter of it): gap * sin(theta) of collector,
+    // where it would be cos(theta) if the sheet let the sun through.
+    const double strip = solar_constant * gap * sin_sun;
+    CHECK(result.direct(0) == Catch::Approx(strip).margin(0.15 * strip));
+    CHECK(result.direct(1) == 0.0);
+    CHECK(result.direct(3) == 0.0);
 }
 
 TEST_CASE("radiative solar: mirrors add a reflected component",
@@ -219,4 +430,196 @@ TEST_CASE("radiative solar: determinism, additivity and sun consistency",
                                     .irradiance = solar_constant};
     REQUIRE_THROWS_AS(scene.accumulate_solar(other_sun, first, settings),
                       std::invalid_argument);
+}
+
+// ---- SolarSource::SunPlane: rays from a plane square to the sun ----------
+
+namespace {
+
+[[nodiscard]] rad::TraceSettings sun_plane_settings(
+    std::uint64_t rays, std::uint32_t seed,
+    rad::Sampler sampler = rad::Sampler::Random) {
+    rad::TraceSettings settings;
+    settings.rays_per_face = rays;  // the total, from the plane
+    settings.seed = seed;
+    settings.sampler = sampler;
+    settings.solar_source = rad::SolarSource::SunPlane;
+    return settings;
+}
+
+// Two estimates of the same fluxes agree face by face, within 1 % of the
+// solar constant.
+void require_same_fluxes(const rad::SolarResult& result,
+                         const rad::SolarResult& reference) {
+    const double margin = 0.01 * solar_constant;
+    for (Eigen::Index face = 0; face < reference.total.rows(); ++face) {
+        REQUIRE(result.direct(face) ==
+                Catch::Approx(reference.direct(face)).margin(margin));
+        REQUIRE(result.total(face) ==
+                Catch::Approx(reference.total(face)).margin(margin));
+    }
+}
+
+}  // namespace
+
+TEST_CASE("radiative solar plane: direct flux follows the cosine law",
+          "[radiative][gpu][solar][sun_plane]") {
+    if (!rad::is_available()) {
+        SUCCEED("no RT-capable GPU device: skipped");
+        return;
+    }
+    const auto model = make_single_plate();
+    const std::array<std::array<float, 6>, 1> rows{gray_row(1.0F)};
+    const std::array<int, 1> pair_rows{0};
+    rad::Device device = rad::Device::create();
+    rad::RadiativeScene scene(device, model->mesh_parts(),
+                              make_materials(rows, pair_rows));
+    // The plane is the plate's projected bounding rectangle: Sobol' points
+    // on it count the plate's projected area to far below the tolerance.
+    for (const double angle_deg : {0.0, 45.0, 60.0}) {
+        check_cosine_angle(
+            scene, sun_plane_settings(1U << 20U, 3, rad::Sampler::Sobol),
+            angle_deg);
+    }
+}
+
+TEST_CASE("radiative solar plane: shadows and occluder unions",
+          "[radiative][gpu][solar][sun_plane]") {
+    if (!rad::is_available()) {
+        SUCCEED("no RT-capable GPU device: skipped");
+        return;
+    }
+    const rad::SolarState sun{.direction = {0.0, 0.0, -1.0},
+                              .irradiance = solar_constant};
+    {
+        // Plate B between plate A and the sun: A gets nothing at all.
+        const auto model = make_parallel_plates(1.0);
+        const std::array<std::array<float, 6>, 1> rows{gray_row(1.0F)};
+        const std::array<int, 2> pair_rows{0, 0};
+        rad::Device device = rad::Device::create();
+        rad::RadiativeScene scene(device, model->mesh_parts(),
+                                  make_materials(rows, pair_rows));
+        rad::SolarAccumulator acc(scene);
+        scene.accumulate_solar(
+            sun, acc, sun_plane_settings(1U << 20U, 7, rad::Sampler::Sobol));
+        const rad::SolarResult result = acc.result();
+        REQUIRE(result.direct(0) == 0.0);
+        REQUIRE(result.direct(2) == 0.0);
+        REQUIRE(result.direct(3) ==
+                Catch::Approx(solar_constant).margin(1e-3 * solar_constant));
+    }
+    {
+        // The stacked strips of the face-sample test: the plate keeps
+        // x in [0.75, 1]. The plane spans x [0, 1] x y [-0.5, 1.5], so an
+        // eighth of the rays lands on the lit quarter.
+        using pycanha::gmm::GeometryItem;
+        using pycanha::gmm::Rectangle;
+        using pycanha::gmm::ThermalMesh;
+        auto model = std::make_unique<pycanha::gmm::GeometryModel>("stack");
+        model->add(std::make_shared<GeometryItem>(
+            "plate",
+            Rectangle({0.0, 0.0, 0.0}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}),
+            ThermalMesh{}));
+        const std::array<std::array<double, 3>, 3> strips{
+            {{0.0, 0.5, 1.0}, {0.25, 0.75, 2.0}, {0.1, 0.4, 3.0}}};
+        for (std::size_t index = 0; index < strips.size(); ++index) {
+            const auto& [x0, x1, z] = strips.at(index);
+            model->add(std::make_shared<GeometryItem>(
+                "strip_" + std::to_string(index),
+                Rectangle({x0, -0.5, z}, {x1, -0.5, z}, {x0, 1.5, z}),
+                ThermalMesh{}));
+        }
+        const std::array<std::array<float, 6>, 1> rows{gray_row(1.0F)};
+        const std::array<int, 4> pair_rows{0, 0, 0, 0};
+        rad::Device device = rad::Device::create();
+        rad::RadiativeScene scene(device, model->mesh_parts(),
+                                  make_materials(rows, pair_rows));
+        const rad::TraceSettings settings = sun_plane_settings(1U << 20U, 5);
+        rad::SolarAccumulator acc(scene);
+        scene.accumulate_solar(sun, acc, settings);
+        const rad::SolarResult result = acc.result();
+        const double p = 0.125;
+        const double sigma =
+            0.25 * solar_constant *
+            std::sqrt((1.0 - p) /
+                      (p * static_cast<double>(settings.rays_per_face)));
+        REQUIRE(result.direct(0) ==
+                Catch::Approx(0.25 * solar_constant).margin(5.0 * sigma));
+        REQUIRE(result.direct(1) == 0.0);
+    }
+}
+
+TEST_CASE("radiative solar plane: agrees with face samples, reflections too",
+          "[radiative][gpu][solar][sun_plane]") {
+    if (!rad::is_available()) {
+        SUCCEED("no RT-capable GPU device: skipped");
+        return;
+    }
+    // The mirror bench: the source is edge-on to the sun and lit only by the
+    // 45-degree mirror's reflection; plus a grey oblique sun on the plates.
+    const auto model = make_source_and_mirror();
+    const std::array<std::array<float, 6>, 2> rows{
+        gray_row(1.0F),
+        std::array<float, 6>{1.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F}};
+    const std::array<int, 2> pair_rows{0, 1};
+    rad::Device device = rad::Device::create();
+    rad::RadiativeScene scene(device, model->mesh_parts(),
+                              make_materials(rows, pair_rows));
+    const rad::SolarState sun{.direction = {-1.0, 0.0, 0.0},
+                              .irradiance = solar_constant};
+    rad::SolarAccumulator acc(scene);
+    scene.accumulate_solar(sun, acc, sun_plane_settings(1U << 21U, 11));
+    const rad::SolarResult result = acc.result();
+    REQUIRE(result.direct(0) == 0.0);
+    REQUIRE(result.total(0) ==
+            Catch::Approx(solar_constant).margin(0.02 * solar_constant));
+    REQUIRE(result.direct(2) == 0.0);
+    REQUIRE(result.total(2) == 0.0);
+
+    const auto plates = make_parallel_plates(1.0);
+    const std::array<std::array<float, 6>, 1> grey{gray_row(0.5F)};
+    const std::array<int, 2> grey_rows{0, 0};
+    rad::RadiativeScene plate_scene(device, plates->mesh_parts(),
+                                    make_materials(grey, grey_rows));
+    const rad::SolarState oblique{.direction = {0.3, -0.2, -1.0},
+                                  .irradiance = solar_constant};
+    rad::TraceSettings faces;
+    faces.rays_per_face = 200'000;
+    faces.seed = 23;
+    rad::SolarAccumulator by_faces(plate_scene);
+    plate_scene.accumulate_solar(oblique, by_faces, faces);
+    rad::SolarAccumulator by_plane(plate_scene);
+    plate_scene.accumulate_solar(oblique, by_plane,
+                                 sun_plane_settings(1U << 21U, 23));
+    require_same_fluxes(by_plane.result(), by_faces.result());
+}
+
+TEST_CASE("radiative solar plane: determinism and additivity",
+          "[radiative][gpu][solar][sun_plane]") {
+    if (!rad::is_available()) {
+        SUCCEED("no RT-capable GPU device: skipped");
+        return;
+    }
+    const auto model = make_parallel_plates(1.0);
+    const std::array<std::array<float, 6>, 1> rows{gray_row(0.5F)};
+    const std::array<int, 2> pair_rows{0, 0};
+    rad::Device device = rad::Device::create();
+    rad::RadiativeScene scene(device, model->mesh_parts(),
+                              make_materials(rows, pair_rows));
+    const rad::SolarState sun{.direction = {0.3, -0.2, -1.0},
+                              .irradiance = solar_constant};
+    for (const rad::Sampler sampler :
+         {rad::Sampler::Random, rad::Sampler::Sobol}) {
+        rad::TraceSettings settings = sun_plane_settings(1U << 18U, 19);
+        settings.sampler = sampler;
+        rad::SolarAccumulator first(scene);
+        scene.accumulate_solar(sun, first, settings);
+        rad::SolarAccumulator second(scene);
+        scene.accumulate_solar(sun, second, settings);
+        const rad::SolarResult run_a = first.result();
+        require_bit_identical(second.result(), run_a);
+        settings.seed = 20;
+        scene.accumulate_solar(sun, first, settings);
+        REQUIRE(first.result().stats.rays_per_face == 2U * (1U << 18U));
+    }
 }
