@@ -25,6 +25,7 @@ class Coupling;
 class ConductiveCouplings;
 class Entity;
 class Formulas;
+class Heaters;
 class Node;
 class Nodes;
 class Parameters;
@@ -123,6 +124,9 @@ class ThermalMathematicalModel {
     [[nodiscard]] const Formulas& formulas() const noexcept;
     [[nodiscard]] ThermalData& thermal_data() noexcept;
     [[nodiscard]] const ThermalData& thermal_data() const noexcept;
+    /// The native heaters, evaluated by the solvers (see Heaters).
+    [[nodiscard]] Heaters& heaters() noexcept;
+    [[nodiscard]] const Heaters& heaters() const noexcept;
 
     [[nodiscard]] ConductiveCouplings& conductive_couplings() noexcept;
     [[nodiscard]] const ConductiveCouplings& conductive_couplings()
@@ -192,7 +196,8 @@ class ThermalMathematicalModel {
      * other. The only way to copy a model (it has no copy constructor), so
      * no copy is made by accident. The copy is named `new_name`, or the
      * name + "_copy"; it has the nodes, couplings, submodels, parameters,
-     * tables, expression formulas and time of this model, and the thermal
+     * tables, expression formulas, heater definitions (their state starts
+     * again) and time of this model, and the thermal
      * data only when `with_thermal_data`. Callable formulas are left out (a
      * function cannot be copied), with a warning; solvers are not copied.
      */
@@ -284,9 +289,9 @@ class ThermalMathematicalModel {
                                         const std::vector<NodeNum>& node_nums_2,
                                         SubmodelId submodel_1,
                                         SubmodelId submodel_2);
-    // Turns the user callbacks (C and Python) on or off. The model time and
-    // the formulas are updated in every callback regardless; the formulas
-    // have their own switch, Formulas::active.
+    // Turns the user callbacks (C and Python) on or off. The model time, the
+    // formulas and the heaters are updated in every callback regardless; the
+    // formulas have their own switch, Formulas::active.
     bool callbacks_active = true;
     bool c_callbacks_active = false;
     bool python_callbacks_active = false;
@@ -328,6 +333,7 @@ class ThermalMathematicalModel {
     std::shared_ptr<Parameters> _parameters_shptr;
     std::shared_ptr<Formulas> _formulas_shptr;
     std::shared_ptr<ThermalData> _thermal_data_shptr;
+    std::shared_ptr<Heaters> _heaters;
     solvers::SolverRegistry* _solvers{nullptr};
     solvers::Solver* _current_callback_solver{nullptr};
     EntitiesHelper _entities{*this};
