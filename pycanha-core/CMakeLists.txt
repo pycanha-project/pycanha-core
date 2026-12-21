@@ -171,11 +171,14 @@ add_library(${LIB_NAME} STATIC
     # Pure-CPU radiative services, built regardless of the raytracing option.
     ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/aggregate.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/closure_projection.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/cutoff.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/exchange_assemble.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/gebhart.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/optical_tables.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/pair_walk.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/retracer.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/retracer_network.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/sphere_fold.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/vf_assemble.cpp
     ${PYCANHA_RADIATIVE_SOURCES}
 )
@@ -282,6 +285,47 @@ if(PYCANHA_OPTION_RAYTRACING)
     )
     add_dependencies(${LIB_NAME} pycanha_kernel_vf pycanha_kernel_exchange
         pycanha_kernel_solar)
+    if(PYCANHA_KERNEL_TARGET STREQUAL "spirv")
+        # TraceSettings::sampler == Sobol: each kernel compiled again with the
+        # QMC emission in (common.slang, PYCANHA_QMC), so that the default
+        # kernels carry none of it. Metal selects it with a push-constant flag.
+        foreach(_kernel IN ITEMS vf exchange solar)
+            pycanha_add_slang_kernel(${_kernel}_qmc
+                SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/kernels/${_kernel}.slang
+                DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/kernels/common.slang
+                DEFINES PYCANHA_QMC
+                TARGET spirv
+            )
+            add_dependencies(${LIB_NAME} pycanha_kernel_${_kernel}_qmc)
+        endforeach()
+        # The exchange kernel once more with the escape-direction tally, for
+        # each sampler: a trace without the tally keeps running the kernels
+        # above, unchanged. The Metal backend refuses a tally.
+        pycanha_add_slang_kernel(exchange_escape
+            SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/kernels/exchange.slang
+            DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/kernels/common.slang
+            DEFINES PYCANHA_ESCAPE_TALLY
+            TARGET spirv
+        )
+        pycanha_add_slang_kernel(exchange_escape_qmc
+            SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/kernels/exchange.slang
+            DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/kernels/common.slang
+            DEFINES PYCANHA_QMC PYCANHA_ESCAPE_TALLY
+            TARGET spirv
+        )
+        add_dependencies(${LIB_NAME} pycanha_kernel_exchange_escape
+            pycanha_kernel_exchange_escape_qmc)
+    endif()
+    if(PYCANHA_KERNEL_TARGET STREQUAL "spirv")
+        # Tiled exchange blocks compacted on the device before the readback
+        # (vk_scene.cpp, SceneImpl::compact_block); Metal reads blocks whole.
+        pycanha_add_slang_kernel(compact
+            SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/kernels/compact.slang
+            DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/radiative/kernels/common.slang
+            TARGET spirv
+        )
+        add_dependencies(${LIB_NAME} pycanha_kernel_compact)
+    endif()
     target_include_directories(${LIB_NAME} PRIVATE ${PYCANHA_KERNEL_EMBED_DIR})
 endif()
 
@@ -416,6 +460,21 @@ if (PYCANHA_OPTION_CLANG_TIDY)
   if (PYCANHA_OPTION_RAYTRACING AND TARGET ${LIB_NAME}_clangtidy)
     add_dependencies(${LIB_NAME}_clangtidy pycanha_kernel_vf
         pycanha_kernel_exchange pycanha_kernel_solar)
+    if (TARGET pycanha_kernel_compact)
+      add_dependencies(${LIB_NAME}_clangtidy pycanha_kernel_compact)
+    endif()
+    # The QMC builds of the kernels (SPIR-V only) have headers of their own,
+    # and so have the escape-tally builds of the exchange kernel.
+    foreach(_kernel IN ITEMS vf exchange solar)
+      if (TARGET pycanha_kernel_${_kernel}_qmc)
+        add_dependencies(${LIB_NAME}_clangtidy pycanha_kernel_${_kernel}_qmc)
+      endif()
+    endforeach()
+    foreach(_kernel IN ITEMS exchange_escape exchange_escape_qmc)
+      if (TARGET pycanha_kernel_${_kernel})
+        add_dependencies(${LIB_NAME}_clangtidy pycanha_kernel_${_kernel})
+      endif()
+    endforeach()
   endif()
 endif()
 

@@ -50,17 +50,23 @@ set(UNIT_TEST_SOURCES
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/gmm/test_mesh_parts.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/gmm/test_primitive_variant.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_aggregate.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_coupling_cutoff.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_cross_backend_bitdiff.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_device.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_direction_grid.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_escape_tally.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_exchange_assemble.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_exchange_kernels.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_exchange_specular.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_gebhart.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_optical_tables.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_planet.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_retracer.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_retracer_network.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_rng_golden.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_shared_device.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_solar_kernel.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_sphere_fold.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_types.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_vf_analytic.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_vf_assemble.cpp"
@@ -144,10 +150,14 @@ endif()
 
 # Likewise the Vulkan backend has a per-launch emitter limit (the dispatch's
 # Y workgroup count) that Metal grids do not, and its test reaches the limit
-# through a hook only the Vulkan backend defines.
+# through a hook only the Vulkan backend defines; and only it has the node
+# rows of the exchange kernel (NodeExchangeAccumulator) and traces the
+# escape-direction tally (Metal refuses one: test_escape_tally.cpp).
 if(PYCANHA_OPTION_RAYTRACING AND NOT APPLE)
   list(APPEND UNIT_TEST_SOURCES
-    "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_vk_dispatch_batching.cpp")
+    "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_vk_dispatch_batching.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_vk_node_exchange.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/unit/radiative/test_vk_escape_tally.cpp")
 endif()
 
 set(TEST_SOURCES
