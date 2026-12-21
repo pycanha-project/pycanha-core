@@ -1,3 +1,5 @@
+#include <spdlog/common.h>
+
 #include <Eigen/Core>
 #include <bit>
 #include <catch2/catch_approx.hpp>
@@ -23,6 +25,8 @@
 #include "pycanha-core/tmm/node.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
 #include "pycanha-core/tmm/thermalnetwork.hpp"
+#include "pycanha-core/utils/log_record.hpp"
+#include "pycanha-core/utils/logger.hpp"
 
 using pycanha::CouplingMerge;
 using pycanha::Entity;
@@ -161,6 +165,19 @@ std::string expression_for(int kind, int node) {
             break;
     }
     return "C" + other + " * T" + other + " / 1000";
+}
+
+// The warnings about formulas appended to a compiled program among the
+// recent log records.
+std::vector<std::string> append_warnings() {
+    std::vector<std::string> warnings;
+    for (const pycanha::LogRecord& record : pycanha::log_records(100U)) {
+        if ((record.level == spdlog::level::warn) &&
+            record.message.contains("added after the formulas were compiled")) {
+            warnings.push_back(record.message);
+        }
+    }
+    return warnings;
 }
 
 }  // namespace
@@ -394,4 +411,43 @@ TEST_CASE("formula edits: a change while the program runs is not an edit",
     REQUIRE_FALSE(model.formulas.is_compiled_current());
     model.formulas.apply_formulas();
     REQUIRE(model.nodes().get_qi(2) == Catch::Approx(5.0));
+}
+
+TEST_CASE("formula edits: the first formula appended warns once",
+          "[formulas][edits]") {
+    EditModel model;
+    pycanha::clear_log_records();
+    // Before the compile, an add is no edit.
+    model.formulas.add_formula("QI1", "a * T1");
+    model.formulas.add_formula("QI5", "b");
+    model.formulas.compile_formulas();
+    REQUIRE(append_warnings().empty());
+
+    // A removal keeps its compiled speed: no warning.
+    REQUIRE(model.formulas.remove_formula("QI5"));
+    REQUIRE(append_warnings().empty());
+
+    model.formulas.add_formula("QI2", "2 * a");
+    model.formulas.add_formula("QI3", "3 * a");
+    const auto warnings = append_warnings();
+    REQUIRE(warnings.size() == 1U);
+    REQUIRE(warnings.front().contains("QI2"));
+    REQUIRE(warnings.front().contains("initialize()"));
+}
+
+TEST_CASE("formula edits: each full compile allows one more warning",
+          "[formulas][edits]") {
+    EditModel model;
+    model.formulas.add_formula("QI1", "a * T1");
+    model.formulas.compile_formulas();
+    pycanha::clear_log_records();
+    model.formulas.add_formula("QI2", "2 * a");
+    REQUIRE(append_warnings().size() == 1U);
+
+    // The edited program is laid out anew.
+    model.formulas.compile_formulas();
+    model.formulas.add_formula("QI3", "3 * a");
+    model.formulas.add_formula("QI4", "4 * a");
+    REQUIRE(append_warnings().size() == 2U);
+    REQUIRE(append_warnings().back().contains("QI3"));
 }

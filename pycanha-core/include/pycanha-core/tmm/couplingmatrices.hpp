@@ -14,11 +14,16 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
+#include <iterator>
+#include <memory>
 #include <optional>
 #include <span>
 #include <tuple>
+#include <utility>
 #include <vector>
 
+#include "pycanha-core/globals.hpp"
 #include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/couplingsources.hpp"
@@ -252,7 +257,7 @@ class CouplingMatrices {
     // they target (see formula_mark); no_marks when they have not.
     static constexpr std::uint64_t no_marks = ~std::uint64_t{0};
     // Mutable: forgetting the marks changes no coupling, so it goes through
-    // the read-only couplings, which leave the blocks as they are (the
+    // the read-only access, which leaves the blocks as they are (the
     // writable access sizes them to the nodes).
     mutable std::uint64_t _formula_marks_at = no_marks;
     // Whether the coupling the last value write outside a solve wrote
@@ -280,9 +285,51 @@ class CouplingMatrices {
     // at `value`, which a compiled formula holds; nothing for a pointer into
     // no block. The blocks are compressed with their sources laid out.
     void set_formula_mark(const double* value, bool marked) noexcept;
-    // Sets the formula mark of every stored coupling whose value is at one
-    // of `values`, in one pass.
-    void set_formula_marks(std::span<const double* const> values) noexcept;
+    // Sets the formula mark of stored couplings one value at a time: a
+    // compile marks the target of each formula as the formula joins the
+    // program. The blocks must not change while it is in use; a default one
+    // marks nothing.
+    class FormulaMarker {
+      public:
+        struct Block {
+            std::span<const double> values;
+            std::span<Origin> origins;
+        };
+
+        FormulaMarker() noexcept = default;
+        explicit FormulaMarker(const std::array<Block, 3>& blocks) noexcept
+            : _blocks(blocks) {}
+
+        // Marks the stored coupling whose value is at `value`; nothing for
+        // a pointer into no block.
+        void mark(const double* value) noexcept {
+            // std::less orders pointers into different arrays too.
+            const std::less<> before;
+            for (const Block& stored : _blocks) {
+                if (before(value, stored.values.data()) ||
+                    !before(value, std::to_address(stored.values.end()))) {
+                    continue;
+                }
+                const auto position =
+                    to_sizet(std::distance(stored.values.data(), value));
+                if (position < stored.origins.size()) {
+                    Origin& source = stored.origins[position];
+                    source = static_cast<Origin>(std::to_underlying(source) |
+                                                 detail::formula_mark);
+                    _any = true;
+                }
+                return;
+            }
+        }
+        // Whether it marked a coupling.
+        [[nodiscard]] bool any() const noexcept { return _any; }
+
+      private:
+        std::array<Block, 3> _blocks{};
+        bool _any = false;
+    };
+    // A marker over the three blocks as they are now.
+    [[nodiscard]] FormulaMarker formula_marker() noexcept;
     // Clears the formula mark of the coupling between internal nodes idx1
     // and idx2, if it is stored and its block is laid out.
     void clear_formula_mark(Index idx1, Index idx2);

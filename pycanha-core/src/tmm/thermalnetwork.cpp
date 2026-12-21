@@ -196,7 +196,9 @@ CouplingMatrices& ThermalNetwork::conductive_matrices() noexcept {
 }
 
 const CouplingMatrices& ThermalNetwork::conductive_matrices() const noexcept {
-    return _conductive_couplings->matrices();
+    // Through the read-only couplings: `->` on the pointer would reach their
+    // writable access, which sizes every block to the nodes.
+    return conductive_couplings().matrices();
 }
 
 CouplingMatrices& ThermalNetwork::radiative_matrices() noexcept {
@@ -204,7 +206,8 @@ CouplingMatrices& ThermalNetwork::radiative_matrices() noexcept {
 }
 
 const CouplingMatrices& ThermalNetwork::radiative_matrices() const noexcept {
-    return _radiative_couplings->matrices();
+    // Through the read-only couplings, as conductive_matrices() const.
+    return radiative_couplings().matrices();
 }
 
 ConductiveCouplings& ThermalNetwork::conductive_couplings() noexcept {

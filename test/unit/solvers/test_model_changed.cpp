@@ -222,6 +222,22 @@ TEST_CASE("Solvers refuse nodes retyped, added or removed after initialize()",
     REQUIRE(solves_after_initialize(*solver));
 }
 
+TEST_CASE("Solvers refuse a node appended after initialize(), blocks unsized",
+          "[solver][model_changed]") {
+    // A node appended at the end of its block grows the coupling blocks only
+    // at their next writable access; the check reads them read-only.
+    const auto kind = GENERATE(from_range(solver_kinds()));
+    INFO(name_of(kind));
+    const auto model = make_model();
+    const auto solver = make_solver(kind, model);
+    solver->initialize();
+    model->add_node(10);
+
+    REQUIRE(contains(model_change_message(*solver), "the model's nodes"));
+    model->add_conductive_coupling(9, 10, 0.5);
+    REQUIRE(solves_after_initialize(*solver));
+}
+
 TEST_CASE("Solvers refuse a coupling swap that keeps the coupling count",
           "[solver][model_changed]") {
     // Removing node 100 drops its only coupling and the new one takes its

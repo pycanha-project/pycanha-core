@@ -10,6 +10,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -21,6 +22,7 @@
 #include "pycanha-core/parameters/formula.hpp"
 #include "pycanha-core/parameters/formulas.hpp"
 #include "pycanha-core/solvers/crank_nicolson.hpp"
+#include "pycanha-core/solvers/model_changed_error.hpp"
 #include "pycanha-core/solvers/report.hpp"
 #include "pycanha-core/solvers/settings.hpp"
 #include "pycanha-core/solvers/solver.hpp"
@@ -166,6 +168,30 @@ void JacobianPropagation::initialize() {
                           derivatives->at(dependency_index));
         }
     }
+    _formulas_version = tmm.formulas().structure_version();
+}
+
+void JacobianPropagation::check_formulas_unchanged(
+    std::string_view callback) const {
+    if (tmm.formulas().structure_version() != _formulas_version) {
+        throw_formulas_changed(callback);
+    }
+}
+
+void JacobianPropagation::throw_formulas_changed(
+    std::string_view callback) const {
+    std::string message = std::string(name()) + ": the formulas changed ";
+    if (callback.empty()) {
+        message += "after initialize()";
+    } else {
+        message += "in the ";
+        message += callback;
+        message += " callback";
+    }
+    message +=
+        " (a formula added, removed or moved), and the derivatives come from "
+        "the formulas initialize() read; call initialize() again";
+    throw ModelChangedError(message);
 }
 
 void JacobianPropagation::collect_parameter_names() {
@@ -331,6 +357,7 @@ void JacobianPropagation::solve_jacobian_step() {
 void JacobianPropagation::solve() {
     // Throws first when the solver is not initialised.
     restart_solve();
+    check_formulas_unchanged({});
     const auto start = Clock::now();
     begin_solve_report();
     refresh_live_settings();
@@ -349,7 +376,9 @@ void JacobianPropagation::solve() {
     _mb.setZero();
 
     callback_transient_time_change();
+    check_formulas_unchanged("time change");
     callback_solver_loop();
+    check_formulas_unchanged("solver loop");
     outputs_first_last();
 
     build_conductance_matrix();
@@ -363,6 +392,7 @@ void JacobianPropagation::solve() {
 
     for (time_iter = 0; time_iter < num_time_steps; ++time_iter) {
         callback_solver_loop();
+        check_formulas_unchanged("solver loop");
         build_conductance_matrix();
         build_heat_flux();
         store_heat_flux_at_n0();
@@ -375,6 +405,7 @@ void JacobianPropagation::solve() {
         time += _resolved.time_step;
         tmm.time = time;
         callback_transient_time_change();
+        check_formulas_unchanged("time change");
 
         int iterations = 0;
         bool converged = false;
@@ -382,6 +413,7 @@ void JacobianPropagation::solve() {
              ++solver_iter) {
             iterations = solver_iter + 1;
             callback_solver_loop();
+            check_formulas_unchanged("solver loop");
             build_conductance_matrix();
             build_heat_flux();
             solve_step();
@@ -412,6 +444,7 @@ void JacobianPropagation::solve() {
         solve_jacobian_step();
 
         callback_transient_after_timestep();
+        check_formulas_unchanged("after time step");
         outputs();
         if (((time_iter + 1) % wait_n_dtimes) == 0) {
             save_jacobian_data();

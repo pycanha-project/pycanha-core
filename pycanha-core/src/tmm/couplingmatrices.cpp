@@ -185,13 +185,9 @@ void CouplingMatrices::set_formula_mark(const double* value,
     }
 }
 
-void CouplingMatrices::set_formula_marks(
-    std::span<const double* const> values) noexcept {
-    struct Block {
-        std::span<const double> values;
-        std::span<Origin> origins;
-    };
-    const std::array<Block, 3> blocks{
+CouplingMatrices::FormulaMarker CouplingMatrices::formula_marker() noexcept {
+    using Block = FormulaMarker::Block;
+    return FormulaMarker(std::array<Block, 3>{
         Block{
             .values = {_sparse_dd.valuePtr(), to_sizet(_sparse_dd.nonZeros())},
             .origins = _sources[0]._origins},
@@ -200,26 +196,7 @@ void CouplingMatrices::set_formula_marks(
             .origins = _sources[1]._origins},
         Block{
             .values = {_sparse_bb.valuePtr(), to_sizet(_sparse_bb.nonZeros())},
-            .origins = _sources[2]._origins}};
-    // std::less orders pointers into different arrays too.
-    const std::less<> before;
-    for (const double* value : values) {
-        for (const Block& stored : blocks) {
-            if (before(value, stored.values.data()) ||
-                !before(value, std::to_address(stored.values.end()))) {
-                continue;
-            }
-            const auto position =
-                to_sizet(std::distance(stored.values.data(), value));
-            if (position < stored.origins.size()) {
-                Origin& source = stored.origins[position];
-                source = static_cast<Origin>(std::to_underlying(source) |
-                                             detail::formula_mark);
-                _marks_in_use = true;
-            }
-            break;
-        }
-    }
+            .origins = _sources[2]._origins}});
 }
 
 void CouplingMatrices::clear_formula_mark(Index idx1, Index idx2) {

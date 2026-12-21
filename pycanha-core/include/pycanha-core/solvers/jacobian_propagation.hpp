@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Eigen/Core>
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -23,6 +24,11 @@ namespace pycanha::solvers::sensitivity {
  * selected, when a selected parameter is read by no formula that reads only
  * parameters, and when a formula that also reads entities reads it: that
  * formula has no derivatives, so its share of the sensitivity would be lost.
+ *
+ * The derivatives come from the formulas initialize() reads. A formula
+ * added, removed or moved after it (see Formulas::structure_version), by a
+ * callback during the solve too, would be evaluated without its derivative,
+ * so solve() throws ModelChangedError: call initialize() again.
  */
 class JacobianPropagation : public transient::CrankNicolson {
   public:
@@ -67,6 +73,10 @@ class JacobianPropagation : public transient::CrankNicolson {
 
     // Throws std::invalid_argument when no derivative parameter is selected.
     void collect_parameter_names();
+    // Throws ModelChangedError when the formulas changed since initialize();
+    // `callback` names the callback that ran last, empty before the first.
+    void check_formulas_unchanged(std::string_view callback) const;
+    [[noreturn]] void throw_formulas_changed(std::string_view callback) const;
     void fill_matrices(const Entity& entity, Index parameter_index,
                        double derivative_value);
     void build_mk();
@@ -77,6 +87,8 @@ class JacobianPropagation : public transient::CrankNicolson {
 
     std::vector<std::string> _parameter_names;
     std::vector<std::string> _derivative_parameter_names;
+    // Formulas::structure_version() when initialize() read the formulas.
+    std::uint64_t _formulas_version = 0U;
 
     std::vector<SpMatRow> _d_kl_dd_matrices;
     std::vector<SpMatRow> _d_kl_db_matrices;

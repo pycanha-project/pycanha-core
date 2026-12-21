@@ -338,6 +338,15 @@ class Formulas {
     // can change freely.
     [[nodiscard]] bool is_validation_current() const noexcept;
     [[nodiscard]] bool is_compiled_current() const noexcept;
+    // Changes whenever a formula is added, removed (by remove_formula,
+    // remove_formulas, or a value of a higher rank written on its target)
+    // or moved, and when the node numbers it uses are rewritten. Compiling
+    // and evaluating the formulas leave it unchanged, as do new values. A
+    // solver that reads the formulas in its initialize() compares it to
+    // know they are still those.
+    [[nodiscard]] std::uint64_t structure_version() const noexcept {
+        return _formulas_version;
+    }
 
     // The formulas in insertion order. Each is built when the iteration
     // reaches it; nothing is kept.
@@ -543,16 +552,16 @@ class Formulas {
     // Sets or clears the formula mark (see formula_mark) of the value at
     // `value`, the target of a formula of type `type`.
     void mark_target(EntityType type, const double* value, bool marked);
-    // Marks the target of every compiled formula of a generator or a file
-    // (only a value write of a higher rank removes one); the marks are then
-    // complete for the network's structure as it is.
-    void mark_compiled_targets();
     // The marks no longer tell where the formulas are: a formula was added
     // without its mark, or these formulas are new on the network.
     void forget_all_marks() noexcept;
     // Appends the formula just added to the compiled program; false, and
     // nothing appended, when it cannot run (see problem()).
     [[nodiscard]] bool edit_append(detail::FormulaRef formula);
+    // Warns, once per full compile, that `formula` and every formula added
+    // after it run slower than compiled ones until the next compile. Out of
+    // line: only the first append after a compile logs.
+    void warn_first_append(detail::FormulaRef formula);
     // Silences in the program the formulas removed since it last ran.
     void silence_removed();
     void compact();
@@ -625,6 +634,9 @@ class Formulas {
     detail::FormulaProgram _program;
     // The program was edited since it was compiled.
     bool _edited{false};
+    // A formula was appended to the program since its last full compile,
+    // and the warning about it was given (see warn_first_append).
+    bool _append_warned{false};
     // Formulas removed from a current program since it last ran, which
     // still write their targets there until silence_removed().
     std::vector<detail::FormulaRef> _removed_since_run;

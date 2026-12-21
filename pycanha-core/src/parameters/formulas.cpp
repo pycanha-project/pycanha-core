@@ -36,6 +36,7 @@
 #include "pycanha-core/solvers/model_changed_error.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/conductivecouplings.hpp"
+#include "pycanha-core/tmm/couplingmatrices.hpp"
 #include "pycanha-core/tmm/nodesources.hpp"
 #include "pycanha-core/tmm/radiativecouplings.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
@@ -173,6 +174,16 @@ class FlagScope {
         return std::nullopt;
     }
     return quantity_of(*attribute);
+}
+
+// How a compile marks the target of a formula (see formula_mark).
+enum class TargetMark : std::uint8_t { NONE, CONDUCTIVE, RADIATIVE, NODE };
+
+[[nodiscard]] TargetMark target_mark(EntityType type) noexcept {
+    if (type == EntityType::gl) {
+        return TargetMark::CONDUCTIVE;
+    }
+    return type == EntityType::gr ? TargetMark::RADIATIVE : TargetMark::NODE;
 }
 
 // Who made the value `target` writes: a stored coupling or a node quantity;
@@ -1660,6 +1671,7 @@ void Formulas::compile_formulas() {
     build_program();
     _compiled = current_stamp();
     _edited = false;
+    _append_warned = false;
 }
 
 bool Formulas::program_editable() const noexcept {
@@ -1707,7 +1719,22 @@ bool Formulas::edit_append(detail::FormulaRef formula) {
         mark_target(target_type(batch), pointers.targets.front(),
                     /*marked=*/true);
     }
+    if (!_append_warned) {
+        warn_first_append(formula);
+    }
     return true;
+}
+
+void Formulas::warn_first_append(detail::FormulaRef formula) {
+    _append_warned = true;
+    SPDLOG_LOGGER_WARN(
+        get_logger(),
+        "The formula of {} was added after the formulas were compiled (a "
+        "solver's initialize() compiles them): it and every formula added "
+        "after it run one at a time, slower than compiled ones, until the "
+        "next initialize(). Add formulas before initialize() (one warning "
+        "per compile)",
+        target_of(formula).string_representation());
 }
 
 void Formulas::mark_target(EntityType type, const double* value, bool marked) {
@@ -1724,51 +1751,17 @@ void Formulas::mark_target(EntityType type, const double* value, bool marked) {
     }
 }
 
-void Formulas::mark_compiled_targets() {
-    if (_network == nullptr) {
-        return;
-    }
-    // Only a value write of a higher rank removes a formula: the user's
-    // need no mark. The couplings are marked in one pass per kind.
-    std::vector<const double*> conductive;
-    std::vector<const double*> radiative;
-    for (std::size_t position = 0U; position < _program.size(); ++position) {
-        const auto& batch = _batches[_program.formula_at(position).batch];
-        if (rank(batch.origin) == OriginRank::user) {
-            continue;
-        }
-        const auto type = target_type(batch);
-        if (type == EntityType::gl) {
-            conductive.push_back(_program.target_at(position));
-        } else if (type == EntityType::gr) {
-            radiative.push_back(_program.target_at(position));
-        } else {
-            mark_target(type, _program.target_at(position), /*marked=*/true);
-        }
-    }
-    auto& conductive_matrices = _network->conductive_matrices();
-    auto& radiative_matrices = _network->radiative_matrices();
-    conductive_matrices.set_formula_marks(conductive);
-    radiative_matrices.set_formula_marks(radiative);
-    conductive_matrices.complete_formula_marks(!conductive.empty());
-    radiative_matrices.complete_formula_marks(!radiative.empty());
-    _network->nodes().complete_formula_marks();
-    _marks_set = true;
-}
-
 void Formulas::forget_all_marks() noexcept {
     _marks_set = false;
     if (_network == nullptr) {
         return;
     }
-    // Through the read-only couplings, which leave the coupling blocks as
-    // they are. The network's own read-only access to the matrices goes
-    // through its pointer to the couplings, reaches their writable access
-    // and sizes every block to the nodes: an empty block of a model with
-    // 1e7 nodes allocates 40 MB.
+    // Through the read-only access, which leaves the coupling blocks as they
+    // are: the writable one sizes every block to the nodes, and an empty
+    // block of a model with 1e7 nodes would allocate 40 MB.
     const ThermalNetwork& read_only = *_network;
-    read_only.conductive_couplings().matrices().forget_formula_marks();
-    read_only.radiative_couplings().matrices().forget_formula_marks();
+    read_only.conductive_matrices().forget_formula_marks();
+    read_only.radiative_matrices().forget_formula_marks();
     _network->nodes().forget_formula_marks();
 }
 
@@ -1816,6 +1809,10 @@ void Formulas::build_program() {
     // One id per shape, so the independent formulas can be grouped by it.
     std::unordered_map<const detail::FormulaShape*, std::uint32_t> ids;
     std::vector<std::uint32_t> shape_ids(_batches.size(), 0U);
+    // How each batch's targets are marked as its formulas join the program:
+    // only a value write of a higher rank removes a formula, so the user's
+    // need no mark.
+    std::vector<TargetMark> marks(_batches.size(), TargetMark::NONE);
     std::size_t total_numbers = 0U;
     for (std::size_t batch = 0U; batch < _batches.size(); ++batch) {
         const auto& stored = _batches[batch];
@@ -1823,7 +1820,33 @@ void Formulas::build_program() {
             ids.try_emplace(stored.shape.get(), to_u32(ids.size()))
                 .first->second;
         total_numbers += stored.numbers.size();
+        if ((_network != nullptr) &&
+            (rank(stored.origin) != OriginRank::user)) {
+            marks[batch] = target_mark(target_type(stored));
+        }
     }
+    CouplingMatrices::FormulaMarker conductive;
+    CouplingMatrices::FormulaMarker radiative;
+    if (_network != nullptr) {
+        conductive = _network->conductive_matrices().formula_marker();
+        radiative = _network->radiative_matrices().formula_marker();
+    }
+    const auto mark = [&](detail::FormulaRef formula, const double* target) {
+        switch (marks[formula.batch]) {
+            case TargetMark::CONDUCTIVE:
+                conductive.mark(target);
+                return;
+            case TargetMark::RADIATIVE:
+                radiative.mark(target);
+                return;
+            case TargetMark::NODE:
+                mark_target(target_type(_batches[formula.batch]), target,
+                            /*marked=*/true);
+                return;
+            case TargetMark::NONE:
+                return;
+        }
+    };
     const auto shape_of = [&](std::size_t index) {
         return shape_ids[_order[index].batch];
     };
@@ -1857,6 +1880,7 @@ void Formulas::build_program() {
         if (batch.shape == nullptr) {
             program.add_callable(*batch.callable, formula,
                                  pointers.targets[order[begin]]);
+            mark(formula, pointers.targets[order[begin]]);
             ++begin;
             continue;
         }
@@ -1888,6 +1912,7 @@ void Formulas::build_program() {
                              pointers.first_input[index + 1U] -
                                  pointers.first_input[index]),
                 _batches[member.batch].numbers_of(member.instance));
+            mark(member, pointers.targets[index]);
         }
         if (shape.kind == FormulaKind::Parameters) {
             // Evaluated again only when what it reads changed.
@@ -1916,7 +1941,14 @@ void Formulas::build_program() {
         const auto formula = _program.formula_at(position);
         _batches[formula.batch].positions[formula.instance] = to_u32(position);
     }
-    mark_compiled_targets();
+    if (_network != nullptr) {
+        // The marks are complete for the network's structure as it is.
+        _network->conductive_matrices().complete_formula_marks(
+            conductive.any());
+        _network->radiative_matrices().complete_formula_marks(radiative.any());
+        _network->nodes().complete_formula_marks();
+        _marks_set = true;
+    }
 }
 
 std::vector<std::optional<double>> Formulas::shared_numbers(
