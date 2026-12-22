@@ -62,6 +62,18 @@ void JacobianPropagation::prepare(bool log_warnings) {
     CrankNicolson::prepare(log_warnings);
 }
 
+void JacobianPropagation::warn_about_formulas() {
+    CrankNicolson::warn_about_formulas();
+    // The model solves as before, but its sensitivities miss how those
+    // couplings and capacities change with the temperatures (a retracer,
+    // which changes couplings the same way, is refused).
+    if (const std::string found = following_formulas(); !found.empty()) {
+        warn(found +
+             ": the sensitivities do not include how they change with the "
+             "temperatures");
+    }
+}
+
 SolverMemory JacobianPropagation::memory_now() const {
     using detail::bytes_of;
     SolverMemory memory = CrankNicolson::memory_now();
@@ -218,6 +230,27 @@ void JacobianPropagation::collect_parameter_names() {
             "JacobianPropagation requires at least one selected derivative "
             "parameter");
     }
+    // The network carries the one-way couplings, so the sensitivities follow
+    // them, but the derivative of their value is not formed.
+    for (const auto& formula : tmm.formulas().formulas()) {
+        if (formula->entity().type() != EntityType::gf) {
+            continue;
+        }
+        const auto& dependencies = formula->parameter_dependencies();
+        const auto selected =
+            std::ranges::find_if(dependencies, [this](const auto& dependency) {
+                return std::ranges::find(_derivative_parameter_names,
+                                         dependency) !=
+                       _derivative_parameter_names.end();
+            });
+        if (selected != dependencies.end()) {
+            throw std::invalid_argument(
+                "Derivative parameter '" + *selected +
+                "' is read by the formula of the one-way coupling " +
+                formula->entity().string_representation() +
+                ", whose derivatives are not supported");
+        }
+    }
 }
 
 void JacobianPropagation::fill_matrices(const Entity& entity,
@@ -362,6 +395,8 @@ void JacobianPropagation::solve() {
     save_jacobian_data();
 
     for (time_iter = 0; time_iter < num_time_steps; ++time_iter) {
+        _iteration = 0;
+        set_step_length();
         callback_solver_loop();
         build_conductance_matrix();
         build_heat_flux();
@@ -371,9 +406,15 @@ void JacobianPropagation::solve() {
         _network->multiply(_mt, _mb);
         _mb = (2.0 * (_capacity_diagonal.asDiagonal() * _mt)) - _mb;
         _mb += _m_c + _m_k + _m_q;
+        // An arithmetic node's row leaves out the start of the step (K Mt and
+        // the parameter terms), as its temperature row does.
+        for (Index row = 0; row < nd; ++row) {
+            if (_start_rate_weight(row) == 0.0) {
+                _mb.row(row) = _capacity_diagonal(row) * _mt.row(row);
+            }
+        }
 
-        time += _resolved.time_step;
-        tmm.time = time;
+        advance_time();
         callback_transient_time_change();
 
         int iterations = 0;
@@ -381,6 +422,7 @@ void JacobianPropagation::solve() {
         for (solver_iter = 0; solver_iter < _resolved.max_iterations;
              ++solver_iter) {
             iterations = solver_iter + 1;
+            _iteration = iterations;
             callback_solver_loop();
             build_conductance_matrix();
             build_heat_flux();
@@ -413,7 +455,7 @@ void JacobianPropagation::solve() {
 
         callback_transient_after_timestep();
         outputs();
-        if (((time_iter + 1) % wait_n_dtimes) == 0) {
+        if (output_due()) {
             save_jacobian_data();
         }
     }
