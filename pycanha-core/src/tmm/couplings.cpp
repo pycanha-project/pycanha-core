@@ -582,6 +582,27 @@ void Couplings::remap_nodes(char type, std::span<const Index> old_to_new) {
     _synced_version = _nodes->structure_version();
 }
 
+void Couplings::remap_both_blocks(std::span<const Index> diff_old_to_new,
+                                  std::span<const Index> bound_old_to_new) {
+    const auto diff_count = to_idx(_nodes->_diff_node_keys.size());
+    const auto bound_count = to_idx(_nodes->_bound_node_keys.size());
+    // A block whose rows and columns all keep their positions is only sized.
+    const auto remap = [this](int block_id, std::span<const Index> row_map,
+                              std::span<const Index> col_map, Index rows,
+                              Index cols) {
+        if (row_map.empty() && col_map.empty()) {
+            _matrices.resize_block(block_id, rows, cols);
+        } else {
+            _matrices.remap_block(block_id, row_map, col_map, rows, cols);
+        }
+    };
+    remap(0, diff_old_to_new, diff_old_to_new, diff_count, diff_count);
+    remap(1, diff_old_to_new, bound_old_to_new, diff_count, bound_count);
+    remap(2, bound_old_to_new, bound_old_to_new, bound_count, bound_count);
+    _matrices.note_structure_change();
+    _synced_version = _nodes->structure_version();
+}
+
 void Couplings::reorder_nodes(std::span<const Index> old_to_new,
                               Index old_diff_count) {
     _matrices.reorder(old_to_new, old_diff_count,

@@ -32,6 +32,10 @@
 
 namespace pycanha {
 
+namespace detail {
+class NetworkMerge;
+}  // namespace detail
+
 /// The three blocks of a CouplingMatrices: diffusive-diffusive,
 /// diffusive-boundary and boundary-boundary.
 enum class CouplingBlock : std::uint8_t {
@@ -47,6 +51,7 @@ class CouplingMatrices {
     friend class Formulas;
     friend class ThermalNetwork;
     friend struct CouplingMatricesTestAccess;
+    friend class detail::NetworkMerge;
 
   public:
     using SparseRowMatrix = Eigen::SparseMatrix<double, Eigen::RowMajor>;

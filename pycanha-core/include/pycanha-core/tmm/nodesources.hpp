@@ -14,6 +14,10 @@
 
 namespace pycanha {
 
+namespace detail {
+class NetworkMerge;
+}  // namespace detail
+
 /// The node quantities whose maker every node records. The three
 /// coordinates are one quantity, the position: they are made together.
 /// The maker of T is who set the initial temperature. Inside a solve the
@@ -128,6 +132,7 @@ class NodeSources {
 
   private:
     friend class Nodes;
+    friend class detail::NetworkMerge;
 
     static constexpr std::uint8_t owner_geometry = 1U;
     static constexpr std::uint8_t owner_file = 2U;

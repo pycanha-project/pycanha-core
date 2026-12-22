@@ -864,12 +864,14 @@ TableGeneration Parameters::add_generated_table(Origin origin, std::string name,
     }
 
     auto& existing = iterator->second;
-    if (existing._origin == Origin::user) {
+    if (!may_overwrite(origin, existing._origin)) {
+        const bool user = existing._origin == Origin::user;
         SPDLOG_LOGGER_WARN(get_logger(),
-                           "Generated table '{}' ({}) not written: a user "
+                           "Generated table '{}' ({}) not written: a {} "
                            "table with that name stays",
-                           name, to_string(origin));
-        return TableGeneration::kept_user;
+                           name, to_string(origin),
+                           user ? "user" : to_string(existing._origin));
+        return user ? TableGeneration::kept_user : TableGeneration::kept_file;
     }
 
     check_table_change(name);

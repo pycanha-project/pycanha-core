@@ -1452,16 +1452,128 @@ void Nodes::remove_ranges(Index diff_first, Index diff_last, Index bound_first,
     ++_structure_version;
 
     // Every coupling container drops the rows and columns of the removed
-    // nodes and moves the later nodes of the same block up.
+    // nodes and moves the later nodes of the same block up, both blocks at
+    // once: remapping one block after the other would size the second one
+    // to its new count before its nodes are moved.
     if (_first_observer != nullptr) {
-        if (diff_removed > 0) {
-            notify_block_remap(
-                'D', block_after_removal(diff_count, diff_first, diff_last));
+        const std::vector<Index> diff_map =
+            diff_removed > 0
+                ? block_after_removal(diff_count, diff_first, diff_last)
+                : std::vector<Index>{};
+        const std::vector<Index> bound_map =
+            bound_removed > 0
+                ? block_after_removal(bound_count, bound_first, bound_last)
+                : std::vector<Index>{};
+        for (Couplings* observer = _first_observer; observer != nullptr;
+             observer = observer->_next_observer) {
+            observer->remap_both_blocks(diff_map, bound_map);
         }
-        if (bound_removed > 0) {
-            notify_block_remap(
-                'B', block_after_removal(bound_count, bound_first, bound_last));
+    }
+}
+
+namespace {
+
+// Where every node goes when the marked ones are removed: its new internal
+// index (-1 for a removed one), and how many nodes stay below each index (a
+// literal vector can be shorter than the node count).
+struct MarkedRemoval {
+    std::vector<Index> new_index;
+    std::vector<Index> kept_before;
+
+    [[nodiscard]] Index kept() const { return kept_before.back(); }
+};
+
+[[nodiscard]] MarkedRemoval marked_removal(
+    std::span<const std::uint8_t> removing) {
+    MarkedRemoval removal{
+        .new_index = std::vector<Index>(removing.size()),
+        .kept_before = std::vector<Index>(removing.size() + 1U)};
+    Index kept = 0;
+    for (std::size_t node = 0; node < removing.size(); ++node) {
+        removal.kept_before[node] = kept;
+        removal.new_index[node] = removing[node] != 0U ? Index{-1} : kept++;
+    }
+    removal.kept_before.back() = kept;
+    return removal;
+}
+
+// Keeps the entries of `values` whose mark in `removing` is not set, in
+// order.
+template <typename Values>
+void keep_unmarked(Values& values, std::span<const std::uint8_t> removing) {
+    std::size_t write = 0;
+    for (std::size_t node = 0; node < removing.size(); ++node) {
+        if (removing[node] == 0U) {
+            values[write] = values[node];
+            ++write;
         }
+    }
+    values.resize(write);
+}
+
+// The new position in its block of each of the `count` nodes from internal
+// index `first`, -1 for a removed one; empty when the block loses none.
+[[nodiscard]] std::vector<Index> block_map(const MarkedRemoval& removal,
+                                           std::size_t first,
+                                           std::size_t count) {
+    const Index new_first = removal.kept_before[first];
+    if (std::cmp_equal(removal.kept_before[first + count] - new_first, count)) {
+        return {};
+    }
+    std::vector<Index> map(count);
+    std::ranges::transform(
+        std::span<const Index>(removal.new_index).subspan(first, count),
+        map.begin(), [new_first](Index index) {
+            return index < 0 ? index : index - new_first;
+        });
+    return map;
+}
+
+}  // namespace
+
+void Nodes::remove_marked(std::span<const std::uint8_t> removing) {
+    const MarkedRemoval removal = marked_removal(removing);
+    if (std::cmp_equal(removal.kept(), removing.size())) {
+        return;
+    }
+
+    keep_unmarked(T_vector, removing);
+    keep_unmarked(C_vector, removing);
+    for (auto* load : loads()) {
+        if (!load->empty()) {
+            keep_unmarked(*load, removing);
+        }
+    }
+    _sources.for_each(
+        [removing](auto& made_by) { keep_unmarked(made_by, removing); });
+    const auto new_index_of = [&removal](Index old_index) {
+        return removal.new_index[to_sizet(old_index)];
+    };
+    const auto removed_below = [&removal](Index size) {
+        return size - removal.kept_before[to_sizet(size)];
+    };
+    for (auto* sparse : {&a_vector, &fx_vector, &fy_vector, &fz_vector,
+                         &eps_vector, &aph_vector}) {
+        drop_entries(*sparse, new_index_of, removed_below);
+    }
+    for (auto* literals :
+         {&literals_C, &literals_qs, &literals_qa, &literals_qe, &literals_qi,
+          &literals_qr, &literals_a, &literals_fx, &literals_fy, &literals_fz,
+          &literals_eps, &literals_aph}) {
+        drop_entries(*literals, new_index_of, removed_below);
+    }
+
+    const std::size_t diff_count = _diff_node_keys.size();
+    const std::vector<Index> diff_map = block_map(removal, 0U, diff_count);
+    const std::vector<Index> bound_map =
+        block_map(removal, diff_count, removing.size() - diff_count);
+    keep_unmarked(_diff_node_keys, removing.first(diff_count));
+    keep_unmarked(_bound_node_keys, removing.subspan(diff_count));
+    ++_structure_version;
+
+    for (Couplings* observer = _first_observer; observer != nullptr;
+         observer = observer->_next_observer) {
+        observer->remap_both_blocks(diff_map, bound_map);
     }
 }
 

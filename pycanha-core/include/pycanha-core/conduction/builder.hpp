@@ -42,8 +42,28 @@ namespace pycanha::conduction {
  * The whole node and coupling set is assembled before anything is written, so
  * a throwing build leaves the tmm untouched.
  *
- * @throws std::invalid_argument if the tmm already holds nodes or conductive
- *         couplings. There is no merge semantics and no provenance tracking.
+ * Into an empty tmm the network is written as it is. A tmm that already
+ * holds nodes or conductive couplings (a model built before and then
+ * remeshed, a network read from a file, nodes the user added) is rebuilt:
+ * - the nodes, conductive couplings and formulas the builder made before and
+ *   no longer makes go, and the new ones come in;
+ * - everything of the user, of a file or of another generator stays: nodes,
+ *   values, couplings, formulas, radiative couplings between nodes that
+ *   stay;
+ * - a node the builder makes again keeps its type and its temperature; its
+ *   capacity and position, and the conductive couplings the builder makes
+ *   again, take the builder's values unless the user or a file gave them,
+ *   in which case options.existing.values decides;
+ * - a coupling or formula of the user or a file that uses a node or a
+ *   coupling the builder no longer makes, and a node number the user or a
+ *   file also made, make the build throw, unless options.existing says
+ *   otherwise.
+ * Every check runs before anything is written. A rebuild changes the
+ * structure of the conductive couplings (and of the nodes when they change),
+ * so a solver initialised before needs initialize() again.
+ *
+ * @throws std::invalid_argument when a rebuild is refused: see
+ *         ExistingDataOptions.
  */
 [[nodiscard]] TmmBuildReport build_tmm_from_gmm(
     ThermalModel& model, const TmmBuildOptions& options = {});

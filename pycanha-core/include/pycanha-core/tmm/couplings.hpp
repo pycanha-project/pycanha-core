@@ -24,6 +24,9 @@ namespace pycanha {
 
 class Formulas;
 enum class EntityType : std::uint8_t;
+namespace detail {
+class NetworkMerge;
+}  // namespace detail
 
 /// A coupling between two nodes of any submodel.
 struct CouplingSm {
@@ -47,6 +50,7 @@ class Couplings {
     friend class RadiativeCouplings;
     friend class ThermalNetwork;
     friend class SteadyStateNonSymmetricSolver;
+    friend class detail::NetworkMerge;
 
   public:
     explicit Couplings(std::shared_ptr<Nodes> nodes) noexcept;
@@ -324,6 +328,14 @@ class Couplings {
     // old_to_new maps every old internal index to its new one, and the old
     // order had old_diff_count diffusive nodes.
     void reorder_nodes(std::span<const Index> old_to_new, Index old_diff_count);
+    // Called by Nodes when nodes of either block or of both went: each map
+    // gives every old position in its block the new one, -1 when removed;
+    // an empty map keeps the block's positions, and a block whose maps are
+    // both empty is only sized. A block not yet sized to the nodes before
+    // (nodes appended at the end of their block grow it lazily) has no entry
+    // in the rows and columns it lacks, so the maps apply to it as well.
+    void remap_both_blocks(std::span<const Index> diff_old_to_new,
+                           std::span<const Index> bound_old_to_new);
 
     // Bulk helpers. index_of(entry, end) is the internal index of the node
     // at end 0 or 1 of entry `entry`, if it exists, and describe(entry)

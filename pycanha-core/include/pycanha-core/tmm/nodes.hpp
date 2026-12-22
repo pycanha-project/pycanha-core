@@ -78,6 +78,10 @@ namespace pycanha {
 class Couplings;
 class Formulas;
 class Node;
+namespace detail {
+class NetworkMerge;
+}  // namespace detail
+
 class Nodes {
     friend class Node;
     friend class Couplings;
@@ -85,6 +89,8 @@ class Nodes {
     friend class ThermalMathematicalModel;
     // Marks the node quantities its formulas target (see formula_mark).
     friend class Formulas;
+    // Merges a generator's new network into these nodes.
+    friend class detail::NetworkMerge;
 
   public:
     int estimated_number_of_nodes{100};  // TODO: Is this useful? Delete?
@@ -824,6 +830,10 @@ class Nodes {
     // boundary node), with their couplings.
     void remove_ranges(Index diff_first, Index diff_last, Index bound_first,
                        Index bound_last);
+    // Removes the nodes marked in `removing` (one entry per node, in
+    // internal order), with their couplings, in one pass over the storage
+    // and one over each coupling block.
+    void remove_marked(std::span<const std::uint8_t> removing);
 
     [[nodiscard]] std::vector<double>* dense_storage(
         NodeAttribute attribute) noexcept;

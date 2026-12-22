@@ -9,6 +9,7 @@ set(UNIT_TEST_SOURCES
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/conduction/test_links_triangle.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/conduction/test_network_part.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/conduction/test_profile.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/unit/conduction/test_rebuild.cpp"
 #  "${CMAKE_CURRENT_SOURCE_DIR}/unit/gmm/mesh/test_export_meshes.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/gmm/materials/test_materials.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/gmm/mesh/test_mesh_ops.cpp"

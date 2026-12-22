@@ -13,6 +13,10 @@
 
 namespace pycanha {
 
+namespace detail {
+class NetworkMerge;
+}  // namespace detail
+
 /**
  * Who made each stored coupling of one block (dd, db or bb) of a
  * CouplingMatrices, so that a producer knows which ones it may overwrite.
@@ -73,6 +77,7 @@ class CouplingSources {
   private:
     friend class CouplingMatrices;
     friend struct CouplingMatricesTestAccess;
+    friend class detail::NetworkMerge;
 
     // A coupling inserted one at a time, in block coordinates.
     struct PendingInsert {

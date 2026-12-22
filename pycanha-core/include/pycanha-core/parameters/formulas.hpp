@@ -25,6 +25,10 @@
 
 namespace pycanha {
 
+namespace detail {
+class NetworkMerge;
+}  // namespace detail
+
 class DerivativeParameterRegistry {
   public:
     DerivativeParameterRegistry() = default;
@@ -365,6 +369,8 @@ class Formulas {
     // its coupling or node quantity.
     friend class Couplings;
     friend class Nodes;
+    // A generator's rebuild removes the formulas that lose what they use.
+    friend class detail::NetworkMerge;
 
     // Whether a value that an origin of rank `writer` writes on a coupling
     // of type `type` may meet a formula it removes. Reads counters only.
