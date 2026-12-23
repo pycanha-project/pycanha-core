@@ -488,7 +488,7 @@ TEST_CASE("Couplings outside the pattern overflow and are written back",
         solver.solve();
         REQUIRE(solver.converged());
         return std::make_tuple(model, retracer, solver.report(),
-                               solver.initialized());
+                               solver.is_initialized());
     };
 
     // Traced only at 200 K, plate 1 couples to nothing.

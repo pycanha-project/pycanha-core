@@ -1,42 +1,31 @@
-#include <algorithm>
 #include <array>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
-#include <cstddef>
+#include <catch2/generators/catch_generators.hpp>
 #include <memory>
-#include <span>
 #include <stdexcept>
 #include <utility>
 #include <vector>
 
 #include "pycanha-core/conduction/options.hpp"
 #include "pycanha-core/globals.hpp"
-#include "pycanha-core/gmm/geometrymodel.hpp"
-#include "pycanha-core/gmm/materials/bulk_material.hpp"
-#include "pycanha-core/gmm/mesh/thermal_mesh.hpp"
-#include "pycanha-core/gmm/primitives/rectangle.hpp"
-#include "pycanha-core/gmm/scene/geometry_item.hpp"
 #include "pycanha-core/parameters/formulas.hpp"
 #include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/parameters/parameters.hpp"
 #include "pycanha-core/solvers/model_changed_error.hpp"
-#include "pycanha-core/solvers/settings.hpp"
 #include "pycanha-core/solvers/steady_state.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/conductivecouplings.hpp"
 #include "pycanha-core/tmm/couplingmatrices.hpp"
-#include "pycanha-core/tmm/couplingsources.hpp"
 #include "pycanha-core/tmm/networkmerge.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
 #include "pycanha-core/tmm/nodesources.hpp"
 #include "pycanha-core/tmm/radiativecouplings.hpp"
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
-#include "pycanha-core/tmm/thermalmodel.hpp"
+#include "rebuild_fixtures.hpp"
 
 namespace {
 
-using pycanha::BulkReport;
-using pycanha::CouplingBlock;
 using pycanha::CouplingMerge;
 using pycanha::EntitiesHelper;
 using pycanha::ExistingDataReport;
@@ -49,118 +38,18 @@ using pycanha::NodeNum;
 using pycanha::NodeOwners;
 using pycanha::Origin;
 using pycanha::SharedNodes;
-using pycanha::ThermalMathematicalModel;
-using pycanha::ThermalModel;
 using pycanha::conduction::TmmBuildOptions;
-using pycanha::gmm::ActiveSide;
-using pycanha::gmm::BulkMaterial;
-using pycanha::gmm::GeometryItem;
-using pycanha::gmm::Rectangle;
-using pycanha::gmm::ThermalMesh;
 
-constexpr double third = 1.0 / 3.0;
-
-// A unit plate of unit bulk (conductivity, density, heat capacity and
-// thickness 1) cut along its first direction at `dir1` and its second at
-// `dir2`; nodes 1, 2, ... direction 1 fastest. A conductance reads as the
-// shape factor and a capacity as the area.
-[[nodiscard]] ThermalMesh plate_mesh(std::vector<double> dir1,
-                                     std::vector<double> dir2 = {0.0, 1.0}) {
-    ThermalMesh mesh(std::move(dir1), std::move(dir2));
-    mesh.set_side1_material(
-        std::make_shared<BulkMaterial>("unit", 1.0, 1.0, 1.0));
-    mesh.set_side1_thick(1.0);
-    mesh.set_node1_start(1);
-    mesh.set_node1_step(1);
-    mesh.set_conductive_active_side(ActiveSide::Side1);
-    return mesh;
-}
-
-// A model whose geometry is one plate, meshed as given.
-struct PlateModel {
-    std::shared_ptr<ThermalMathematicalModel> tmm;
-    std::unique_ptr<ThermalModel> model;
-    std::shared_ptr<GeometryItem> plate;
-
-    explicit PlateModel(ThermalMesh mesh)
-        : tmm(std::make_shared<ThermalMathematicalModel>("plate")),
-          model(std::make_unique<ThermalModel>(
-              "plate", tmm,
-              std::make_shared<pycanha::gmm::GeometryModel>("plate"))),
-          plate(std::make_shared<GeometryItem>(
-              "plate",
-              Rectangle({0.0, 0.0, 0.0}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}),
-              std::move(mesh))) {
-        model->gmm().add(plate);
-    }
-
-    [[nodiscard]] pycanha::conduction::TmmBuildReport build(
-        const TmmBuildOptions& options = {}) const {
-        return model->build_tmm_from_gmm(options);
-    }
-    pycanha::conduction::TmmBuildReport remesh(
-        ThermalMesh mesh, const TmmBuildOptions& options = {}) {
-        plate->set_thermal_mesh(std::move(mesh));
-        return build(options);
-    }
-    pycanha::ConductiveCouplings& gl() { return tmm->conductive_couplings(); }
-    pycanha::Nodes& nodes() { return tmm->nodes(); }
-    pycanha::Formulas& formulas() { return tmm->formulas(); }
-};
-
-// The counts of a merge, in one comparable value.
-struct Counts {
-    std::size_t nodes_added = 0;
-    std::size_t nodes_removed = 0;
-    std::size_t nodes_released = 0;
-    std::size_t nodes_shared = 0;
-    std::size_t couplings_added = 0;
-    std::size_t couplings_removed = 0;
-    std::size_t user_values_kept = 0;
-    std::size_t file_values_kept = 0;
-    std::size_t values_replaced = 0;
-    std::size_t formulas_removed = 0;
-    std::size_t formulas_deleted = 0;
-    std::size_t lost_items_dropped = 0;
-
-    [[nodiscard]] bool operator==(const Counts&) const = default;
-};
-
-[[nodiscard]] Counts counts(const ExistingDataReport& report) {
-    return {.nodes_added = report.nodes_added,
-            .nodes_removed = report.nodes_removed,
-            .nodes_released = report.nodes_released,
-            .nodes_shared = report.nodes_shared,
-            .couplings_added = report.couplings_added,
-            .couplings_removed = report.couplings_removed,
-            .user_values_kept = report.user_values_kept,
-            .file_values_kept = report.file_values_kept,
-            .values_replaced = report.values_replaced,
-            .formulas_removed = report.formulas_removed,
-            .formulas_deleted = report.formulas_deleted,
-            .lost_items_dropped = report.lost_items_dropped};
-}
-
-// Adds nodes of one type, as `source`, at temperature `temperature`.
-BulkReport add_nodes(pycanha::Nodes& nodes, char type,
-                     const std::vector<NodeNum>& numbers, double temperature,
-                     Origin source = Origin::user) {
-    const std::vector<double> temperatures(numbers.size(), temperature);
-    return nodes.add_nodes(NodeBatch{.type = type,
-                                     .numbers = numbers,
-                                     .temperature = temperatures,
-                                     .source = source});
-}
-
-// One conductive coupling written as `source`.
-BulkReport add_coupling(pycanha::ConductiveCouplings& couplings, NodeNum first,
-                        NodeNum second, double value, Origin source) {
-    const std::array<NodeNum, 1> firsts{first};
-    const std::array<NodeNum, 1> seconds{second};
-    const std::array<double, 1> values{value};
-    return couplings.add_couplings(firsts, seconds, values,
-                                   CouplingMerge::OVERWRITE, source);
-}
+using pycanha::test_rebuild::add_coupling;
+using pycanha::test_rebuild::add_nodes;
+using pycanha::test_rebuild::Counts;
+using pycanha::test_rebuild::counts;
+using pycanha::test_rebuild::plate_mesh;
+using pycanha::test_rebuild::PlateModel;
+using pycanha::test_rebuild::same_blocks;
+using pycanha::test_rebuild::same_nodes;
+using pycanha::test_rebuild::steady_settings;
+using pycanha::test_rebuild::third;
 
 // The same model built from a 3-node chain, then given data of the user and
 // of a file: a user boundary node 100 coupled to node 2, a file node 200
@@ -191,78 +80,6 @@ BulkReport add_coupling(pycanha::ConductiveCouplings& couplings, NodeNum first,
     static_cast<void>(plate->formulas().add_generated_formulas(
         Origin::esatan_tmm_reader, file_formula));
     return plate;
-}
-
-// Every stored value, source and node of two models, compared exactly.
-[[nodiscard]] bool same_blocks(ThermalMathematicalModel& first,
-                               ThermalMathematicalModel& second) {
-    for (const auto block :
-         {CouplingBlock::dd, CouplingBlock::db, CouplingBlock::bb}) {
-        auto& a = first.conductive_couplings().matrices();
-        auto& b = second.conductive_couplings().matrices();
-        a.compress();
-        b.compress();
-        const auto& left = a.sparse(block);
-        const auto& right = b.sparse(block);
-        const auto stored = static_cast<std::size_t>(left.nonZeros());
-        if (left.rows() != right.rows() || left.cols() != right.cols() ||
-            left.nonZeros() != right.nonZeros()) {
-            return false;
-        }
-        const std::span<const int> outer_a(
-            left.outerIndexPtr(), static_cast<std::size_t>(left.rows()) + 1U);
-        const std::span<const int> outer_b(
-            right.outerIndexPtr(), static_cast<std::size_t>(right.rows()) + 1U);
-        const std::span<const int> inner_a(left.innerIndexPtr(), stored);
-        const std::span<const int> inner_b(right.innerIndexPtr(), stored);
-        const std::span<const double> values_a(left.valuePtr(), stored);
-        const std::span<const double> values_b(right.valuePtr(), stored);
-        const auto sources_a = a.sources(block).laid_out();
-        const auto sources_b = b.sources(block).laid_out();
-        if (!std::ranges::equal(outer_a, outer_b) ||
-            !std::ranges::equal(inner_a, inner_b) ||
-            !std::ranges::equal(values_a, values_b) ||
-            !std::ranges::equal(sources_a, sources_b)) {
-            return false;
-        }
-    }
-    return true;
-}
-
-[[nodiscard]] bool same_nodes(ThermalMathematicalModel& first,
-                              ThermalMathematicalModel& second) {
-    const pycanha::Nodes& a = first.nodes();
-    const pycanha::Nodes& b = second.nodes();
-    if (a.node_numbers() != b.node_numbers() ||
-        a.get_num_diff_nodes() != b.get_num_diff_nodes()) {
-        return false;
-    }
-    const std::array<NodeAttribute, 7> values{
-        NodeAttribute::T, NodeAttribute::C,  NodeAttribute::QI,
-        NodeAttribute::A, NodeAttribute::FX, NodeAttribute::FY,
-        NodeAttribute::FZ};
-    const std::array<NodeAttribute, 5> makers{
-        NodeAttribute::T, NodeAttribute::C, NodeAttribute::A, NodeAttribute::FX,
-        NodeAttribute::QI};
-    const auto same_values = [&a, &b](NodeAttribute attribute) {
-        return a.get_values(attribute) == b.get_values(attribute);
-    };
-    const auto same_makers = [&a, &b, &makers](NodeNum number) {
-        return a.owners(number) == b.owners(number) &&
-               std::ranges::all_of(makers, [&](NodeAttribute attribute) {
-                   return a.source(number, attribute) ==
-                          b.source(number, attribute);
-               });
-    };
-    return std::ranges::all_of(values, same_values) &&
-           std::ranges::all_of(a.node_numbers(), same_makers);
-}
-
-[[nodiscard]] pycanha::solvers::Settings steady_settings() {
-    pycanha::solvers::Settings settings;
-    settings.max_iterations = 100;
-    settings.tolerance = 1e-9;
-    return settings;
 }
 
 }  // namespace
@@ -404,9 +221,11 @@ namespace {
 
 // A 3-node chain where the user set the builder's coupling (1, 2) to 0, its
 // coupling (2, 3) to 5 with a formula, the capacity of node 1 to 0 and the
-// capacity of node 2 to 9; then rebuilt unchanged with `values`.
+// capacity of node 2 to 9; then rebuilt with `values`, unchanged or with a
+// mesh of four nodes. The builder's couplings and capacities are 3 and 1/3
+// in the first case, 4 and 1/4 in the second.
 [[nodiscard]] std::pair<std::unique_ptr<PlateModel>, ExistingDataReport>
-rebuilt_over_user_values(ExistingValues values) {
+rebuilt_over_user_values(ExistingValues values, bool remesh) {
     auto plate =
         std::make_unique<PlateModel>(plate_mesh({0.0, third, 2 * third, 1.0}));
     static_cast<void>(plate->build());
@@ -418,16 +237,30 @@ rebuilt_over_user_values(ExistingValues values) {
     REQUIRE(plate->nodes().set_C(2, 9.0));
     TmmBuildOptions options;
     options.existing.values = values;
+    if (remesh) {
+        plate->plate->set_thermal_mesh(plate_mesh({0.0, 0.25, 0.5, 0.75, 1.0}));
+    }
     const auto report = plate->build(options);
+    REQUIRE(report.existing.in_place != remesh);
     return {std::move(plate), report.existing};
+}
+
+// The counts of a rebuild over those user values.
+[[nodiscard]] Counts with_remesh(Counts expected, bool remesh) {
+    expected.nodes_added = remesh ? 1U : 0U;
+    expected.couplings_added = remesh ? 1U : 0U;
+    return expected;
 }
 
 }  // namespace
 
 TEST_CASE("rebuild: keep leaves every user value and formula",
           "[conduction][rebuild]") {
-    auto [plate, report] = rebuilt_over_user_values(ExistingValues::keep);
-    REQUIRE(counts(report) == Counts{.user_values_kept = 4});
+    const bool remesh = GENERATE(false, true);
+    auto [plate, report] =
+        rebuilt_over_user_values(ExistingValues::keep, remesh);
+    REQUIRE(counts(report) ==
+            with_remesh(Counts{.user_values_kept = 4}, remesh));
     REQUIRE(plate->gl().get_coupling_value(1, 2) == 0.0);
     REQUIRE(plate->gl().get_coupling_value(2, 3) == 5.0);
     REQUIRE(plate->nodes().get_C(1) == 0.0);
@@ -437,28 +270,35 @@ TEST_CASE("rebuild: keep leaves every user value and formula",
 
 TEST_CASE("rebuild: replace_zero replaces the zeros only",
           "[conduction][rebuild]") {
+    const bool remesh = GENERATE(false, true);
     auto [plate, report] =
-        rebuilt_over_user_values(ExistingValues::replace_zero);
+        rebuilt_over_user_values(ExistingValues::replace_zero, remesh);
     REQUIRE(counts(report) ==
-            Counts{.user_values_kept = 2, .values_replaced = 2});
-    REQUIRE(plate->gl().get_coupling_value(1, 2) == Catch::Approx(3.0));
+            with_remesh(Counts{.user_values_kept = 2, .values_replaced = 2},
+                        remesh));
+    REQUIRE(plate->gl().get_coupling_value(1, 2) ==
+            Catch::Approx(remesh ? 4.0 : 3.0));
     REQUIRE(plate->gl().source(1, 2) == Origin::conduction_builder);
     REQUIRE(plate->gl().get_coupling_value(2, 3) == 5.0);
-    REQUIRE(plate->nodes().get_C(1) == Catch::Approx(third));
+    REQUIRE(plate->nodes().get_C(1) == Catch::Approx(remesh ? 0.25 : third));
     REQUIRE(plate->nodes().get_C(2) == 9.0);
     REQUIRE(plate->formulas().contains("GL(2,3)"));
 }
 
 TEST_CASE("rebuild: replace_all replaces every value and deletes formulas",
           "[conduction][rebuild]") {
+    const bool remesh = GENERATE(false, true);
     auto [plate, report] =
-        rebuilt_over_user_values(ExistingValues::replace_all);
+        rebuilt_over_user_values(ExistingValues::replace_all, remesh);
     REQUIRE(counts(report) ==
-            Counts{.values_replaced = 4, .formulas_deleted = 1});
-    REQUIRE(plate->gl().get_coupling_value(1, 2) == Catch::Approx(3.0));
-    REQUIRE(plate->gl().get_coupling_value(2, 3) == Catch::Approx(3.0));
+            with_remesh(Counts{.values_replaced = 4, .formulas_deleted = 1},
+                        remesh));
+    REQUIRE(plate->gl().get_coupling_value(1, 2) ==
+            Catch::Approx(remesh ? 4.0 : 3.0));
+    REQUIRE(plate->gl().get_coupling_value(2, 3) ==
+            Catch::Approx(remesh ? 4.0 : 3.0));
     REQUIRE(plate->gl().source(2, 3) == Origin::conduction_builder);
-    REQUIRE(plate->nodes().get_C(2) == Catch::Approx(third));
+    REQUIRE(plate->nodes().get_C(2) == Catch::Approx(remesh ? 0.25 : third));
     REQUIRE(plate->nodes().source(2, NodeAttribute::C) ==
             Origin::conduction_builder);
     REQUIRE_FALSE(plate->formulas().contains("GL(2,3)"));
@@ -617,7 +457,7 @@ TEST_CASE("rebuild: a first build merges with a file network",
 // Solvers and exactness
 // ---------------------------------------------------------------------------
 
-TEST_CASE("rebuild: a solver needs initialize() again after a rebuild",
+TEST_CASE("rebuild: a solver needs initialize() again after a remesh",
           "[conduction][rebuild]") {
     PlateModel plate(plate_mesh({0.0, 0.5, 1.0}));
     static_cast<void>(plate.build());
@@ -628,7 +468,9 @@ TEST_CASE("rebuild: a solver needs initialize() again after a rebuild",
     solver.initialize();
     solver.solve();
 
-    static_cast<void>(plate.remesh(plate_mesh({0.0, third, 2 * third, 1.0})));
+    const auto report = plate.remesh(plate_mesh({0.0, third, 2 * third, 1.0}));
+    REQUIRE_FALSE(report.existing.in_place);
+    REQUIRE_FALSE(solver.is_initialized());
     REQUIRE_THROWS_AS(solver.solve(), pycanha::solvers::ModelChangedError);
     solver.initialize();
     solver.solve();

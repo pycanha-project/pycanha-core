@@ -32,6 +32,7 @@
 #include "pycanha-core/solvers/report.hpp"
 #include "pycanha-core/solvers/retracer.hpp"
 #include "pycanha-core/solvers/settings.hpp"
+#include "pycanha-core/tmm/modelstatus.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
@@ -243,7 +244,7 @@ void Solver::initialize_common(bool log_warnings) {
             warn(warning);
         }
     }
-    _initialized_structure = tmm.structure_versions();
+    _initialized_status = tmm.status();
 
     ltcs.compress();
     rtcs.compress();
@@ -280,13 +281,13 @@ void Solver::refresh_live_settings() {
 }
 
 void Solver::check_model_unchanged(std::string_view callback) const {
+    const StructureVersions& before = _initialized_status.structure;
     const StructureVersions now = tmm.structure_versions();
-    if (now == _initialized_structure) {
+    if (now == before) {
         return;
     }
     std::string message = std::string(name()) + ": the model's " +
-                          describe_changes(_initialized_structure, now) +
-                          " changed ";
+                          describe_changes(before, now) + " changed ";
     if (callback.empty()) {
         message += "after initialize()";
     } else {
@@ -296,6 +297,29 @@ void Solver::check_model_unchanged(std::string_view callback) const {
     }
     message += "; call initialize() again";
     throw ModelChangedError(message);
+}
+
+bool Solver::is_initialized() const noexcept {
+    return _initialized && fits_model();
+}
+
+// What solve() refuses: check_model_unchanged() and
+// prepare_formulas_for_execution().
+bool Solver::fits_model() const noexcept {
+    return tmm.structure_versions() == _initialized_status.structure &&
+           tmm.formulas().is_compiled_current();
+}
+
+void Solver::apply_formulas() {
+    {
+        const ScopeTimer timer(_report.callback_time);
+        const pycanha::detail::ThreadCountScope formula_threads(
+            _resolved.threads);
+        const ActiveSolverCallbackScope active_solver_scope(tmm, *this);
+        _tmm_shptr->internal_callback_solver_loop();
+    }
+    // A callable formula can change the model.
+    check_model_unchanged("solver loop");
 }
 
 void Solver::callback_transient_time_change() {
@@ -435,7 +459,8 @@ void Solver::mark_prepared() {
 }
 
 bool Solver::preparation_matches() const {
-    return _prepared && tmm.structure_versions() == _initialized_structure &&
+    return _prepared &&
+           tmm.structure_versions() == _initialized_status.structure &&
            changed_init_fields(_prepared_settings, _settings,
                                resolve_context(_solver_type, tmm))
                .empty();

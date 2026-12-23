@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
+#include <numeric>
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -79,6 +80,13 @@ class Generated {
     }
     [[nodiscard]] std::size_t start(std::size_t batch) const {
         return _starts[batch];
+    }
+    [[nodiscard]] std::size_t coupling_count() const noexcept {
+        return std::accumulate(
+            _chunks.begin(), _chunks.end(), std::size_t{0},
+            [](std::size_t count, const CouplingChunk& chunk) {
+                return count + chunk.values.size();
+            });
     }
 
     // The batch and the position in it of node `node`.
@@ -493,6 +501,40 @@ void merged_block(const SpMat& stored, std::span<const Origin> origins,
         [](Index /*row*/) {}));
 }
 
+// Calls `visit(position, value)` for every one of the generator's entries of
+// a block, in storage order, with its position in the block's storage.
+// Returns false, without visiting the rest, at the first entry the block does
+// not store. Only the rows of those entries are read.
+template <typename Entries, typename Visit>
+[[nodiscard]] bool visit_stored(const SpMat& stored, Entries entries,
+                                const Visit& visit) {
+    const std::span<const StorageIndex> outer(
+        stored.outerIndexPtr(),
+        static_cast<std::size_t>(stored.outerSize()) + 1U);
+    const std::span<const StorageIndex> inner(
+        stored.innerIndexPtr(), static_cast<std::size_t>(stored.nonZeros()));
+    StorageIndex row = -1;
+    std::size_t position = 0U;
+    std::size_t row_end = 0U;
+    for (; !entries.done(); entries.next()) {
+        const BlockEntry& entry = entries.peek();
+        if (entry.row != row) {
+            row = entry.row;
+            position = static_cast<std::size_t>(outer[to_sizet(row)]);
+            row_end = static_cast<std::size_t>(outer[to_sizet(row) + 1U]);
+        }
+        while (position < row_end && inner[position] < entry.col) {
+            ++position;
+        }
+        if (position == row_end || inner[position] != entry.col) {
+            return false;
+        }
+        visit(position, entry.value);
+        ++position;
+    }
+    return true;
+}
+
 // Writes values into a sparse attribute in place while they come by
 // increasing index and each meets a stored entry and stays stored, or meets
 // none and is not stored (at or below ZERO_THR_ATTR in magnitude). The
@@ -603,6 +645,7 @@ class NetworkMerge {
         check_call();
         find_couplings();
         plan_nodes();
+        _report.in_place = same_pattern();
         check_removed_couplings();
         plan_formulas();
         refuse();
@@ -616,7 +659,11 @@ class NetworkMerge {
                      : final_indices();
         update_made_nodes();
         update_released_nodes();
-        merge_conductive();
+        if (_report.in_place) {
+            write_conductive();
+        } else {
+            merge_conductive();
+        }
         log_lists();
         return _report;
     }
@@ -705,6 +752,96 @@ class NetworkMerge {
         _report.nodes_released = _released.size();
     }
 
+    // Whether every node and coupling of the network is in the model
+    // already, whoever made it, and the generator made none before that the
+    // network lacks: then only values change. Reads only the rows of the
+    // network's own couplings, and stops at the first one missing.
+    [[nodiscard]] bool same_pattern() {
+        if (_report.nodes_added + _report.nodes_removed +
+                _report.nodes_released >
+            0U) {
+            return false;
+        }
+        // Without a node added or removed, _match holds the final indices.
+        _conductive->synchronize_structure();
+        CouplingMatrices& matrices = _conductive->_matrices;
+        std::size_t visited = 0U;
+        std::size_t met = 0U;
+        const auto stores = [&](int block_id, const auto& entries) {
+            const std::span<const Origin> origins =
+                matrices.sources_of(block_id).laid_out();
+            return visit_stored(
+                matrices.block(block_id), entries,
+                [&, origins](std::size_t position, double /*value*/) {
+                    ++visited;
+                    met += origin_in(origins[position]) == _source ? 1U : 0U;
+                });
+        };
+        if (!stores(0,
+                    DiffusiveEntries(_generated, _match,
+                                     to_idx(_nodes->_diff_node_keys.size())))) {
+            return false;
+        }
+        // The rest, if any, has an end the user made boundary.
+        if (visited < _generated.coupling_count()) {
+            _boundary_entries = boundary_entries(_match);
+            for (int block_id = 1; block_id < 3; ++block_id) {
+                if (!stores(block_id,
+                            SortedEntries(_boundary_entries.at(
+                                static_cast<std::size_t>(block_id))))) {
+                    return false;
+                }
+            }
+        }
+        // A coupling of the generator that was not met is one it no longer
+        // makes.
+        std::size_t made = 0U;
+        for (int block_id = 0; block_id < 3; ++block_id) {
+            made += static_cast<std::size_t>(
+                std::ranges::count_if(matrices.sources_of(block_id).laid_out(),
+                                      [this](Origin made_by) {
+                                          return origin_in(made_by) == _source;
+                                      }));
+        }
+        return made == met;
+    }
+
+    // The network's couplings with a boundary end, which only nodes the user
+    // made boundary have, in the storage order of the db and bb blocks.
+    [[nodiscard]] std::array<std::vector<BlockEntry>, 3> boundary_entries(
+        std::span<const Index> final_index) const {
+        const CouplingMatrices& matrices = _conductive->_matrices;
+        const auto diff_count = to_idx(_nodes->_diff_node_keys.size());
+        std::array<std::vector<BlockEntry>, 3> others;
+        const auto chunks = _generated.chunks();
+        for (std::size_t chunk_id = 0; chunk_id < chunks.size(); ++chunk_id) {
+            const CouplingChunk& chunk = chunks[chunk_id];
+            const std::size_t start = _generated.start(chunk_id);
+            for (std::size_t entry = 0; entry < chunk.idx_1.size(); ++entry) {
+                const Index first =
+                    final_index[start +
+                                static_cast<std::size_t>(chunk.idx_1[entry])];
+                const Index second =
+                    final_index[start +
+                                static_cast<std::size_t>(chunk.idx_2[entry])];
+                if (first < diff_count && second < diff_count) {
+                    continue;
+                }
+                const auto resolved = matrices.resolve(first, second);
+                others.at(static_cast<std::size_t>(resolved.block_id))
+                    .push_back({.row = resolved.position.row,
+                                .col = resolved.position.col,
+                                .value = chunk.values[entry]});
+            }
+        }
+        for (auto& entries : others) {
+            std::ranges::sort(entries, {}, [](const BlockEntry& entry) {
+                return std::pair{entry.row, entry.col};
+            });
+        }
+        return others;
+    }
+
     // The couplings with an end on a node that goes: those of the user or a
     // file are lost, the others go with the node.
     void check_removed_couplings() {
@@ -764,11 +901,18 @@ class NetworkMerge {
     // that use something that goes go too; those of the user or a file that
     // use it are lost; with replace_all, those of the user or a file on what
     // the generator writes are deleted.
+    //
+    // Nothing goes when the pattern stays, so only replace_all needs to look
+    // at the formulas then.
     void plan_formulas() {
-        if (_formulas->size() == 0U) {
+        if (_formulas->size() == 0U ||
+            (_report.in_place &&
+             _options.values != ExistingValues::replace_all)) {
             return;
         }
-        _nodes->ensure_node_map();
+        if (!_report.in_place) {
+            _nodes->ensure_node_map();
+        }
         for (const auto formula : _formulas->_order) {
             if (!_formulas->is_alive(formula)) {
                 continue;
@@ -777,19 +921,7 @@ class NetworkMerge {
             if (batch.origin == _source) {
                 continue;
             }
-            bool gone = false;
-            if (batch.shape != nullptr) {
-                const auto keys = batch.nodes_of(formula.instance);
-                gone = pattern_gone(batch.shape->text.target, keys) ||
-                       std::ranges::any_of(batch.shape->entities,
-                                           [&](const EntityPattern& read) {
-                                               return pattern_gone(read, keys);
-                                           });
-            } else {
-                const Entity& target = batch.callable->entity();
-                gone =
-                    entity_gone(target.type(), target.key_1(), target.key_2());
-            }
+            const bool gone = !_report.in_place && uses_gone(formula);
             const bool ranked = rank(batch.origin) != OriginRank::generated;
             if (gone && ranked) {
                 const Entity target = _formulas->target_of(formula);
@@ -805,6 +937,21 @@ class NetworkMerge {
                 }
             }
         }
+    }
+
+    // Whether a formula writes or reads something that goes.
+    [[nodiscard]] bool uses_gone(detail::FormulaRef formula) const {
+        const auto& batch = _formulas->_batches[formula.batch];
+        if (batch.shape == nullptr) {
+            const Entity& target = batch.callable->entity();
+            return entity_gone(target.type(), target.key_1(), target.key_2());
+        }
+        const auto keys = batch.nodes_of(formula.instance);
+        return pattern_gone(batch.shape->text.target, keys) ||
+               std::ranges::any_of(batch.shape->entities,
+                                   [&](const EntityPattern& read) {
+                                       return pattern_gone(read, keys);
+                                   });
     }
 
     [[nodiscard]] bool pattern_gone(const EntityPattern& pattern,
@@ -1100,36 +1247,7 @@ class NetworkMerge {
         }
         const std::span<const Index> final_index(_final);
         const auto diff_count = to_idx(_nodes->_diff_node_keys.size());
-
-        // The couplings with a boundary end, which only nodes the user made
-        // boundary have: sorted into the db and bb blocks.
-        std::array<std::vector<BlockEntry>, 3> others;
-        const auto chunks = _generated.chunks();
-        for (std::size_t chunk_id = 0; chunk_id < chunks.size(); ++chunk_id) {
-            const CouplingChunk& chunk = chunks[chunk_id];
-            const std::size_t start = _generated.start(chunk_id);
-            for (std::size_t entry = 0; entry < chunk.idx_1.size(); ++entry) {
-                const Index first =
-                    final_index[start +
-                                static_cast<std::size_t>(chunk.idx_1[entry])];
-                const Index second =
-                    final_index[start +
-                                static_cast<std::size_t>(chunk.idx_2[entry])];
-                if (first < diff_count && second < diff_count) {
-                    continue;
-                }
-                const auto resolved = matrices.resolve(first, second);
-                others.at(static_cast<std::size_t>(resolved.block_id))
-                    .push_back({.row = resolved.position.row,
-                                .col = resolved.position.col,
-                                .value = chunk.values[entry]});
-            }
-        }
-        for (auto& entries : others) {
-            std::ranges::sort(entries, {}, [](const BlockEntry& entry) {
-                return std::pair{entry.row, entry.col};
-            });
-        }
+        const auto others = boundary_entries(final_index);
 
         BlockTally tally;
         std::array<SpMat, 3> merged;
@@ -1154,7 +1272,57 @@ class NetworkMerge {
             sources._origins.swap(merged_origins.at(id));
         }
         matrices.note_structure_change();
+        add_to_report(tally);
+    }
 
+    // The network's values written over the ones stored, as meet() says:
+    // same_pattern() found every one of them. The structure, and with it
+    // every pointer to a value, stays.
+    void write_conductive() {
+        BlockTally tally;
+        write_block(0,
+                    DiffusiveEntries(_generated, _final,
+                                     to_idx(_nodes->_diff_node_keys.size())),
+                    tally);
+        for (int block_id = 1; block_id < 3; ++block_id) {
+            write_block(block_id,
+                        SortedEntries(_boundary_entries.at(
+                            static_cast<std::size_t>(block_id))),
+                        tally);
+        }
+        add_to_report(tally);
+    }
+
+    template <typename Entries>
+    void write_block(int block_id, const Entries& entries, BlockTally& tally) {
+        CouplingMatrices& matrices = _conductive->_matrices;
+        SpMat& block = matrices.block(block_id);
+        CouplingSources& sources = matrices.sources_of(block_id);
+        const std::span<double> values(
+            block.valuePtr(), static_cast<std::size_t>(block.nonZeros()));
+        const std::span<Origin> origins(sources._origins);
+        const bool complete = visit_stored(
+            block, entries, [&](std::size_t position, double value) {
+                Origin& made_by = origins[position];
+                const Origin maker = origin_in(made_by);
+                const Meeting meeting = meet(_source, maker, _options.values,
+                                             values[position] == 0.0);
+                tally_meeting(meeting, maker, tally.user_kept, tally.file_kept,
+                              tally.replaced);
+                if (meeting != Meeting::KEEP) {
+                    values[position] = value;
+                    made_by = with_mark_of(_source, made_by);
+                }
+            });
+        if (!complete) {
+            throw std::logic_error(std::string(_caller) +
+                                   ": a coupling to write in place is missing");
+        }
+        // A value of the user may be the generator's now.
+        sources._has_other_than_user.reset();
+    }
+
+    void add_to_report(const BlockTally& tally) {
         _report.couplings_added += tally.added;
         _report.couplings_removed += tally.removed;
         _report.user_values_kept += tally.user_kept;
@@ -1288,6 +1456,8 @@ class NetworkMerge {
     // moved, when no node was added or removed).
     std::vector<Index> _match;
     std::vector<Index> _final;
+    // The couplings with a boundary end, by block, found by same_pattern().
+    std::array<std::vector<BlockEntry>, 3> _boundary_entries;
     // Per old node: it goes.
     std::vector<std::uint8_t> _removed;
     std::vector<NodeKey> _released;

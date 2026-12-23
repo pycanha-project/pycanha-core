@@ -126,7 +126,7 @@ bool contains(const std::string& text, std::string_view part) {
 bool solves_after_initialize(Solver& solver) {
     solver.initialize();
     solver.solve();
-    return solver.initialized();
+    return solver.is_initialized();
 }
 
 // State of the C callbacks below, which cannot capture.
@@ -194,6 +194,7 @@ TEST_CASE("Solvers refuse couplings added after initialize()",
         model->add_conductive_coupling(1, 9, 0.5);
     }
 
+    REQUIRE_FALSE(solver->is_initialized());
     const std::string message = model_change_message(*solver);
     REQUIRE(contains(message, radiative ? "the model's radiative couplings"
                                         : "the model's conductive couplings"));
@@ -218,6 +219,7 @@ TEST_CASE("Solvers refuse nodes retyped, added or removed after initialize()",
         model->network().remove_node(5);
     }
 
+    REQUIRE_FALSE(solver->is_initialized());
     REQUIRE(contains(model_change_message(*solver), "the model's nodes"));
     REQUIRE(solves_after_initialize(*solver));
 }
@@ -317,6 +319,7 @@ TEST_CASE("Value changes after initialize() never refuse the solve",
     model->nodes().set_C(2, 3.0);
     model->nodes().set_qi(3, 4.0);
     model->parameters().set_parameter("k", 0.6);
+    REQUIRE(solver->is_initialized());
     REQUIRE_NOTHROW(solver->solve());
     REQUIRE(solver->converged());
 }

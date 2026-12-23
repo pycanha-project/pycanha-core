@@ -19,6 +19,7 @@
 #include "pycanha-core/parameters/formula_shape.hpp"
 #include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/parameters/parameters.hpp"
+#include "pycanha-core/tmm/modelstatus.hpp"
 #include "pycanha-core/tmm/nodesources.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
 #include "pycanha-core/tmm/thermalnetwork.hpp"
@@ -398,15 +399,6 @@ class Formulas {
         const detail::NodeRenumbering& renumbering) const;
     // Gives every node key of the formulas its new key.
     void renumber_nodes(const detail::NodeRenumbering& renumbering);
-    // The counters a validation or compile was done against.
-    struct Stamp {
-        std::uint64_t formulas{0U};
-        std::uint64_t parameters{0U};
-        StructureVersions network;
-
-        [[nodiscard]] bool operator==(const Stamp&) const = default;
-    };
-
     // A target as the index stores it (node keys); the network is the
     // collection's.
     struct TargetKey {
@@ -481,7 +473,9 @@ class Formulas {
     [[nodiscard]] Entity resolve_entity(std::string_view entity) const;
     [[nodiscard]] std::optional<Entity> try_resolve_entity(
         std::string_view entity) const;
-    [[nodiscard]] Stamp current_stamp() const noexcept;
+    // The status of what the formulas point into: the parameters and the
+    // network, as ThermalMathematicalModel::status() gives them.
+    [[nodiscard]] ModelStatus current_status() const noexcept;
     [[nodiscard]] static TargetKey key_of(const Entity& entity) noexcept;
     [[nodiscard]] Entity target_of(detail::FormulaRef formula) const;
     [[nodiscard]] Entity target_of(const Batch& batch,
@@ -635,8 +629,9 @@ class Formulas {
         _shapes;
     // Bumped by every add, removal and move.
     std::uint64_t _formulas_version{0U};
-    std::optional<Stamp> _validated;
-    std::optional<Stamp> _compiled;
+    // The status when the formulas were last validated and compiled.
+    std::optional<ModelStatus> _validated;
+    std::optional<ModelStatus> _compiled;
     detail::FormulaProgram _program;
     // The program was edited since it was compiled.
     bool _edited{false};

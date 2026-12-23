@@ -1090,13 +1090,14 @@ void log_merge(const TmmBuildReport& report, const TmmBuildOptions& options,
     const bool warn =
         dropped > 0U || replaced_all || existing.lost_items_dropped > 0U;
     constexpr const char* format =
-        "Rebuilt tmm from gmm - {} items ({} skipped), {} nodes (+{} -{}), "
+        "Rebuilt tmm from gmm{} - {} items ({} skipped), {} nodes (+{} -{}), "
         "{} conductors (+{} -{}); {} user and {} file values kept, {} "
         "replaced, {} formulas deleted, {} lost items dropped; {} of {} "
         "diagnostics report something dropped or assumed";
+    const char* const how = existing.in_place ? " in place" : "";
     if (!warn) {
         SPDLOG_LOGGER_INFO(
-            pycanha::get_logger(), format, report.items_processed,
+            pycanha::get_logger(), format, how, report.items_processed,
             report.items_skipped, report.nodes_created, existing.nodes_added,
             existing.nodes_removed, report.conductors_created,
             existing.couplings_added, existing.couplings_removed,
@@ -1105,14 +1106,14 @@ void log_merge(const TmmBuildReport& report, const TmmBuildOptions& options,
             existing.lost_items_dropped, dropped, report.diagnostics.size());
         return;
     }
-    SPDLOG_LOGGER_WARN(pycanha::get_logger(), format, report.items_processed,
-                       report.items_skipped, report.nodes_created,
-                       existing.nodes_added, existing.nodes_removed,
-                       report.conductors_created, existing.couplings_added,
-                       existing.couplings_removed, existing.user_values_kept,
-                       existing.file_values_kept, existing.values_replaced,
-                       existing.formulas_deleted, existing.lost_items_dropped,
-                       dropped, report.diagnostics.size());
+    SPDLOG_LOGGER_WARN(
+        pycanha::get_logger(), format, how, report.items_processed,
+        report.items_skipped, report.nodes_created, existing.nodes_added,
+        existing.nodes_removed, report.conductors_created,
+        existing.couplings_added, existing.couplings_removed,
+        existing.user_values_kept, existing.file_values_kept,
+        existing.values_replaced, existing.formulas_deleted,
+        existing.lost_items_dropped, dropped, report.diagnostics.size());
 }
 
 // Every diagnostic, then one summary line at the severity of the worst: a

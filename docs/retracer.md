@@ -93,6 +93,7 @@ The same retracer works with `transient::CrankNicolson`. `JacobianPropagation` r
 
 - `initialize()` checks the model and the tables, traces at the pattern states and at the current temperatures, inserts the node pairs it found and writes every coupling. It must run before the solver's `initialize()`, since it can add couplings to the model.
 - A solve throws when the model's nodes, couplings or tables changed since `initialize()`: call `initialize()` again, then the solver's `initialize()`.
+- The geometry is read when the retracer is made. A later change of shape, position or optical properties is not seen, and nothing reports it, also not after building the thermal model from the geometry again: make a new retracer.
 - A solve that wrote couplings back (see below) leaves both the retracer and the solver uninitialised: initialise both again before the next solve.
 - `statistics()` returns a `RetracerStatistics`: traces made, couplings of the pattern, faces without a node, the overflow of the last trace, the totals to space, to inactive faces and lost, and the time spent retracing.
 

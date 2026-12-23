@@ -27,6 +27,7 @@
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/conductivecouplings.hpp"
 #include "pycanha-core/tmm/coupling.hpp"
+#include "pycanha-core/tmm/modelstatus.hpp"
 #include "pycanha-core/tmm/node.hpp"
 #include "pycanha-core/tmm/radiativecouplings.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
@@ -401,6 +402,12 @@ const ThermalData& ThermalMathematicalModel::thermal_data() const noexcept {
 StructureVersions ThermalMathematicalModel::structure_versions()
     const noexcept {
     return _network->structure_versions();
+}
+
+ModelStatus ThermalMathematicalModel::status() const noexcept {
+    return {.structure = structure_versions(),
+            .formulas = _formulas_shptr->structure_version(),
+            .parameters = _parameters_shptr->get_structure_version()};
 }
 
 ConductiveCouplings& ThermalMathematicalModel::conductive_couplings() noexcept {

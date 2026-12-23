@@ -36,6 +36,7 @@
 #include "pycanha-core/thermaldata/lookup_table.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/couplingmatrices.hpp"
+#include "pycanha-core/tmm/modelstatus.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
 #include "pycanha-core/tmm/radiativecouplings.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
@@ -263,8 +264,7 @@ void RadiativeRetracer::initialize() {
     write_couplings(traces.back());
     store_trace_temperatures();
 
-    _structure = _tmm->structure_versions();
-    _parameters_structure = _tmm->parameters().get_structure_version();
+    _status = _tmm->status();
     _statistics.pattern_couplings = matrices.get_num_total_couplings();
     _initialized = true;
     SPDLOG_LOGGER_INFO(get_logger(),
@@ -528,8 +528,9 @@ void RadiativeRetracer::begin_solve() {
         throw std::runtime_error(
             "RadiativeRetracer: call initialize() before the solve");
     }
-    if (_tmm->structure_versions() != _structure ||
-        _tmm->parameters().get_structure_version() != _parameters_structure) {
+    const ModelStatus now = _tmm->status();
+    if (now.structure != _status.structure ||
+        now.parameters != _status.parameters) {
         throw std::runtime_error(
             "RadiativeRetracer: the thermal model's nodes, couplings or "
             "tables changed since initialize(); call initialize() again");

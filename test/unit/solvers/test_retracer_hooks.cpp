@@ -324,7 +324,7 @@ TEST_CASE("A structural write-back deinitializes the solver",
     transient.set_retracer(retracer);
     transient.initialize();
     transient.solve();
-    REQUIRE_FALSE(transient.initialized());
+    REQUIRE_FALSE(transient.is_initialized());
     REQUIRE_THROWS_AS(transient.solve(), std::invalid_argument);
 
     auto steady_ptr = make_steady(model);
@@ -332,7 +332,7 @@ TEST_CASE("A structural write-back deinitializes the solver",
     steady.set_retracer(retracer);
     steady.initialize();
     steady.solve();
-    REQUIRE_FALSE(steady.initialized());
+    REQUIRE_FALSE(steady.is_initialized());
 }
 
 TEST_CASE("The radiative coupling output includes the overflow",

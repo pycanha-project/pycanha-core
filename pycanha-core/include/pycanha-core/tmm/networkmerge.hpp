@@ -61,6 +61,10 @@ struct ExistingDataReport {
     /// The model held nodes or conductive couplings, and the build was
     /// merged into them.
     bool merged = false;
+    /// The model already held every node and coupling the generator makes,
+    /// and none of the generator that it no longer makes: only values were
+    /// written, in place, and no structure changed.
+    bool in_place = false;
     /// Nodes the generator makes that were not in the model.
     std::size_t nodes_added = 0;
     /// Nodes that only the generator made and that it no longer makes. They
@@ -115,8 +119,11 @@ class NetworkMerge;
  * leaves the model as it was. A malformed network throws std::logic_error,
  * also before anything is written. `caller` starts the messages.
  *
- * The structures of the nodes (when they change) and of the conductive
- * couplings change: a solver initialised before needs initialize() again.
+ * When the model already holds every node and coupling of the network, and
+ * none of `source` that the network lacks, only values are written, in place:
+ * no structure changes, and a solver initialised before can go on (see
+ * solvers::Solver::is_initialized). Otherwise the structures of the
+ * conductive couplings, and of the nodes when they change, are new.
  */
 ExistingDataReport merge_generated_network(
     ThermalMathematicalModel& tmm, std::span<const NodeBatch> nodes,

@@ -37,6 +37,7 @@
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/conductivecouplings.hpp"
 #include "pycanha-core/tmm/couplingmatrices.hpp"
+#include "pycanha-core/tmm/modelstatus.hpp"
 #include "pycanha-core/tmm/nodesources.hpp"
 #include "pycanha-core/tmm/radiativecouplings.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
@@ -1574,16 +1575,16 @@ void Formulas::settle_network_storage() {
     _network->radiative_matrices().compress();
 }
 
-Formulas::Stamp Formulas::current_stamp() const noexcept {
-    Stamp stamp;
-    stamp.formulas = _formulas_version;
+ModelStatus Formulas::current_status() const noexcept {
+    ModelStatus status;
+    status.formulas = _formulas_version;
     if (_parameters != nullptr) {
-        stamp.parameters = _parameters->get_structure_version();
+        status.parameters = _parameters->get_structure_version();
     }
     if (_network != nullptr) {
-        stamp.network = _network->structure_versions();
+        status.structure = _network->structure_versions();
     }
-    return stamp;
+    return status;
 }
 
 std::optional<std::string> Formulas::problem(detail::FormulaRef formula) const {
@@ -1655,7 +1656,7 @@ void Formulas::validate_for_execution() {
                                  listing);
     }
 
-    _validated = current_stamp();
+    _validated = current_status();
     _compiled.reset();
 }
 
@@ -1669,7 +1670,7 @@ void Formulas::compile_formulas() {
     _removed_since_run.clear();
     compact();
     build_program();
-    _compiled = current_stamp();
+    _compiled = current_status();
     _edited = false;
     _append_warned = false;
 }
@@ -2265,12 +2266,12 @@ void Formulas::unlock_parameters() noexcept {
 
 bool Formulas::is_validation_current() const noexcept {
     return (_parameters != nullptr) && _validated.has_value() &&
-           (*_validated == current_stamp());
+           (*_validated == current_status());
 }
 
 bool Formulas::is_compiled_current() const noexcept {
     return (_parameters != nullptr) && _compiled.has_value() &&
-           (*_compiled == current_stamp());
+           (*_compiled == current_status());
 }
 
 }  // namespace pycanha

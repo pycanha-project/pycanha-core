@@ -262,7 +262,7 @@ TEST_CASE("JacobianPropagation needs a derivative parameter",
     pycanha::solvers::sensitivity::JacobianPropagation solver(model);
     solver.set_simulation_time(0.0, end_time, time_step, output_stride);
     REQUIRE_THROWS_AS(solver.initialize(), std::invalid_argument);
-    REQUIRE_FALSE(solver.initialized());
+    REQUIRE_FALSE(solver.is_initialized());
 }
 
 TEST_CASE("JacobianPropagation refuses a parameter read with entities",
@@ -276,7 +276,7 @@ TEST_CASE("JacobianPropagation refuses a parameter read with entities",
     REQUIRE_THROWS_WITH(solver.initialize(),
                         Catch::Matchers::ContainsSubstring("'k'") &&
                             Catch::Matchers::ContainsSubstring("QI1"));
-    REQUIRE_FALSE(solver.initialized());
+    REQUIRE_FALSE(solver.is_initialized());
 
     // Without k in the derivative set the same model solves.
     static_cast<void>(

@@ -93,7 +93,7 @@ TEST_CASE("A PARDISO estimate is exact and initialize() reuses it",
     SteadyState solver(model);
     const SolverMemory estimate = solver.estimate_memory();
     REQUIRE((estimate.exact && estimate.factors > 0 && estimate.output == 0));
-    REQUIRE_FALSE(solver.initialized());
+    REQUIRE_FALSE(solver.is_initialized());
 
     solver.initialize();
     solver.solve();

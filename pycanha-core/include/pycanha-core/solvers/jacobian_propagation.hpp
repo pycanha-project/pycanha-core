@@ -67,12 +67,16 @@ class JacobianPropagation : public transient::CrankNicolson {
     [[nodiscard]] bool keeps_matrix_after_solve() const noexcept override {
         return true;
     }
+    // Its derivatives come from the formulas initialize() read.
+    [[nodiscard]] bool fits_model() const noexcept override;
 
   private:
     using DenseJacobian = Eigen::MatrixXd;
 
     // Throws std::invalid_argument when no derivative parameter is selected.
     void collect_parameter_names();
+    // No formula was added, removed or moved since initialize().
+    [[nodiscard]] bool formulas_unchanged() const noexcept;
     // Throws ModelChangedError when the formulas changed since initialize();
     // `callback` names the callback that ran last, empty before the first.
     void check_formulas_unchanged(std::string_view callback) const;
@@ -87,8 +91,6 @@ class JacobianPropagation : public transient::CrankNicolson {
 
     std::vector<std::string> _parameter_names;
     std::vector<std::string> _derivative_parameter_names;
-    // Formulas::structure_version() when initialize() read the formulas.
-    std::uint64_t _formulas_version = 0U;
 
     std::vector<SpMatRow> _d_kl_dd_matrices;
     std::vector<SpMatRow> _d_kl_db_matrices;

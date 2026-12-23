@@ -1,5 +1,7 @@
 #include <catch2/catch_approx.hpp>
+#include <catch2/catch_message.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 #include <catch2/matchers/catch_matchers.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
 #include <memory>
@@ -17,6 +19,7 @@
 #include "pycanha-core/solvers/steady_state.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/conductivecouplings.hpp"
+#include "pycanha-core/tmm/node.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
 #include "solver_test_models.hpp"
@@ -175,4 +178,72 @@ TEST_CASE("A callback that changes the formulas otherwise stops the solve",
     solver->initialize();
     solver->solve();
     REQUIRE(model->nodes().get_qi(7) == Catch::Approx(6.0));
+}
+
+namespace {
+
+// Node 1 with a load of 10 W and a coupling k to node 10, at 10 K.
+Model make_one_node_model(double k) {
+    auto model = std::make_shared<pycanha::ThermalMathematicalModel>("one");
+    pycanha::Node node(1);
+    node.set_qi(10.0);
+    model->add_node(node);
+    pycanha::Node boundary(10);
+    boundary.set_type(pycanha::BOUNDARY_NODE);
+    boundary.set_T(10.0);
+    model->add_node(boundary);
+    model->add_conductive_coupling(1, 10, k);
+    model->parameters().add_parameter("k", k);
+    model->formulas().add_formula("GL(1,10)", "k");
+    return model;
+}
+
+}  // namespace
+
+TEST_CASE("A steady solve starts with the formulas of the parameters now",
+          "[formulas][steady]") {
+    const bool fixed = GENERATE(false, true);
+    INFO("fixed couplings " << fixed);
+    const auto model = make_one_node_model(5.0);
+    SteadyState solver(model);
+    pycanha::solvers::Settings settings;
+    settings.fixed_couplings = fixed;
+    solver.set_settings(settings);
+    solver.initialize();
+    solver.solve();
+    REQUIRE(model->nodes().get_T(1) == Catch::Approx(12.0));
+
+    // From the old solution: a first linear solve with the old coupling would
+    // change nothing and pass for converged.
+    model->parameters().set_parameter("k", 10.0);
+    REQUIRE(solver.is_initialized());
+    solver.solve();
+    REQUIRE(solver.converged());
+    REQUIRE(model->nodes().get_T(1) == Catch::Approx(11.0));
+
+    // A value written over a formula's target goes when the solve starts.
+    model->conductive_couplings().set_coupling_value(1, 10, 2.0);
+    solver.solve();
+    REQUIRE(model->conductive_couplings().get_coupling_value(1, 10) == 10.0);
+    REQUIRE(model->nodes().get_T(1) == Catch::Approx(11.0));
+}
+
+TEST_CASE("is_initialized() is false when solve() would refuse the formulas",
+          "[formulas][initialize]") {
+    const auto model = make_model();
+    SteadyState solver(model);
+    REQUIRE_FALSE(solver.is_initialized());
+    solver.initialize();
+    REQUIRE(solver.is_initialized());
+
+    // An edit runs without a compile; a new parameter does not.
+    model->formulas().add_formula("QI7", "2 * power");
+    REQUIRE(solver.is_initialized());
+    model->parameters().add_parameter("other", 1.0);
+    REQUIRE_FALSE(solver.is_initialized());
+    REQUIRE_THROWS_AS(solver.solve(), ModelChangedError);
+    solver.initialize();
+    REQUIRE(solver.is_initialized());
+    solver.deinitialize();
+    REQUIRE_FALSE(solver.is_initialized());
 }

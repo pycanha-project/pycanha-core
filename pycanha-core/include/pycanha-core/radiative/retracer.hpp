@@ -21,7 +21,7 @@
 #include "pycanha-core/radiative/scene.hpp"
 #include "pycanha-core/radiative/settings.hpp"
 #include "pycanha-core/solvers/retracer.hpp"
-#include "pycanha-core/tmm/thermalnetwork.hpp"
+#include "pycanha-core/tmm/modelstatus.hpp"
 
 namespace pycanha {
 class ThermalMathematicalModel;
@@ -117,7 +117,10 @@ class RadiativeRetracer final : public solvers::Retracer {
     using RetraceThreshold = std::variant<double, std::map<NodeNum, double>>;
 
     /// `device` must outlive the retracer. The geometry model is read here
-    /// only: later changes to it are not seen. Throws std::invalid_argument
+    /// only: later changes to it are not seen, and nothing reports them, not
+    /// even after the thermal model was built again from it. After a change
+    /// of shape, position or optical properties, make a new retracer. Throws
+    /// std::invalid_argument
     /// for a negative threshold, an empty geometry or a geometry the scene
     /// refuses.
     RadiativeRetracer(
@@ -241,8 +244,8 @@ class RadiativeRetracer final : public solvers::Retracer {
     SparseMatrix _last_couplings;
     SparseMatrix _overflow;
     std::vector<double> _load;
-    StructureVersions _structure;
-    std::uint64_t _parameters_structure = 0;
+    // The model's status when initialize() last ran.
+    ModelStatus _status;
     int _solve_traces = 0;
     RetracerStatistics _statistics;
 };

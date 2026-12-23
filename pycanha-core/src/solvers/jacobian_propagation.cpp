@@ -168,12 +168,19 @@ void JacobianPropagation::initialize() {
                           derivatives->at(dependency_index));
         }
     }
-    _formulas_version = tmm.formulas().structure_version();
+}
+
+bool JacobianPropagation::fits_model() const noexcept {
+    return CrankNicolson::fits_model() && formulas_unchanged();
+}
+
+bool JacobianPropagation::formulas_unchanged() const noexcept {
+    return tmm.formulas().structure_version() == initialized_status().formulas;
 }
 
 void JacobianPropagation::check_formulas_unchanged(
     std::string_view callback) const {
-    if (tmm.formulas().structure_version() != _formulas_version) {
+    if (!formulas_unchanged()) {
         throw_formulas_changed(callback);
     }
 }

@@ -116,7 +116,7 @@ TEST_CASE("ESATANReader can import real TMD and model is solvable",
     solver.set_settings(iteration_settings(2, 1.0));
 
     REQUIRE_NOTHROW(solver.initialize());
-    REQUIRE(solver.initialized());
+    REQUIRE(solver.is_initialized());
     REQUIRE_NOTHROW(solver.solve());
 }
 

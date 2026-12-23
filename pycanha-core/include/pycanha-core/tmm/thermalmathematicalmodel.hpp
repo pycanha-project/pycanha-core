@@ -12,6 +12,7 @@
 #include "pycanha-core/globals.hpp"
 #include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
+#include "pycanha-core/tmm/modelstatus.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
 #include "pycanha-core/tmm/thermalnetwork.hpp"
 
@@ -134,9 +135,14 @@ class ThermalMathematicalModel {
         const noexcept;
 
     /// Structure versions of the nodes and of the conductive and radiative
-    /// couplings, see ThermalNetwork::structure_versions. Solvers compare
-    /// them with the snapshot taken by initialize().
+    /// couplings, see ThermalNetwork::structure_versions.
     [[nodiscard]] StructureVersions structure_versions() const noexcept;
+
+    /// The counters of the model as it is now: its nodes, its couplings,
+    /// its formulas and its parameters. To know whether a solver must be
+    /// initialised again, ask the solver (Solver::is_initialized()): it
+    /// compares this status with the one of its initialize().
+    [[nodiscard]] ModelStatus status() const noexcept;
 
     void add_node(Node node);
     void add_node(Index node_num);
