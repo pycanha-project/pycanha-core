@@ -7,7 +7,6 @@
 #include <utility>
 #include <vector>
 
-#include "engine_detail.hpp"
 #include "pycanha-core/conduction/network_part.hpp"
 #include "pycanha-core/conduction/options.hpp"
 #include "pycanha-core/globals.hpp"
@@ -120,7 +119,6 @@ std::string_view to_string(DiagnosticCode code) noexcept {
 TmmBuildReport build_tmm_from_gmm(ThermalModel& model,
                                   const TmmBuildOptions& options) {
     ThermalMathematicalModel& tmm = model.tmm();
-    detail::require_empty_tmm(tmm);
 
     // Every item with its placement and the cutters that apply to it; no
     // triangulation.

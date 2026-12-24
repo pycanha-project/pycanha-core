@@ -31,9 +31,11 @@
 #include "pycanha-core/gmm/scene/geometry_group.hpp"
 #include "pycanha-core/gmm/scene/geometry_group_cutted.hpp"
 #include "pycanha-core/gmm/scene/geometry_item.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/conductivecouplings.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
+#include "pycanha-core/tmm/nodesources.hpp"
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
 #include "pycanha-core/tmm/thermalmodel.hpp"
 
@@ -436,6 +438,41 @@ TEST_CASE("node areas are the triangulated ones, on demand",
     const double exact = 2.0 * pi * 0.5;
     REQUIRE(area < exact);
     REQUIRE(area > 0.99 * exact);
+}
+
+TEST_CASE("the builder makes its nodes and the values it gives",
+          "[conduction][network_part][sources]") {
+    ThermalModel model("makers");
+    ThermalMesh mesh = shared_shell(8, 3, 1);
+    mesh.set_radiative_active_side(ActiveSide::Side1);
+    mesh.set_conductive_active_side(ActiveSide::Side1);
+    model.gmm().add(std::make_shared<GeometryItem>(
+        "tube", Cylinder({0, 0, 0}, {0, 0, 1}, {1, 0, 0}, 0.5, 0.0, 2.0 * pi),
+        std::move(mesh)));
+    static_cast<void>(model.build_tmm_from_gmm());
+    pycanha::Nodes& nodes = model.tmm().nodes();
+    REQUIRE(nodes.owners(1) == pycanha::NodeOwners{.geometry = true});
+    for (const pycanha::NodeAttribute given :
+         {pycanha::NodeAttribute::T, pycanha::NodeAttribute::C,
+          pycanha::NodeAttribute::FZ}) {
+        REQUIRE(nodes.source(1, given) == pycanha::Origin::conduction_builder);
+    }
+    REQUIRE(nodes.source(1, pycanha::NodeAttribute::QI) ==
+            pycanha::Origin::none);
+    REQUIRE(nodes.source(1, pycanha::NodeAttribute::A) ==
+            pycanha::Origin::none);
+
+    // The areas are the builder's, except the one the user set.
+    REQUIRE(nodes.set_a(1, 5.0));
+    const pycanha::BulkReport report =
+        pycanha::conduction::assign_node_areas(model);
+    REQUIRE(report.accepted == 24U);
+    REQUIRE(report.kept == 1U);
+    REQUIRE(nodes.get_a(1) == 5.0);
+    REQUIRE(nodes.source(1, pycanha::NodeAttribute::A) ==
+            pycanha::Origin::user);
+    REQUIRE(nodes.source(2, pycanha::NodeAttribute::A) ==
+            pycanha::Origin::conduction_builder);
 }
 
 // NOLINTEND(readability-function-cognitive-complexity)

@@ -277,7 +277,7 @@ TEST_CASE("CrankNicolson solves a simple model", "[solver][transient]") {
     CrankNicolson solver(model);
     configure(solver, {});
     solver.initialize();
-    REQUIRE(solver.initialized());
+    REQUIRE(solver.is_initialized());
     solver.solve();
 
     // In case of error, set print_diffs to true to see detailed comparison
@@ -353,7 +353,7 @@ TEST_CASE("CrankNicolson gives the same transient with every configuration",
     settings.accelerate.ordering = option.accelerate_ordering;
     configure(solver, settings);
     solver.initialize();
-    REQUIRE(solver.initialized());
+    REQUIRE(solver.is_initialized());
     solver.solve();
     REQUIRE(compare_temps(*model, false));
 }
@@ -392,7 +392,7 @@ TEST_CASE("CrankNicolson refuses unavailable configurations",
         try {
             solver.initialize();
         } catch (const std::invalid_argument&) {
-            return !solver.initialized();
+            return !solver.is_initialized();
         }
         return false;
     };

@@ -6,6 +6,8 @@
 #include <string_view>
 #include <vector>
 
+#include "pycanha-core/tmm/networkmerge.hpp"
+
 namespace pycanha::conduction {
 
 /// Knobs of the gmm -> tmm conduction build.
@@ -22,6 +24,12 @@ struct TmmBuildOptions {
     /// Generated conductors at or below this value are dropped. The default
     /// keeps everything except exact zeros.
     double min_conductance = 0.0;
+    /// What a build into a tmm that is not empty does with what is there:
+    /// the values the user or a file gave to what the builder makes again,
+    /// the items of the user or a file that use what it no longer makes, and
+    /// the node numbers the user or a file also made. See
+    /// build_tmm_from_gmm.
+    ExistingDataOptions existing{};
 };
 
 enum class DiagnosticCode : std::uint8_t {
@@ -94,6 +102,8 @@ struct TmmBuildReport {
     /// In-plane links dropped because they touch a cut face pair.
     std::size_t links_removed = 0;
     std::vector<BuildDiagnostic> diagnostics;
+    /// What a build into a tmm that is not empty did with what was there.
+    ExistingDataReport existing{};
 };
 
 }  // namespace pycanha::conduction

@@ -88,7 +88,7 @@ struct NetworkPart {
     std::span<const Vector3D> surviving_centroid = {});
 
 /**
- * @brief Merges network parts and writes them into an empty tmm.
+ * @brief Merges network parts and writes them into the tmm.
  *
  * Parts whose node numbers do not interleave are appended one after the
  * other, straight from their arrays, with the bulk calls. Parts that share or
@@ -98,8 +98,11 @@ struct NetworkPart {
  * options.min_conductance are dropped. The node area is not set, see
  * assign_node_areas. The parts' diagnostics are logged here, in part order.
  *
- * @throws std::invalid_argument if the tmm already holds nodes or conductive
- *         couplings.
+ * A tmm that already holds nodes or conductive couplings is rebuilt, as
+ * build_tmm_from_gmm describes, with options.existing.
+ *
+ * @throws std::invalid_argument when a rebuild is refused: see
+ *         ExistingDataOptions.
  */
 [[nodiscard]] TmmBuildReport commit_network_parts(
     ThermalMathematicalModel& tmm, std::span<const NetworkPart> parts,
@@ -117,7 +120,9 @@ struct NetworkPart {
  * The area of every triangulated face on an active side, summed per node:
  * each item's cached triangulation, or its cut one. A node of the gmm that is
  * not in the tmm is skipped and reported. This is the one place the
- * conduction path triangulates; build_tmm_from_gmm never sets `a`.
+ * conduction path triangulates; build_tmm_from_gmm never sets `a`. The areas
+ * are the builder's: an area the user or a file set on a node stays, and is
+ * counted as kept.
  */
 BulkReport assign_node_areas(ThermalModel& model);
 

@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "pycanha-core/globals.hpp"
+#include "pycanha-core/parameters/entity.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/conductivecouplings.hpp"
 #include "pycanha-core/tmm/couplingmatrices.hpp"
@@ -91,6 +92,13 @@ std::shared_ptr<ThermalNetwork> ThermalNetwork::copy() const {
     copy_matrices(_radiative_couplings->couplings(), radiative->couplings());
     return std::make_shared<ThermalNetwork>(
         std::move(copied_nodes), std::move(conductive), std::move(radiative));
+}
+
+void ThermalNetwork::link_formulas(
+    const std::weak_ptr<Formulas>& formulas) noexcept {
+    _conductive_couplings->couplings().link_formulas(formulas, EntityType::gl);
+    _radiative_couplings->couplings().link_formulas(formulas, EntityType::gr);
+    _nodes->link_formulas(formulas);
 }
 
 void ThermalNetwork::add_node(Node& node) {
@@ -188,7 +196,9 @@ CouplingMatrices& ThermalNetwork::conductive_matrices() noexcept {
 }
 
 const CouplingMatrices& ThermalNetwork::conductive_matrices() const noexcept {
-    return _conductive_couplings->matrices();
+    // Through the read-only couplings: `->` on the pointer would reach their
+    // writable access, which sizes every block to the nodes.
+    return conductive_couplings().matrices();
 }
 
 CouplingMatrices& ThermalNetwork::radiative_matrices() noexcept {
@@ -196,7 +206,8 @@ CouplingMatrices& ThermalNetwork::radiative_matrices() noexcept {
 }
 
 const CouplingMatrices& ThermalNetwork::radiative_matrices() const noexcept {
-    return _radiative_couplings->matrices();
+    // Through the read-only couplings, as conductive_matrices() const.
+    return radiative_couplings().matrices();
 }
 
 ConductiveCouplings& ThermalNetwork::conductive_couplings() noexcept {

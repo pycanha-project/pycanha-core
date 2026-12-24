@@ -17,7 +17,7 @@ Formulas are stored by target. `find(target)` and `contains(target)` look one up
 
 ## Evaluation order
 
-Formulas run in insertion order, so a formula may read what an earlier one set. During a solve the model applies all formulas at every callback, after updating `time` and the tables evaluated at a parameter, and before the C and Python user callbacks. A removed formula leaves the order of the others unchanged; a formula added again goes to the end.
+Formulas run in insertion order, so a formula may read what an earlier one set. During a solve the model applies all formulas at every callback, after updating `time` and the tables evaluated at a parameter, and before the C and Python user callbacks. A steady-state solve also applies them once before its first linear solve, so it starts from the parameters as they are, and a transient applies them before its first step. A value written by hand on something a formula writes is therefore replaced when the next solve starts. A removed formula leaves the order of the others unchanged; a formula added again goes to the end.
 
 Two switches turn parts of this off, independently and at any time:
 

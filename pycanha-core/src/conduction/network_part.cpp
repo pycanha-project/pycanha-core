@@ -31,9 +31,11 @@
 #include "pycanha-core/gmm/scene/geometry_group.hpp"
 #include "pycanha-core/gmm/scene/geometry_item.hpp"
 #include "pycanha-core/gmm/scene/resolve.hpp"
+#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/conductivecouplings.hpp"
 #include "pycanha-core/tmm/couplingmatrices.hpp"
+#include "pycanha-core/tmm/networkmerge.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
 #include "pycanha-core/tmm/thermalmodel.hpp"
@@ -75,19 +77,6 @@ void log_diagnostic(const BuildDiagnostic& diagnostic) {
     }
     SPDLOG_LOGGER_WARN(pycanha::get_logger(), "build_tmm_from_gmm: {}",
                        diagnostic.message);
-}
-
-void require_empty_tmm(const ThermalMathematicalModel& tmm) {
-    if (tmm.nodes().get_num_nodes() != 0) {
-        throw std::invalid_argument(
-            "build_tmm_from_gmm: the thermal mathematical model already has "
-            "nodes; the builder needs an empty tmm");
-    }
-    if (tmm.conductive_couplings().matrices().get_num_total_couplings() != 0) {
-        throw std::invalid_argument(
-            "build_tmm_from_gmm: the thermal mathematical model already has "
-            "conductive couplings; the builder needs an empty tmm");
-    }
 }
 
 }  // namespace detail
@@ -987,15 +976,22 @@ void write_parts(ThermalMathematicalModel& tmm,
     nodes.reserve(to_idx(total_nodes));
     std::vector<CouplingChunk> chunks;
     std::int32_t offset = 0;
+    // Every node starts at the initial temperature, given in the batch so
+    // that the temperature is the builder's.
+    std::vector<double> temperature;
     for (const NetworkPart* part : order) {
+        temperature.assign(part->node_numbers.size(),
+                           options.initial_temperature);
         report.nodes_created +=
             nodes
                 .add_nodes(NodeBatch{.type = 'D',
                                      .numbers = part->node_numbers,
+                                     .temperature = temperature,
                                      .capacity = part->thermal_capacity,
                                      .fx = part->position_x,
                                      .fy = part->position_y,
-                                     .fz = part->position_z})
+                                     .fz = part->position_z,
+                                     .source = Origin::conduction_builder})
                 .accepted;
         chunks.push_back(CouplingChunk{.idx_1 = part->coupling_index_1,
                                        .idx_2 = part->coupling_index_2,
@@ -1003,10 +999,52 @@ void write_parts(ThermalMathematicalModel& tmm,
                                        .offset = offset});
         offset += static_cast<std::int32_t>(part->node_numbers.size());
     }
-    // The tmm was empty, so every temperature is one of the builder's.
-    std::ranges::fill(nodes.T_vector, options.initial_temperature);
     report.conductors_created =
-        tmm.conductive_couplings().append_couplings(chunks).accepted;
+        tmm.conductive_couplings()
+            .append_couplings(chunks, Origin::conduction_builder)
+            .accepted;
+}
+
+// The network merged into a tmm that holds one already: what the builder made
+// before and no longer makes goes, the rest stays as the options say.
+void merge_into_tmm(ThermalMathematicalModel& tmm,
+                    std::span<const NetworkPart* const> order,
+                    const TmmBuildOptions& options, TmmBuildReport& report) {
+    const std::size_t largest =
+        std::accumulate(order.begin(), order.end(), std::size_t{0},
+                        [](std::size_t most, const NetworkPart* part) {
+                            return std::max(most, part->node_numbers.size());
+                        });
+    // Every new node starts at the initial temperature; a node already there
+    // keeps its own.
+    const std::vector<double> temperature(largest, options.initial_temperature);
+    std::vector<NodeBatch> batches;
+    std::vector<CouplingChunk> chunks;
+    batches.reserve(order.size());
+    chunks.reserve(order.size());
+    std::int32_t offset = 0;
+    for (const NetworkPart* part : order) {
+        const std::size_t count = part->node_numbers.size();
+        batches.push_back(NodeBatch{
+            .type = 'D',
+            .numbers = part->node_numbers,
+            .temperature = std::span<const double>(temperature).first(count),
+            .capacity = part->thermal_capacity,
+            .fx = part->position_x,
+            .fy = part->position_y,
+            .fz = part->position_z,
+            .source = Origin::conduction_builder});
+        chunks.push_back(CouplingChunk{.idx_1 = part->coupling_index_1,
+                                       .idx_2 = part->coupling_index_2,
+                                       .values = part->conductance,
+                                       .offset = offset});
+        offset += static_cast<std::int32_t>(count);
+        report.nodes_created += count;
+        report.conductors_created += part->conductance.size();
+    }
+    report.existing = pycanha::detail::merge_generated_network(
+        tmm, batches, chunks, Origin::conduction_builder, options.existing,
+        "build_tmm_from_gmm");
 }
 
 // Nodes a cut left without any conductor.
@@ -1041,10 +1079,47 @@ void report_uncoupled_nodes(std::span<const NetworkPart* const> order,
     }
 }
 
+// The summary line of a build into a tmm that was not empty, at WARN when
+// data of the user or a file was replaced, deleted or dropped.
+void log_merge(const TmmBuildReport& report, const TmmBuildOptions& options,
+               std::size_t dropped) {
+    const ExistingDataReport& existing = report.existing;
+    const bool replaced_all =
+        options.existing.values == ExistingValues::replace_all &&
+        (existing.values_replaced > 0U || existing.formulas_deleted > 0U);
+    const bool warn =
+        dropped > 0U || replaced_all || existing.lost_items_dropped > 0U;
+    constexpr const char* format =
+        "Rebuilt tmm from gmm{} - {} items ({} skipped), {} nodes (+{} -{}), "
+        "{} conductors (+{} -{}); {} user and {} file values kept, {} "
+        "replaced, {} formulas deleted, {} lost items dropped; {} of {} "
+        "diagnostics report something dropped or assumed";
+    const char* const how = existing.in_place ? " in place" : "";
+    if (!warn) {
+        SPDLOG_LOGGER_INFO(
+            pycanha::get_logger(), format, how, report.items_processed,
+            report.items_skipped, report.nodes_created, existing.nodes_added,
+            existing.nodes_removed, report.conductors_created,
+            existing.couplings_added, existing.couplings_removed,
+            existing.user_values_kept, existing.file_values_kept,
+            existing.values_replaced, existing.formulas_deleted,
+            existing.lost_items_dropped, dropped, report.diagnostics.size());
+        return;
+    }
+    SPDLOG_LOGGER_WARN(
+        pycanha::get_logger(), format, how, report.items_processed,
+        report.items_skipped, report.nodes_created, existing.nodes_added,
+        existing.nodes_removed, report.conductors_created,
+        existing.couplings_added, existing.couplings_removed,
+        existing.user_values_kept, existing.file_values_kept,
+        existing.values_replaced, existing.formulas_deleted,
+        existing.lost_items_dropped, dropped, report.diagnostics.size());
+}
+
 // Every diagnostic, then one summary line at the severity of the worst: a
 // clean build stays off the console, one that dropped or assumed something
 // announces itself there and points at the detail already recorded above.
-void log_build(const TmmBuildReport& report) {
+void log_build(const TmmBuildReport& report, const TmmBuildOptions& options) {
     for (const BuildDiagnostic& diagnostic : report.diagnostics) {
         detail::log_diagnostic(diagnostic);
     }
@@ -1052,6 +1127,10 @@ void log_build(const TmmBuildReport& report) {
         report.diagnostics, [](const BuildDiagnostic& diagnostic) {
             return !detail::is_benign(diagnostic.code);
         }));
+    if (report.existing.merged) {
+        log_merge(report, options, dropped);
+        return;
+    }
     if (dropped == 0U) {
         SPDLOG_LOGGER_INFO(pycanha::get_logger(),
                            "Built tmm from gmm - {} items ({} skipped), {} "
@@ -1083,7 +1162,11 @@ TmmBuildReport commit_network_parts(ThermalMathematicalModel& tmm,
 TmmBuildReport commit_network_parts(ThermalMathematicalModel& tmm,
                                     std::span<const NetworkPart* const> parts,
                                     const TmmBuildOptions& options) {
-    detail::require_empty_tmm(tmm);
+    // An empty tmm is written straight from the parts; one that holds a
+    // network already is merged with it.
+    const bool empty =
+        tmm.nodes().get_num_nodes() == 0 &&
+        tmm.conductive_couplings().matrices().get_num_total_couplings() == 0;
 
     TmmBuildReport report;
     for (const NetworkPart* part : parts) {
@@ -1099,11 +1182,15 @@ TmmBuildReport commit_network_parts(ThermalMathematicalModel& tmm,
         drop_weak_conductances(merged, options.min_conductance);
         order.assign(1U, &merged);
     }
-    write_parts(tmm, order, options, report);
+    if (empty) {
+        write_parts(tmm, order, options, report);
+    } else {
+        merge_into_tmm(tmm, order, options, report);
+    }
     if (report.links_removed > 0) {
         report_uncoupled_nodes(order, report);
     }
-    log_build(report);
+    log_build(report, options);
     return report;
 }
 
@@ -1198,7 +1285,9 @@ BulkReport assign_node_areas(ThermalModel& model) {
             areas.push_back(area);
         }
     }
-    return model.tmm().nodes().set_values(NodeAttribute::A, node_nums, areas);
+    // A builder value: an area the user or a file set stays.
+    return model.tmm().nodes().set_values(NodeAttribute::A, node_nums, areas,
+                                          Origin::conduction_builder);
 }
 
 }  // namespace pycanha::conduction
