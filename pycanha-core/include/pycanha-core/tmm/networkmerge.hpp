@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Eigen/Sparse>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -98,6 +99,25 @@ struct ExistingDataReport {
     std::size_t lost_items_dropped = 0;
 };
 
+/// How a radiative computation treats the radiative couplings that the user
+/// or a file already gave: ExistingDataOptions for a generator that makes
+/// couplings only.
+struct ExistingCouplingOptions {
+    ExistingValues values = ExistingValues::keep;
+};
+
+/// What a radiative computation did to the radiative couplings of the user
+/// or a file between nodes that it couples.
+struct ExistingCouplingReport {
+    /// Values of the user, and of a file, which stayed.
+    std::size_t user_values_kept = 0;
+    std::size_t file_values_kept = 0;
+    /// Values of the user or a file that the computed ones replaced.
+    std::size_t values_replaced = 0;
+    /// Formulas of the user or a file deleted by ExistingValues::replace_all.
+    std::size_t formulas_deleted = 0;
+};
+
 namespace detail {
 
 class NetworkMerge;
@@ -129,6 +149,26 @@ ExistingDataReport merge_generated_network(
     ThermalMathematicalModel& tmm, std::span<const NodeBatch> nodes,
     std::span<const CouplingChunk> couplings, Origin source,
     const ExistingDataOptions& options, std::string_view caller);
+
+/**
+ * @brief Applies `options` to the stored radiative couplings of the user or
+ * a file that `source` is about to compute, before it writes them.
+ *
+ * `computed` holds the pairs that `source` computes: a compressed upper
+ * triangle by internal node index, num_nodes x num_nodes, whose values are
+ * not read. A coupling to replace becomes one of `source`, which may then
+ * write it; its value does not change here. With ExistingValues::replace_all
+ * the formulas of the user or a file on those pairs are deleted, also where
+ * the value is already one of a generator. No coupling is added or removed,
+ * and a coupling on another pair stays as it is.
+ *
+ * Throws std::invalid_argument when `computed` does not have the size of the
+ * model or is not compressed.
+ */
+ExistingCouplingReport claim_radiative_couplings(
+    ThermalMathematicalModel& tmm,
+    const Eigen::SparseMatrix<double, Eigen::RowMajor>& computed, Origin source,
+    const ExistingCouplingOptions& options);
 
 }  // namespace detail
 

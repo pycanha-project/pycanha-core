@@ -79,6 +79,7 @@ class Couplings;
 class Formulas;
 class Node;
 namespace detail {
+class CouplingClaim;
 class NetworkMerge;
 }  // namespace detail
 
@@ -90,6 +91,7 @@ class Nodes {
     // Marks the node quantities its formulas target (see formula_mark).
     friend class Formulas;
     // Merges a generator's new network into these nodes.
+    friend class detail::CouplingClaim;
     friend class detail::NetworkMerge;
 
   public:

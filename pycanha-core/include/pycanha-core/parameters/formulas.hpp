@@ -27,6 +27,7 @@
 namespace pycanha {
 
 namespace detail {
+class CouplingClaim;
 class NetworkMerge;
 }  // namespace detail
 
@@ -371,6 +372,7 @@ class Formulas {
     friend class Couplings;
     friend class Nodes;
     // A generator's rebuild removes the formulas that lose what they use.
+    friend class detail::CouplingClaim;
     friend class detail::NetworkMerge;
 
     // Whether a value that an origin of rank `writer` writes on a coupling

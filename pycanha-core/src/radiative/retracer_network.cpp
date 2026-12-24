@@ -4,16 +4,29 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <cstdint>
+#include <iterator>
 #include <numeric>
 #include <span>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 #include <vector>
 
 #include "pycanha-core/globals.hpp"
 #include "pycanha-core/parameters/origin.hpp"
+#include "pycanha-core/parameters/parameters.hpp"
+#include "pycanha-core/parameters/table.hpp"
 #include "pycanha-core/radiative/results.hpp"
+#include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/couplingmatrices.hpp"
+#include "pycanha-core/tmm/modelstatus.hpp"
+#include "pycanha-core/tmm/networkmerge.hpp"
+#include "pycanha-core/tmm/nodes.hpp"
+#include "pycanha-core/tmm/radiativecouplings.hpp"
+#include "pycanha-core/tmm/submodels.hpp"
+#include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
+#include "pycanha-core/tmm/thermalnetwork.hpp"
 
 namespace pycanha::radiative::detail {
 
@@ -148,6 +161,91 @@ void write_rows(const TraceWrite& write, Index first, Index last,
     result.overflow_total = overflow_total;
 }
 
+// The stored columns of one row of a compressed coupling block, to be asked
+// for in ascending order. `offset` is the internal index of the node of the
+// block's first column. Without a block, no column is stored.
+class StoredColumns {
+  public:
+    StoredColumns() = default;
+    StoredColumns(const SparseMatrix& block, Index row, Index offset)
+        : _offset(offset) {
+        const std::span<const SparseIndex> outer(
+            block.outerIndexPtr(),
+            static_cast<std::size_t>(block.outerSize()) + 1U);
+        const std::span<const SparseIndex> inner(
+            block.innerIndexPtr(), static_cast<std::size_t>(block.nonZeros()));
+        const auto first =
+            static_cast<std::size_t>(outer[static_cast<std::size_t>(row)]);
+        const auto last =
+            static_cast<std::size_t>(outer[static_cast<std::size_t>(row) + 1U]);
+        _columns = inner.subspan(first, last - first);
+    }
+
+    // Whether the block stores the column of the node `index`.
+    [[nodiscard]] bool contains(Index index) {
+        while (_next < _columns.size() && _columns[_next] + _offset < index) {
+            ++_next;
+        }
+        return _next < _columns.size() && _columns[_next] + _offset == index;
+    }
+
+  private:
+    std::span<const SparseIndex> _columns;
+    std::size_t _next = 0;
+    Index _offset = 0;
+};
+
+// Node pairs as node numbers with their values, and the submodels of the
+// nodes when the model has nodes in submodels (else empty).
+struct NodePairs {
+    std::vector<NodeNum> first;
+    std::vector<NodeNum> second;
+    std::vector<double> values;
+    std::vector<SubmodelId> first_submodel;
+    std::vector<SubmodelId> second_submodel;
+};
+
+// The pairs of `matrix`, an upper triangle by internal node index, that the
+// compressed blocks of `stored` do not hold.
+NodePairs new_pairs(const SparseMatrix& matrix, const CouplingMatrices& stored,
+                    const Nodes& nodes) {
+    const Index num_diffusive = stored.sparse_dd().rows();
+    const bool with_submodels = nodes.has_submodel_nodes();
+    const auto [numbers, submodels] = nodes.node_numbers_sm();
+    NodePairs pairs;
+    const auto entries = static_cast<std::size_t>(matrix.nonZeros());
+    pairs.first.reserve(entries);
+    pairs.second.reserve(entries);
+    pairs.values.reserve(entries);
+    for (Index row = 0; row < matrix.outerSize(); ++row) {
+        const bool diffusive = row < num_diffusive;
+        StoredColumns to_diffusive =
+            diffusive ? StoredColumns(stored.sparse_dd(), row, 0)
+                      : StoredColumns();
+        StoredColumns to_boundary =
+            diffusive ? StoredColumns(stored.sparse_db(), row, num_diffusive)
+                      : StoredColumns(stored.sparse_bb(), row - num_diffusive,
+                                      num_diffusive);
+        const auto first = static_cast<std::size_t>(row);
+        for (SparseMatrix::InnerIterator it(matrix, row); it; ++it) {
+            StoredColumns& columns =
+                it.col() < num_diffusive ? to_diffusive : to_boundary;
+            if (columns.contains(it.col())) {
+                continue;
+            }
+            const auto second = static_cast<std::size_t>(it.col());
+            pairs.first.push_back(numbers[first]);
+            pairs.second.push_back(numbers[second]);
+            pairs.values.push_back(it.value());
+            if (with_submodels) {
+                pairs.first_submodel.push_back(submodels[first]);
+                pairs.second_submodel.push_back(submodels[second]);
+            }
+        }
+    }
+    return pairs;
+}
+
 }  // namespace
 
 NodeCouplings reduce_to_nodes(const SparseMatrix& factors,
@@ -279,6 +377,39 @@ SplitResult split_into_slots(const SparseMatrix& trace,
     return result;
 }
 
+void insert_new_pairs(ThermalMathematicalModel& tmm,
+                      const SparseMatrix& couplings) {
+    ThermalNetwork& network = tmm.network();
+    network.synchronize_structure();
+    network.radiative_matrices().compress();
+    const NodePairs pairs =
+        new_pairs(couplings, network.radiative_matrices(), tmm.nodes());
+    if (pairs.first.empty()) {
+        return;
+    }
+    RadiativeCouplings& stored = tmm.radiative_couplings();
+    if (pairs.first_submodel.empty()) {
+        static_cast<void>(stored.add_couplings(pairs.first, pairs.second,
+                                               pairs.values, CouplingMerge::NEW,
+                                               Origin::radiative));
+        return;
+    }
+    static_cast<void>(stored.add_couplings(
+        pairs.first, pairs.second, pairs.values, CouplingMerge::NEW,
+        pairs.first_submodel, pairs.second_submodel, Origin::radiative));
+}
+
+ExistingCouplingReport prepare_couplings(
+    ThermalMathematicalModel& tmm, const SparseMatrix& pattern,
+    const ExistingCouplingOptions& options) {
+    const ExistingCouplingReport report =
+        pycanha::detail::claim_radiative_couplings(tmm, pattern,
+                                                   Origin::radiative, options);
+    insert_new_pairs(tmm, pattern);
+    tmm.network().radiative_matrices().compress();
+    return report;
+}
+
 void overflow_load(const SparseMatrix& overflow, std::span<const double> t,
                    std::vector<double>& load) {
     load.assign(t.size(), 0.0);
@@ -294,6 +425,40 @@ void overflow_load(const SparseMatrix& overflow, std::span<const double> t,
             load[col] -= flow;
         }
     }
+}
+
+ModelFit::ModelFit(const ThermalMathematicalModel& tmm,
+                   std::span<const Table* const> tables) {
+    const ModelStatus status = tmm.status();
+    _nodes = status.structure.nodes;
+    _radiative = status.structure.radiative;
+    _parameters = status.parameters;
+    _tables.reserve(tables.size());
+    std::ranges::transform(
+        tables, std::back_inserter(_tables), [](const Table* table) {
+            const std::uint64_t* const changes =
+                pycanha::detail::ParameterAccess::changed(*table);
+            return TableData{.now = changes, .before = *changes};
+        });
+}
+
+std::string_view ModelFit::changed(
+    const ThermalMathematicalModel& tmm) const noexcept {
+    const ModelStatus status = tmm.status();
+    if (status.structure.nodes != _nodes) {
+        return "nodes";
+    }
+    if (status.structure.radiative != _radiative) {
+        return "radiative couplings";
+    }
+    // Before the tables: a table can only move or go with this change.
+    if (status.parameters != _parameters) {
+        return "parameters or tables";
+    }
+    const bool same_tables = std::ranges::all_of(
+        _tables,
+        [](const TableData& table) { return *table.now == table.before; });
+    return same_tables ? "" : "emissivity table values";
 }
 
 }  // namespace pycanha::radiative::detail

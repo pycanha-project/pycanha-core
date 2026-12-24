@@ -1,5 +1,6 @@
 #include "pycanha-core/radiative/retracer.hpp"
 
+#include <spdlog/common.h>
 #include <spdlog/spdlog.h>
 
 #include <Eigen/Dense>
@@ -16,6 +17,7 @@
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -24,7 +26,6 @@
 #include "pycanha-core/globals.hpp"
 #include "pycanha-core/gmm/geometrymodel.hpp"
 #include "pycanha-core/gmm/ids.hpp"
-#include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/parameters/parameters.hpp"
 #include "pycanha-core/parameters/table.hpp"
 #include "pycanha-core/radiative/accumulators.hpp"
@@ -32,14 +33,12 @@
 #include "pycanha-core/radiative/results.hpp"
 #include "pycanha-core/radiative/scene.hpp"
 #include "pycanha-core/radiative/settings.hpp"
+#include "pycanha-core/solvers/model_changed_error.hpp"
 #include "pycanha-core/solvers/retracer.hpp"
 #include "pycanha-core/thermaldata/lookup_table.hpp"
-#include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/couplingmatrices.hpp"
-#include "pycanha-core/tmm/modelstatus.hpp"
+#include "pycanha-core/tmm/networkmerge.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
-#include "pycanha-core/tmm/radiativecouplings.hpp"
-#include "pycanha-core/tmm/submodels.hpp"
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
 #include "pycanha-core/tmm/thermalnetwork.hpp"
 #include "pycanha-core/utils/logger.hpp"
@@ -57,54 +56,6 @@ constexpr double property_sum_slack = 1e-9;
 // A face row for a face without a material; never read by the kernels,
 // valid for the scene's checks.
 constexpr std::array<float, 6> black_row{1.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F};
-
-// The stored pairs of an upper-triangular matrix by internal node index, as
-// node numbers with their values, and the submodels of the nodes when the
-// model has nodes in submodels (else empty).
-struct NodePairs {
-    std::vector<NodeNum> first;
-    std::vector<NodeNum> second;
-    std::vector<double> values;
-    std::vector<SubmodelId> first_submodel;
-    std::vector<SubmodelId> second_submodel;
-};
-
-NodePairs node_pairs(const SparseMatrix& matrix, const Nodes& nodes) {
-    const bool with_submodels = nodes.has_submodel_nodes();
-    const auto [numbers, submodels] = nodes.node_numbers_sm();
-    NodePairs pairs;
-    const auto stored = static_cast<std::size_t>(matrix.nonZeros());
-    pairs.first.reserve(stored);
-    pairs.second.reserve(stored);
-    pairs.values.reserve(stored);
-    for (Index row = 0; row < matrix.outerSize(); ++row) {
-        const auto first = static_cast<std::size_t>(row);
-        for (SparseMatrix::InnerIterator it(matrix, row); it; ++it) {
-            const auto second = static_cast<std::size_t>(it.col());
-            pairs.first.push_back(numbers[first]);
-            pairs.second.push_back(numbers[second]);
-            pairs.values.push_back(it.value());
-            if (with_submodels) {
-                pairs.first_submodel.push_back(submodels[first]);
-                pairs.second_submodel.push_back(submodels[second]);
-            }
-        }
-    }
-    return pairs;
-}
-
-// Inserts the pairs the model does not hold yet; the others are kept.
-void insert_new_pairs(RadiativeCouplings& couplings, const NodePairs& pairs) {
-    if (pairs.first_submodel.empty()) {
-        static_cast<void>(
-            couplings.add_couplings(pairs.first, pairs.second, pairs.values,
-                                    CouplingMerge::NEW, Origin::radiative));
-        return;
-    }
-    static_cast<void>(couplings.add_couplings(
-        pairs.first, pairs.second, pairs.values, CouplingMerge::NEW,
-        pairs.first_submodel, pairs.second_submodel, Origin::radiative));
-}
 
 double seconds_since(std::chrono::steady_clock::time_point start) {
     return std::chrono::duration<double>(std::chrono::steady_clock::now() -
@@ -127,9 +78,13 @@ RadiativeRetracer::RowState RadiativeRetracer::row_state(PatternState state) {
 }
 
 RadiativeRetracer::Geometry RadiativeRetracer::read_geometry(
-    const gmm::GeometryModel& gmm) {
-    const MaterialTable table = gmm.material_table();
-    const auto& node_numbers = gmm.mesh().node_numbers;
+    const gmm::GeometryModel* gmm) {
+    if (gmm == nullptr) {
+        throw std::invalid_argument(
+            "RadiativeRetracer: the geometry model is null");
+    }
+    const MaterialTable table = gmm->material_table();
+    const auto& node_numbers = gmm->mesh().node_numbers;
     const auto num_faces = static_cast<std::size_t>(table.num_faces());
     if (num_faces == 0) {
         throw std::invalid_argument(
@@ -180,21 +135,16 @@ RadiativeRetracer::Geometry RadiativeRetracer::read_geometry(
 }
 
 RadiativeRetracer::RadiativeRetracer(
-    Device& device, const gmm::GeometryModel& gmm,
+    Device& device, const std::shared_ptr<const gmm::GeometryModel>& gmm,
     std::shared_ptr<ThermalMathematicalModel> tmm, NodeNum space_node,
-    TraceSettings trace, AccumConfig accum,
-    std::set<PatternState> pattern_states, RetraceThreshold retrace_dT,
-    bool write_back)
+    RetracerOptions options)
     : _tmm(std::move(tmm)),
       _space_node(space_node),
-      _trace(trace),
-      _accum(accum),
-      _pattern_states(std::move(pattern_states)),
-      _retrace_dT(std::move(retrace_dT)),
-      _write_back(write_back),
-      _geometry(read_geometry(gmm)),
-      _scene(device, gmm.mesh_parts(), _geometry.rows),
-      _accumulator(_scene, Band::IR, _accum) {
+      _options(std::move(options)),
+      // Refuses a null geometry, so the scene below has one.
+      _geometry(read_geometry(gmm.get())),
+      _scene(device, gmm->mesh_parts(), _geometry.rows),
+      _accumulator(_scene, Band::IR, _options.accum) {
     if (_tmm == nullptr) {
         throw std::invalid_argument(
             "RadiativeRetracer: the thermal model is null");
@@ -212,7 +162,7 @@ RadiativeRetracer::RadiativeRetracer(
                                            });
             }
         },
-        _retrace_dT);
+        _options.retrace_dT);
     if (refused) {
         throw std::invalid_argument(
             "RadiativeRetracer: retrace_dT must not be negative");
@@ -223,12 +173,12 @@ RadiativeRetracer::~RadiativeRetracer() = default;
 
 void RadiativeRetracer::initialize() {
     const auto start = std::chrono::steady_clock::now();
-    _initialized = false;
+    _fit.reset();
     _statistics = RetracerStatistics{};
     _overflow = SparseMatrix();
     _load.clear();
     check_model();
-    resolve_tables();
+    const std::vector<const Table*> tables = resolve_tables();
     build_checks();
 
     const bool tabled = std::ranges::any_of(
@@ -237,7 +187,7 @@ void RadiativeRetracer::initialize() {
     std::vector<SparseMatrix> traces;
     if (tabled) {
         // Without a table every state has the rows of the current one.
-        for (const PatternState state : _pattern_states) {
+        for (const PatternState state : _options.pattern_states) {
             fill_rows(row_state(state));
             traces.push_back(trace_nodes());
         }
@@ -251,28 +201,37 @@ void RadiativeRetracer::initialize() {
     std::ranges::transform(traces, patterns.begin(),
                            [](const SparseMatrix& trace) { return &trace; });
     const auto num_nodes = static_cast<Index>(_tmm->nodes().T_vector.size());
-    // The pattern holds zeros: NEW inserts the pairs the model does not hold
-    // yet and keeps the others, which write_couplings() overwrites below.
-    insert_new_pairs(
-        _tmm->radiative_couplings(),
-        node_pairs(detail::pattern_union(patterns, num_nodes), _tmm->nodes()));
-
-    ThermalNetwork& network = _tmm->network();
-    network.synchronize_structure();
-    CouplingMatrices& matrices = network.radiative_matrices();
-    matrices.compress();
+    _statistics.existing = detail::prepare_couplings(
+        *_tmm, detail::pattern_union(patterns, num_nodes), _options.existing);
     write_couplings(traces.back());
     store_trace_temperatures();
 
-    _status = _tmm->status();
-    _statistics.pattern_couplings = matrices.get_num_total_couplings();
-    _initialized = true;
-    SPDLOG_LOGGER_INFO(get_logger(),
-                       "RadiativeRetracer initialized: {} traces, {} radiative "
-                       "couplings, {} checked nodes, {:.3g} s",
-                       _statistics.initialize_traces,
-                       _statistics.pattern_couplings, _checked.size(),
-                       seconds_since(start));
+    _statistics.pattern_couplings =
+        _tmm->network().radiative_matrices().get_num_total_couplings();
+    _fit = std::make_unique<const detail::ModelFit>(*_tmm, tables);
+    log_initialize(seconds_since(start));
+}
+
+// One line at INFO, or at WARN when every value of the user or a file that
+// the traces met was replaced or a formula deleted.
+void RadiativeRetracer::log_initialize(double seconds) const {
+    const ExistingCouplingReport& existing = _statistics.existing;
+    const bool warn =
+        _options.existing.values == ExistingValues::replace_all &&
+        (existing.values_replaced > 0U || existing.formulas_deleted > 0U);
+    SPDLOG_LOGGER_CALL(
+        get_logger(), warn ? spdlog::level::warn : spdlog::level::info,
+        "RadiativeRetracer initialized: {} traces, {} radiative couplings, {} "
+        "checked nodes, {:.3g} s; {} user and {} file values kept, {} "
+        "replaced, {} formulas deleted",
+        _statistics.initialize_traces, _statistics.pattern_couplings,
+        _checked.size(), seconds, existing.user_values_kept,
+        existing.file_values_kept, existing.values_replaced,
+        existing.formulas_deleted);
+}
+
+bool RadiativeRetracer::is_initialized() const noexcept {
+    return _fit != nullptr && _fit->changed(*_tmm).empty();
 }
 
 void RadiativeRetracer::check_model() {
@@ -317,8 +276,9 @@ void RadiativeRetracer::check_model() {
     }
 }
 
-void RadiativeRetracer::resolve_tables() {
+std::vector<const Table*> RadiativeRetracer::resolve_tables() {
     const Parameters& parameters = _tmm->parameters();
+    std::vector<const Table*> tables;
     for (Material& material : _geometry.materials) {
         material.view.reset();
         if (material.emissivity_table.empty()) {
@@ -370,14 +330,16 @@ void RadiativeRetracer::resolve_tables() {
         material.low_temperature = x(low);
         material.high_temperature = x(high);
         material.view = table->view(parameters.time_ptr());
+        tables.push_back(table);
     }
+    return tables;
 }
 
 void RadiativeRetracer::build_checks() {
     const Nodes& nodes = _tmm->nodes();
     _checked.clear();
     _thresholds.clear();
-    if (const auto* uniform = std::get_if<double>(&_retrace_dT)) {
+    if (const auto* uniform = std::get_if<double>(&_options.retrace_dT)) {
         // Every node owning an active face; a per-node map narrows it.
         std::set<Index> owners;
         for (std::size_t face = 0; face < _face_index.size(); ++face) {
@@ -390,7 +352,7 @@ void RadiativeRetracer::build_checks() {
         return;
     }
     for (const auto& [node, threshold] :
-         std::get<std::map<NodeNum, double>>(_retrace_dT)) {
+         std::get<std::map<NodeNum, double>>(_options.retrace_dT)) {
         const auto index = nodes.get_idx_from_node_num(node);
         if (!index.has_value()) {
             throw std::invalid_argument(std::format(
@@ -450,7 +412,7 @@ void RadiativeRetracer::fill_rows(RowState state) {
 SparseMatrix RadiativeRetracer::trace_nodes() {
     _scene.update_materials(_geometry.rows);
     _accumulator.reset();
-    _scene.accumulate_exchange(_accumulator, _trace);
+    _scene.accumulate_exchange(_accumulator, _options.trace);
     const ExchangeResult result = _accumulator.result();
     detail::NodeCouplings nodes = detail::reduce_to_nodes(
         result.factors, _face_index, _space_index,
@@ -524,16 +486,16 @@ void RadiativeRetracer::refresh_load() {
 }
 
 void RadiativeRetracer::begin_solve() {
-    if (!_initialized) {
+    if (_fit == nullptr) {
         throw std::runtime_error(
             "RadiativeRetracer: call initialize() before the solve");
     }
-    const ModelStatus now = _tmm->status();
-    if (now.structure != _status.structure ||
-        now.parameters != _status.parameters) {
-        throw std::runtime_error(
-            "RadiativeRetracer: the thermal model's nodes, couplings or "
-            "tables changed since initialize(); call initialize() again");
+    if (const std::string_view changed = _fit->changed(*_tmm);
+        !changed.empty()) {
+        throw solvers::ModelChangedError(
+            std::format("RadiativeRetracer: the model's {} changed after "
+                        "initialize(); call initialize() again",
+                        changed));
     }
     _solve_traces = 0;
     if (retrace_due()) {
@@ -576,14 +538,13 @@ solvers::RetracerCounters RadiativeRetracer::counters() const {
 }
 
 bool RadiativeRetracer::end_solve() {
-    if (!_write_back || _overflow.nonZeros() == 0) {
+    if (!_options.write_back || _overflow.nonZeros() == 0) {
         return false;
     }
-    insert_new_pairs(_tmm->radiative_couplings(),
-                     node_pairs(_overflow, _tmm->nodes()));
+    detail::insert_new_pairs(*_tmm, _overflow);
     _overflow = SparseMatrix();
     _load.clear();
-    _initialized = false;
+    _fit.reset();
     return true;
 }
 

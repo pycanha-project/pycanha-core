@@ -73,7 +73,8 @@ class Solver {
     [[nodiscard]] ResolvedSettings resolved_settings() const;
 
     /// Whether solve() can run without another initialize(): initialize()
-    /// completed, and what this solver built then still fits the model.
+    /// completed, and what this solver, and its retracer when it has one,
+    /// built then still fits the model.
     /**
      * False before initialize() and after deinitialize(), and from the
      * moment the model's nodes or stored couplings change, a parameter or a
@@ -83,7 +84,9 @@ class Solver {
      * also needs their list unchanged. New values (of couplings,
      * capacities, temperatures, loads or parameters) never make it false.
      *
-     * An attached retracer is not part of it: it has its own initialize().
+     * An attached retracer has its own initialize() and its own reasons
+     * (see Retracer::is_initialized): it is false while the retracer needs
+     * one, whatever the state of the solver.
      */
     [[nodiscard]] bool is_initialized() const noexcept;
     /// The last solve() converged in every iteration loop.

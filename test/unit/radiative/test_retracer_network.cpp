@@ -5,6 +5,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
 #include <memory>
+#include <utility>
 #include <vector>
 
 #include "pycanha-core/globals.hpp"
@@ -134,6 +135,26 @@ TEST_CASE("A trace is split into the coupling slots and an overflow",
     REQUIRE(split.overflow.coeff(i3, i9) == 0.125);
     REQUIRE(split.overflow_total == Catch::Approx(0.375));
     REQUIRE(split.trace_total == Catch::Approx(2.875));
+
+    SECTION("a pattern of zeros gives the pairs without a slot") {
+        const std::array<const SparseMatrix*, 1> traces{&trace};
+        const SparseMatrix missing =
+            rad::detail::split_into_slots(rad::detail::pattern_union(traces, 5),
+                                          matrices)
+                .overflow;
+        REQUIRE(missing.nonZeros() == 2);
+        REQUIRE(missing.isCompressed());
+        std::vector<std::pair<Index, Index>> pairs;
+        for (Index row = 0; row < missing.outerSize(); ++row) {
+            for (SparseMatrix::InnerIterator it(missing, row); it; ++it) {
+                REQUIRE(it.value() == 0.0);
+                pairs.emplace_back(row, it.col());
+            }
+        }
+        REQUIRE(pairs ==
+                std::vector<std::pair<Index, Index>>{{i1, i3}, {i3, i9}});
+        REQUIRE(matrices.structure_version() == version);
+    }
 
     SECTION("a trace with a slot for every entry leaves no overflow") {
         const SparseMatrix inside = make_matrix(

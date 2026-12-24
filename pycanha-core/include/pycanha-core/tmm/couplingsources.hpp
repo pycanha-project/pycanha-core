@@ -14,6 +14,7 @@
 namespace pycanha {
 
 namespace detail {
+class CouplingClaim;
 class NetworkMerge;
 }  // namespace detail
 
@@ -77,6 +78,7 @@ class CouplingSources {
   private:
     friend class CouplingMatrices;
     friend struct CouplingMatricesTestAccess;
+    friend class detail::CouplingClaim;
     friend class detail::NetworkMerge;
 
     // A coupling inserted one at a time, in block coordinates.

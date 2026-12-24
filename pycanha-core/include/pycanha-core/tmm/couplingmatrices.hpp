@@ -33,6 +33,7 @@
 namespace pycanha {
 
 namespace detail {
+class CouplingClaim;
 class NetworkMerge;
 }  // namespace detail
 
@@ -51,6 +52,7 @@ class CouplingMatrices {
     friend class Formulas;
     friend class ThermalNetwork;
     friend struct CouplingMatricesTestAccess;
+    friend class detail::CouplingClaim;
     friend class detail::NetworkMerge;
 
   public:

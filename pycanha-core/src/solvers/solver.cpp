@@ -300,7 +300,8 @@ void Solver::check_model_unchanged(std::string_view callback) const {
 }
 
 bool Solver::is_initialized() const noexcept {
-    return _initialized && fits_model();
+    return _initialized && fits_model() &&
+           (_retracer == nullptr || _retracer->is_initialized());
 }
 
 // What solve() refuses: check_model_unchanged() and
