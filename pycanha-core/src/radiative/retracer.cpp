@@ -250,11 +250,14 @@ void RadiativeRetracer::check_model() {
     _face_index.assign(num_faces, -1);
     std::int64_t without_node = 0;
     for (std::size_t face = 0; face < num_faces; ++face) {
+        // An inactive face emits nothing and absorbs every ray that hits it,
+        // so it gives no coupling to its node, which may not exist.
+        if (!_geometry.face_active[face]) {
+            continue;
+        }
         const NodeNum node = _geometry.face_nodes[face];
         if (node == gmm::NO_NODE) {
-            if (_geometry.face_active[face]) {
-                ++without_node;
-            }
+            ++without_node;
             continue;
         }
         const auto index = nodes.get_idx_from_node_num(node);
@@ -342,9 +345,9 @@ void RadiativeRetracer::build_checks() {
     if (const auto* uniform = std::get_if<double>(&_options.retrace_dT)) {
         // Every node owning an active face; a per-node map narrows it.
         std::set<Index> owners;
-        for (std::size_t face = 0; face < _face_index.size(); ++face) {
-            if (_face_index[face] >= 0 && _geometry.face_active[face]) {
-                owners.insert(_face_index[face]);
+        for (const Index node : _face_index) {
+            if (node >= 0) {
+                owners.insert(node);
             }
         }
         _checked.assign(owners.begin(), owners.end());
@@ -373,8 +376,9 @@ double RadiativeRetracer::face_temperature(std::size_t face) const {
 
 void RadiativeRetracer::fill_rows(RowState state) {
     for (std::size_t face = 0; face < _face_index.size(); ++face) {
+        // The trace never reads the properties of an inactive face.
         const int material_row = _geometry.face_materials[face];
-        if (material_row < 0) {
+        if (material_row < 0 || !_geometry.face_active[face]) {
             continue;
         }
         const Material& material =

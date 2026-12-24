@@ -558,6 +558,38 @@ TEST_CASE("The retracer checks the model and the tables",
         retracer.initialize();
         REQUIRE(retracer.statistics().faces_without_node == 1);
     }
+    SECTION("an active face whose node is not in the model") {
+        add_paint_table(*model);
+        auto stray = std::make_shared<GeometryModel>("stray");
+        stray->add(std::make_shared<GeometryItem>(
+            "plate",
+            Rectangle({0.0, 0.0, 0.0}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}),
+            one_sided(paint(), 77)));
+        rad::RadiativeRetracer retracer(device, stray, model, space_node);
+        REQUIRE_THROWS_AS(retracer.initialize(), std::invalid_argument);
+    }
+    SECTION("an inactive face whose node is not in the model") {
+        // The table throws at the temperature a face without a node takes, so
+        // this also checks that an inactive face reads no emissivity.
+        model->parameters().add_table(
+            "eps_paint",
+            pycanha::LookupTable1D(Eigen::Vector2d(290.0, t_high),
+                                   Eigen::Vector2d(eps_low, eps_high),
+                                   pycanha::InterpolationMethod::Linear,
+                                   pycanha::ExtrapolationMethod::Throw));
+        pycanha::gmm::ThermalMesh mesh = one_sided(paint(), 1);
+        mesh.set_side2_optical(paint());
+        mesh.set_node2_start(77);
+        auto plate = std::make_shared<GeometryModel>("plate");
+        plate->add(std::make_shared<GeometryItem>(
+            "plate",
+            Rectangle({0.0, 0.0, 0.0}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}),
+            mesh));
+        rad::RadiativeRetracer retracer(device, plate, model, space_node,
+                                        few_ray_options());
+        retracer.initialize();
+        REQUIRE(retracer.statistics().faces_without_node == 0);
+    }
     SECTION("a solve after a change of the model's structure") {
         add_paint_table(*model);
         auto retracer = std::make_shared<rad::RadiativeRetracer>(

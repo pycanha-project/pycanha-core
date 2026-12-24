@@ -116,7 +116,9 @@ struct RetracerStatistics {
  * are fixed at construction. A face takes the optical properties of its
  * material, with the IR emissivity read from the material's table (see
  * gmm::OpticalMaterial::emissivity_ir_table) at the temperature of the face's
- * node; a face without a node is taken at 273.15 K.
+ * node; an active face without a node is taken at 273.15 K. The node of an
+ * active face must be in the thermal model. An inactive face only absorbs the
+ * rays that hit it, and its node, if it has one, need not be there.
  *
  * initialize() traces at the selected pattern states and at the current
  * temperatures, inserts into the thermal model the node pairs of the union
@@ -264,6 +266,7 @@ class RadiativeRetracer final : public solvers::Retracer {
     // Resolved by initialize(). Null until it completes, and again once a
     // solve wrote couplings back.
     std::unique_ptr<const detail::ModelFit> _fit;
+    // Per face, the index of its node; -1 without a node or when inactive.
     std::vector<Index> _face_index;
     Index _space_index = -1;
     std::vector<Index> _checked;

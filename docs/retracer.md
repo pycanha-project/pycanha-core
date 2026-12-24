@@ -53,7 +53,7 @@ RadiativeRetracer(Device& device,
 | `write_back` | Whether the couplings that had no place in the model are inserted into it after the solve (`true` by default). |
 | `existing.values` | What `initialize()` does with the radiative couplings that you or a file already gave: `keep` (default), `replace_zero` or `replace_all`. See the next section. |
 
-A face takes the optical properties of its material, with the IR emissivity read from the table at the temperature of the face's node. An active face without a node is taken at 273.15 K and its couplings are dropped (one WARN). An active face without a material is a black body (one WARN per item). Only the IR band is traced: solar loads are not touched.
+A face takes the optical properties of its material, with the IR emissivity read from the table at the temperature of the face's node. The node of an active face must be in the thermal model. An active face without a node is taken at 273.15 K and its couplings are dropped (one WARN). An inactive face only absorbs the rays that hit it, and its node need not be in the model. An active face without a material is a black body (one WARN per item). Only the IR band is traced: solar loads are not touched.
 
 ## What it owns
 
