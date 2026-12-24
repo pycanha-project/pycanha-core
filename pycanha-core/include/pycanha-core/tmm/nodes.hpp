@@ -26,10 +26,7 @@
  * values that pointers already refer to.
  *
  * The sparse storage is used for node attributes that are tipically zero,
- * including the a, fx, fy, fz, eps and aph. This type of
- * storage is also used for the literals. Tipically the attributes are just
- * numbers, but some of them might be defined by formula. The formula in these
- * cases is saved as a string in a sparse vector. The order of these vector is
+ * including the a, fx, fy, fz, eps and aph. The order of these vector is
  * also based on the internal node number but the storage is handled by an Eigen
  * Sparse Vector (see
  * https://eigen.tuxfamily.org/dox/classEigen_1_1SparseVector.html for more
@@ -68,7 +65,6 @@
 #include "pycanha-core/globals.hpp"
 #include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
-#include "pycanha-core/tmm/literalstring.hpp"
 #include "pycanha-core/tmm/nodesources.hpp"
 #include "pycanha-core/tmm/solvedepth.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
@@ -158,46 +154,6 @@ class Nodes {
     Eigen::SparseVector<double>
         aph_vector;  ///< Solar absortivity sparse vector ordered by internal
                      ///< node number.
-
-    // Literals storage, typically empty
-    // NOLINTBEGIN(readability-identifier-naming)
-    Eigen::SparseVector<LiteralString>
-        literals_C;  ///< Thermal capacity literal sparse vector ordered by
-                     ///< internal node number.
-    // NOLINTEND(readability-identifier-naming)
-    Eigen::SparseVector<LiteralString>
-        literals_qs;  ///< Solar load literal sparse vector ordered by internal
-                      ///< node number.
-    Eigen::SparseVector<LiteralString>
-        literals_qa;  ///< Albedo load literal sparse vector ordered by internal
-                      ///< node number.
-    Eigen::SparseVector<LiteralString>
-        literals_qe;  ///< Earth IR load literal sparse vector ordered by
-                      ///< internal node number.
-    Eigen::SparseVector<LiteralString>
-        literals_qi;  ///< Internal load literal sparse vector ordered by
-                      ///< internal node number.
-    Eigen::SparseVector<LiteralString>
-        literals_qr;  ///< Other load literal sparse vector ordered by internal
-                      ///< node number.
-    Eigen::SparseVector<LiteralString>
-        literals_a;  ///< Area literal sparse vector ordered by internal node
-                     ///< number.
-    Eigen::SparseVector<LiteralString>
-        literals_fx;  ///< X coordinate literal sparse vector ordered by
-                      ///< internal node number.
-    Eigen::SparseVector<LiteralString>
-        literals_fy;  ///< Y coordinate literal sparse vector ordered by
-                      ///< internal node number.
-    Eigen::SparseVector<LiteralString>
-        literals_fz;  ///< Z coordinate literal sparse vector ordered by
-                      ///< internal node number.
-    Eigen::SparseVector<LiteralString>
-        literals_eps;  ///< IR emissivity literal sparse vector ordered by
-                       ///< internal node number.
-    Eigen::SparseVector<LiteralString>
-        literals_aph;  ///< Solar absortivity literal sparse vector ordered by
-                       ///< internal node number.
 
   private:
     /**
@@ -459,11 +415,6 @@ class Nodes {
     double get_eps(NodeNum node_num);  ///< IR emissivity getter.
     double get_aph(NodeNum node_num);  ///< Solar absortivity getter.
 
-    // NOLINTBEGIN(readability-identifier-naming)
-    std::string get_literal_C(
-        NodeNum node_num) const;  ///< Literal thermal capacity getter.
-    // NOLINTEND(readability-identifier-naming)
-
     /// Type setter: 'D' diffusive, 'B' boundary. The node moves to the other
     /// block, which reorders every node and coupling once; for many nodes
     /// use set_types, which does it once for all of them.
@@ -547,16 +498,9 @@ class Nodes {
     double* get_aph_value_ref(NodeNum node_num, SubmodelId submodel);
     char get_type(NodeNum node_num, SubmodelId submodel);
     bool set_type(NodeNum node_num, char type, SubmodelId submodel);
-    std::string get_literal_C(NodeNum node_num, SubmodelId submodel) const;
-    bool set_literal_C(NodeNum node_num, const std::string& str,
-                       SubmodelId submodel);
     // NOLINTEND(readability-identifier-naming)
 
     // NOLINTBEGIN(readability-identifier-naming)
-    bool set_literal_C(
-        NodeNum node_num,
-        const std::string& str);  ///< Literal thermal capacity setter.
-
     double* get_T_value_ref(
         NodeNum node_num);  ///< Pointer where the temperature value is stored.
     double* get_C_value_ref(
@@ -849,6 +793,11 @@ class Nodes {
         NodeAttribute attribute) noexcept;
     [[nodiscard]] const Eigen::SparseVector<double>* sparse_storage(
         NodeAttribute attribute) const noexcept;
+    /// The WARN of a lookup that found no node; @p prefix says what for.
+    void warn_missing_node(const char* prefix, NodeNum node_num,
+                           SubmodelId submodel) const;
+    /// False when there is no such node, with a WARN unless @p error_prefix
+    /// is null.
     bool find_node_index(NodeNum node_num, Index& index,
                          const char* error_prefix) const;
     /// Same as find_node_index(node_num, ...) for a node of @p submodel.
@@ -960,32 +909,6 @@ class Nodes {
     [[nodiscard]] std::optional<Index> index_of_node(Where... where) const;
     // The five loads, in the order QS, QA, QE, QI, QR.
     [[nodiscard]] std::array<std::vector<double>*, 5> loads() noexcept;
-    template <typename... Where>
-    std::string resolve_get_literal_attr(
-        const Eigen::SparseVector<LiteralString>& storage, const char* prefix,
-        Where... where) const;
-    template <typename... Where>
-    bool resolve_set_literal_attr(Eigen::SparseVector<LiteralString>& storage,
-                                  const std::string& value, const char* prefix,
-                                  Where... where) const;
-
-    // Insert methods for SparseVectors
-
-    /**
-     * Helper method to insert a LiteralString value in the middle of a Sparse
-     * vector. The size of the vector is increased by one, and the elements
-     * after the inserted one are displaced one position.
-     */
-    static void insert_displace(Eigen::SparseVector<LiteralString>& sparse,
-                                Index index, const LiteralString& string);
-
-    /**
-     * Helper method to insert a string value in the middle of a Sparse
-     * vector. The size of the vector is increased by one, and the elements
-     * after the inserted one are displaced one position.
-     */
-    static void insert_displace(Eigen::SparseVector<LiteralString>& sparse,
-                                Index index, const std::string& string);
 
     /**
      * Helper method to insert a double value in the middle of a Sparse vector.

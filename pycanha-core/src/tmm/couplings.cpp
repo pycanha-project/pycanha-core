@@ -1285,16 +1285,16 @@ std::optional<std::pair<Index, Index>> Couplings::get_indices_from_node_numbers(
         return std::nullopt;
     }
     synchronize_structure();
-    const auto idx1 = _nodes->get_idx_from_node_num(node_num_1, submodel_1);
-    const auto idx2 = _nodes->get_idx_from_node_num(node_num_2, submodel_2);
-    if (!idx1.has_value() || !idx2.has_value()) {
-        SPDLOG_LOGGER_WARN(pycanha::get_logger(),
-                           "Couplings: Invalid nodes {}, {}",
-                           _nodes->node_label(node_num_1, submodel_1),
-                           _nodes->node_label(node_num_2, submodel_2));
+    Index idx1 = 0;
+    Index idx2 = 0;
+    const bool found_1 =
+        _nodes->find_node_index(node_num_1, submodel_1, idx1, "Coupling");
+    const bool found_2 =
+        _nodes->find_node_index(node_num_2, submodel_2, idx2, "Coupling");
+    if (!found_1 || !found_2) {
         return std::nullopt;
     }
-    return ordered_pair(*idx1, *idx2);
+    return ordered_pair(idx1, idx2);
 }
 
 std::optional<std::pair<Index, Index>> Couplings::get_indices_from_node_numbers(
@@ -1315,28 +1315,16 @@ std::optional<std::pair<Index, Index>> Couplings::get_indices_from_node_numbers(
         return std::nullopt;
     }
 
-    auto idx1 = _nodes->get_idx_from_node_num(*node_num_1_int);
-    auto idx2 = _nodes->get_idx_from_node_num(*node_num_2_int);
-
-    if (!idx1.has_value() || !idx2.has_value()) {
-        SPDLOG_LOGGER_WARN(pycanha::get_logger(),
-                           "Couplings: Invalid node numbers {}, {}", node_num_1,
-                           node_num_2);
+    Index idx1 = 0;
+    Index idx2 = 0;
+    const bool found_1 =
+        _nodes->find_node_index(*node_num_1_int, idx1, "Coupling");
+    const bool found_2 =
+        _nodes->find_node_index(*node_num_2_int, idx2, "Coupling");
+    if (!found_1 || !found_2) {
         return std::nullopt;
     }
-
-    if (*idx1 == *idx2) {
-        SPDLOG_LOGGER_WARN(pycanha::get_logger(),
-                           "Couplings: Node numbers correspond to the same "
-                           "node.");
-        return std::nullopt;
-    }
-
-    if (*idx1 > *idx2) {
-        std::swap(idx1, idx2);
-    }
-
-    return std::pair<Index, Index>{*idx1, *idx2};
+    return ordered_pair(idx1, idx2);
 }
 
 std::tuple<Index, Index, const Eigen::SparseMatrix<double, Eigen::RowMajor>*>
