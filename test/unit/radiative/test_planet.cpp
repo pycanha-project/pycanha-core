@@ -1,6 +1,7 @@
 #include <array>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -10,6 +11,7 @@
 #include <vector>
 
 #include "pycanha-core/gmm/geometrymodel.hpp"
+#include "pycanha-core/gmm/mesh/mesh_options.hpp"
 #include "pycanha-core/gmm/mesh/thermal_mesh.hpp"
 #include "pycanha-core/gmm/primitives/rectangle.hpp"
 #include "pycanha-core/gmm/primitives/sphere.hpp"
@@ -23,6 +25,7 @@
 #include "pycanha-core/radiative/scene.hpp"
 #include "pycanha-core/radiative/scene_part.hpp"
 #include "pycanha-core/radiative/settings.hpp"
+#include "radiative/sunlit_area.hpp"
 #include "scene_fixtures.hpp"
 
 namespace rad = pycanha::radiative;
@@ -126,4 +129,88 @@ TEST_CASE("radiative planet: a celestial part blocks, scores and never emits",
     }
     REQUIRE(vf_to_planet / scene.face_areas()[0] ==
             Catch::Approx(to_planet).margin(0.01));
+}
+
+TEST_CASE("radiative planet: sunlight keeps its cosine beside a planet",
+          "[radiative][gpu][solar]") {
+    if (!rad::is_available()) {
+        SUCCEED("no RT-capable GPU device: skipped");
+        return;
+    }
+    // Two black unit plates, one facing +x (faces 0/1) and one facing +z
+    // (faces 2/3), and an Earth-sized planet 700 km below them, split into a
+    // celestial part. The sun is 30 degrees above +x, towards +z.
+    using pycanha::gmm::GeometryGroup;
+    using pycanha::gmm::GeometryItem;
+    using pycanha::gmm::Rectangle;
+    using pycanha::gmm::Sphere;
+    using pycanha::gmm::ThermalMesh;
+    constexpr double earth_radius = 6.378e6;
+    constexpr double altitude = 7.0e5;
+    pycanha::gmm::GeometryModel model("sunlit");
+    model.add(std::make_shared<GeometryItem>(
+        "plus_x",
+        Rectangle({0.5, -0.5, -0.5}, {0.5, 0.5, -0.5}, {0.5, -0.5, 0.5}),
+        ThermalMesh{}));
+    model.add(std::make_shared<GeometryItem>(
+        "plus_z",
+        Rectangle({2.0, -0.5, 0.0}, {3.0, -0.5, 0.0}, {2.0, 0.5, 0.0}),
+        ThermalMesh{}));
+    const double center_z = -(earth_radius + altitude);
+    auto planet = std::make_shared<GeometryItem>(
+        "planet_sphere",
+        Sphere({0.0, 0.0, center_z}, {0.0, 0.0, center_z + 1.0},
+               {1.0, 0.0, center_z}, earth_radius, -earth_radius, earth_radius,
+               0.0, 2.0 * std::numbers::pi),
+        ThermalMesh{});
+    // Faceted to 20 km: a few thousand triangles.
+    planet->set_mesh_options_override(
+        pycanha::gmm::MeshOptions{.deviation_tolerance = 2.0e4});
+    model.add(std::make_shared<GeometryGroup>("planet"));
+    model.add(planet, "planet");
+    const std::vector<std::string> split{"planet"};
+    std::vector<rad::ScenePart> parts = model.mesh_parts(split);
+    REQUIRE(parts.size() == 2);
+    parts[1].kind = rad::PartKind::CelestialBody;
+
+    const auto num_pairs = static_cast<std::size_t>(model.mesh().nf()) / 2;
+    const std::array<std::array<float, 6>, 1> rows{gray_row(1.0F)};
+    const std::vector<int> pair_rows(num_pairs, 0);
+    rad::Device device = rad::Device::create();
+    rad::RadiativeScene scene(device, std::move(parts),
+                              make_materials(rows, pair_rows));
+
+    constexpr double irradiance = 1000.0;
+    const double elevation = std::numbers::pi / 6.0;
+    const rad::SolarState sun{
+        .direction = {-std::cos(elevation), 0.0, -std::sin(elevation)},
+        .irradiance = irradiance};
+    rad::TraceSettings settings;
+    settings.rays_per_face = 5'000;
+    settings.seed = 13;
+    rad::SolarAccumulator acc(scene);
+    scene.accumulate_solar(sun, acc, settings);
+    const rad::SolarResult result = acc.result();
+
+    // A flat black plate under a parallel sun: every sample deposits the
+    // same cos(theta), so only round-off is left.
+    REQUIRE(result.direct(0) == Catch::Approx(irradiance * std::cos(elevation))
+                                    .margin(1e-3 * irradiance));
+    REQUIRE(result.direct(2) == Catch::Approx(irradiance * std::sin(elevation))
+                                    .margin(1e-3 * irradiance));
+}
+
+TEST_CASE("radiative planet: a planet left among the sunlit faces is noticed",
+          "[radiative][solar]") {
+    using rad::detail::is_coarse;
+    using rad::detail::sunlit_area;
+    // Two unit faces and one of the size of the Earth's surface, with the
+    // units of a deposit that 5000 rays per face leave for each total area.
+    const std::vector<double> areas{1.0, 1.0, 5.1e14};
+    const std::vector<std::uint32_t> without_planet{0, 1};
+    const std::vector<std::uint32_t> with_planet{0, 1, 2};
+    REQUIRE(sunlit_area(areas, without_planet).total == 2.0);
+    REQUIRE(sunlit_area(areas, with_planet).smallest == 1.0);
+    REQUIRE_FALSE(is_coarse(sunlit_area(areas, without_planet), 0x1p44));
+    REQUIRE(is_coarse(sunlit_area(areas, with_planet), 1.0));
 }

@@ -236,5 +236,5 @@ All appear in `to_string()` (the relaxation line only when ω went below 1) and 
 - IR only: solar optical properties and solar loads are not recomputed.
 - Editing a table's values in a callback during a solve does not trigger a retrace: the next trace reads the new values, and the next solve needs `initialize()` first.
 - The geometry is read at construction.
-- With `AccumLayout::Tiled`, needed above roughly 16 000 faces where the dense layout passes 2 GB, each retrace is much slower than the first trace.
+- When the trace works in blocks of faces, each retrace is much slower than the first trace. `AccumLayout::Tiled` always does, and `Dense` does when its table (8 bytes per pair of faces) does not fit in one buffer of the device: above about 16 000 faces for a limit of 2 GiB and 23 000 for one of 4 GiB.
 - A GPU with ray-tracing support is required (`radiative::is_available()`).

@@ -6,7 +6,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <numeric>
 #include <span>
 #include <stdexcept>
 #include <vector>
@@ -19,6 +18,7 @@
 #include "pycanha-core/radiative/results.hpp"
 #include "pycanha-core/radiative/scene.hpp"
 #include "pycanha-core/radiative/settings.hpp"
+#include "sunlit_area.hpp"
 #include "vf_assemble.hpp"
 
 namespace pycanha::radiative::detail {
@@ -227,13 +227,12 @@ std::uint64_t ExchangeAccumImpl::conservation_error() const {
     return exchange_conservation_error(cells(), _rays_per_row, _fp_scale);
 }
 
-SolarAccumImpl::SolarAccumImpl(SceneImpl& scene) : _scene(scene) {
+SolarAccumImpl::SolarAccumImpl(SceneImpl& scene)
+    : _scene(scene), _sunlit(sunlit_area(scene.face_areas(), scene.default_emitters())) {
     const std::uint64_t faces = _scene.num_faces();
     _direct = _scene.create_buffer(faces * sizeof(std::uint64_t));
     _total = _scene.create_buffer(faces * sizeof(std::uint64_t));
-    const std::span<const double> areas = _scene.face_areas();
-    const double total_area = std::accumulate(areas.begin(), areas.end(), 0.0);
-    _area_units = std::max<std::uint64_t>(1, static_cast<std::uint64_t>(std::ceil(total_area)));
+    _area_units = std::max<std::uint64_t>(1, static_cast<std::uint64_t>(std::ceil(_sunlit.total)));
     reset();
 }
 
@@ -274,6 +273,7 @@ SolarAccumImpl::BatchSetup SolarAccumImpl::prepare_batch(const SolarState& sun,
     }
     if (_fp_scale <= 0.0) {
         _fp_scale = select_fp_scale(rays_per_face * _area_units);
+        warn_if_coarse(_sunlit, _fp_scale);
     }
     if ((_rays_per_face + rays_per_face) * _area_units > max_cumulative_rays(_fp_scale)) {
         throw std::invalid_argument("pycanha::radiative: cumulative rays_per_face exceeds the "

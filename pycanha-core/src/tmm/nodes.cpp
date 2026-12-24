@@ -27,7 +27,6 @@
 #include "pycanha-core/parameters/origin.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
 #include "pycanha-core/tmm/couplings.hpp"
-#include "pycanha-core/tmm/literalstring.hpp"
 #include "pycanha-core/tmm/node.hpp"
 #include "pycanha-core/tmm/nodesources.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
@@ -64,18 +63,6 @@ Nodes::Nodes(const Nodes& other)
       fz_vector(other.fz_vector),
       eps_vector(other.eps_vector),
       aph_vector(other.aph_vector),
-      literals_C(other.literals_C),
-      literals_qs(other.literals_qs),
-      literals_qa(other.literals_qa),
-      literals_qe(other.literals_qe),
-      literals_qi(other.literals_qi),
-      literals_qr(other.literals_qr),
-      literals_a(other.literals_a),
-      literals_fx(other.literals_fx),
-      literals_fy(other.literals_fy),
-      literals_fz(other.literals_fz),
-      literals_eps(other.literals_eps),
-      literals_aph(other.literals_aph),
       _root_table(other._root_table),
       _submodel_tables(other._submodel_tables),
       _structure_version(other._structure_version),
@@ -113,18 +100,6 @@ Nodes& Nodes::operator=(const Nodes& other) {
         fz_vector = other.fz_vector;
         eps_vector = other.eps_vector;
         aph_vector = other.aph_vector;
-        literals_C = other.literals_C;
-        literals_qs = other.literals_qs;
-        literals_qa = other.literals_qa;
-        literals_qe = other.literals_qe;
-        literals_qi = other.literals_qi;
-        literals_qr = other.literals_qr;
-        literals_a = other.literals_a;
-        literals_fx = other.literals_fx;
-        literals_fy = other.literals_fy;
-        literals_fz = other.literals_fz;
-        literals_eps = other.literals_eps;
-        literals_aph = other.literals_aph;
         _root_table = other._root_table;
         _submodel_tables = other._submodel_tables;
         _sources = other._sources;
@@ -160,18 +135,6 @@ Nodes::Nodes(Nodes&& other) noexcept
       fz_vector(std::move(other.fz_vector)),
       eps_vector(std::move(other.eps_vector)),
       aph_vector(std::move(other.aph_vector)),
-      literals_C(std::move(other.literals_C)),
-      literals_qs(std::move(other.literals_qs)),
-      literals_qa(std::move(other.literals_qa)),
-      literals_qe(std::move(other.literals_qe)),
-      literals_qi(std::move(other.literals_qi)),
-      literals_qr(std::move(other.literals_qr)),
-      literals_a(std::move(other.literals_a)),
-      literals_fx(std::move(other.literals_fx)),
-      literals_fy(std::move(other.literals_fy)),
-      literals_fz(std::move(other.literals_fz)),
-      literals_eps(std::move(other.literals_eps)),
-      literals_aph(std::move(other.literals_aph)),
       _root_table(std::move(other._root_table)),
       _submodel_tables(std::move(other._submodel_tables)),
       _structure_version(other._structure_version),
@@ -209,18 +172,6 @@ Nodes& Nodes::operator=(Nodes&& other) noexcept {
         fz_vector = std::move(other.fz_vector);
         eps_vector = std::move(other.eps_vector);
         aph_vector = std::move(other.aph_vector);
-        literals_C = std::move(other.literals_C);
-        literals_qs = std::move(other.literals_qs);
-        literals_qa = std::move(other.literals_qa);
-        literals_qe = std::move(other.literals_qe);
-        literals_qi = std::move(other.literals_qi);
-        literals_qr = std::move(other.literals_qr);
-        literals_a = std::move(other.literals_a);
-        literals_fx = std::move(other.literals_fx);
-        literals_fy = std::move(other.literals_fy);
-        literals_fz = std::move(other.literals_fz);
-        literals_eps = std::move(other.literals_eps);
-        literals_aph = std::move(other.literals_aph);
         const bool other_mapped = other.is_mapped();
         _root_table = std::move(other._root_table);
         _submodel_tables = std::move(other._submodel_tables);
@@ -330,14 +281,22 @@ std::optional<Index> Nodes::lookup_key(NodeKey key) const {
     return lookup_node_index(node_key::number(key), node_key::submodel(key));
 }
 
+// Kept out of the lookups, which are on the path of every getter and setter:
+// building the text there slows them down even when no node is missing.
+void Nodes::warn_missing_node(const char* prefix, NodeNum node_num,
+                              SubmodelId submodel) const {
+    SPDLOG_LOGGER_WARN(pycanha::get_logger(),
+                       "{} error: node {} does not exist", prefix,
+                       node_label(node_num, submodel));
+}
+
 bool Nodes::find_node_index(NodeNum node_num, Index& index,
                             const char* error_prefix) const {
     ensure_node_map();
     const std::optional<Index> found = lookup_node_index(node_num);
     if (!found.has_value()) {
         if (error_prefix != nullptr) {
-            SPDLOG_LOGGER_WARN(pycanha::get_logger(),
-                               "{} Error: Node does not exist.", error_prefix);
+            warn_missing_node(error_prefix, node_num, ROOT_SUBMODEL);
         }
         return false;
     }
@@ -351,8 +310,7 @@ bool Nodes::find_node_index(NodeNum node_num, SubmodelId submodel, Index& index,
     const std::optional<Index> found = lookup_node_index(node_num, submodel);
     if (!found.has_value()) {
         if (error_prefix != nullptr) {
-            SPDLOG_LOGGER_WARN(pycanha::get_logger(),
-                               "{} Error: Node does not exist.", error_prefix);
+            warn_missing_node(error_prefix, node_num, submodel);
         }
         return false;
     }
@@ -496,29 +454,6 @@ double* Nodes::resolve_get_load_attr_ref(std::vector<double>& storage,
     }
     make_dense(storage);
     return &storage[to_sizet(index)];
-}
-
-template <typename... Where>
-std::string Nodes::resolve_get_literal_attr(
-    const Eigen::SparseVector<LiteralString>& storage, const char* prefix,
-    Where... where) const {
-    Index index = 0;
-    if (!find_node_index(where..., index, prefix)) {
-        return {};
-    }
-    return storage.coeff(index).get_literal();
-}
-
-template <typename... Where>
-bool Nodes::resolve_set_literal_attr(
-    Eigen::SparseVector<LiteralString>& storage, const std::string& value,
-    const char* prefix, Where... where) const {
-    Index index = 0;
-    if (!find_node_index(where..., index, prefix)) {
-        return false;
-    }
-    storage.coeffRef(index) = value;
-    return true;
 }
 
 void Nodes::add_node(Node& node) { add_node(node, ROOT_SUBMODEL); }
@@ -932,23 +867,6 @@ double* Nodes::get_aph_value_ref(NodeNum node_num, SubmodelId submodel) {
     return resolve_get_sparse_attr_ref(aph_vector, "Get", node_num, submodel);
 }
 
-std::string Nodes::get_literal_C(NodeNum node_num) const {
-    return resolve_get_literal_attr(literals_C, "Get", node_num);
-}
-
-std::string Nodes::get_literal_C(NodeNum node_num, SubmodelId submodel) const {
-    return resolve_get_literal_attr(literals_C, "Get", node_num, submodel);
-}
-
-bool Nodes::set_literal_C(NodeNum node_num, const std::string& str) {
-    return resolve_set_literal_attr(literals_C, str, "Set", node_num);
-}
-
-bool Nodes::set_literal_C(NodeNum node_num, const std::string& str,
-                          SubmodelId submodel) {
-    return resolve_set_literal_attr(literals_C, str, "Set", node_num, submodel);
-}
-
 /////////////////////////////////////////////////////////////////////////
 
 bool Nodes::set_type(NodeNum node_num, char type) {
@@ -1177,8 +1095,7 @@ std::uint64_t Nodes::structure_version() const noexcept {
 
 std::optional<Index> Nodes::get_idx_from_node_num(NodeNum node_num) const {
     Index index = 0;
-    if (!find_node_index(node_num, index, nullptr)) {
-        SPDLOG_LOGGER_WARN(pycanha::get_logger(), "Node does not exist");
+    if (!find_node_index(node_num, index, "Index")) {
         return std::nullopt;
     }
     return index;
@@ -1187,8 +1104,7 @@ std::optional<Index> Nodes::get_idx_from_node_num(NodeNum node_num) const {
 std::optional<Index> Nodes::get_idx_from_node_num(NodeNum node_num,
                                                   SubmodelId submodel) const {
     Index index = 0;
-    if (!find_node_index(node_num, submodel, index, nullptr)) {
-        SPDLOG_LOGGER_WARN(pycanha::get_logger(), "Node does not exist");
+    if (!find_node_index(node_num, submodel, index, "Index")) {
         return std::nullopt;
     }
     return index;
@@ -1196,7 +1112,8 @@ std::optional<Index> Nodes::get_idx_from_node_num(NodeNum node_num,
 
 std::optional<NodeNum> Nodes::get_node_num_from_idx(Index idx) const {
     if (idx < 0 || idx >= num_nodes()) {
-        SPDLOG_LOGGER_WARN(pycanha::get_logger(), "Node does not exist");
+        SPDLOG_LOGGER_WARN(pycanha::get_logger(),
+                           "No node has the internal index {}", idx);
         return std::nullopt;
     }
     const NodeKey key = key_at(idx);
@@ -1211,7 +1128,8 @@ std::optional<NodeNum> Nodes::get_node_num_from_idx(Index idx) const {
 std::optional<std::pair<NodeNum, SubmodelId>> Nodes::get_node_num_sm_from_idx(
     Index idx) const {
     if (idx < 0 || idx >= num_nodes()) {
-        SPDLOG_LOGGER_WARN(pycanha::get_logger(), "Node does not exist");
+        SPDLOG_LOGGER_WARN(pycanha::get_logger(),
+                           "No node has the internal index {}", idx);
         return std::nullopt;
     }
     const NodeKey key = key_at(idx);
@@ -1269,30 +1187,6 @@ Node Nodes::get_node_from_idx(Index idx) {
     return {node->first, _self_pointer, node->second};
 }
 
-void Nodes::insert_displace(Eigen::SparseVector<LiteralString>& sparse,
-                            Index index, const LiteralString& string) {
-    Eigen::SparseVector<LiteralString> result(sparse.size() + 1);
-    result.reserve(sparse.nonZeros() + (string.is_empty() ? 0 : 1));
-
-    for (Eigen::SparseVector<LiteralString>::InnerIterator it(sparse); it;
-         ++it) {
-        const Index target_index =
-            it.index() >= index ? it.index() + 1 : it.index();
-        result.coeffRef(target_index) = it.value();
-    }
-
-    if (!string.is_empty()) {
-        result.coeffRef(index) = string;
-    }
-
-    sparse = result;
-}
-
-void Nodes::insert_displace(Eigen::SparseVector<LiteralString>& sparse,
-                            Eigen::Index index, const std::string& string) {
-    insert_displace(sparse, index, LiteralString(string));
-}
-
 void Nodes::insert_displace(Eigen::SparseVector<double>& sparse, Index index,
                             double value) {
     // In place: only the entries at or after `index` move, so appending at
@@ -1339,13 +1233,12 @@ void insert_load(std::vector<double>& load, std::size_t old_size, Index index,
 namespace {
 
 // Drops the entries of a sparse attribute whose index maps to -1 and moves
-// the others to their new index, in place; the order is kept. The vector
-// loses one slot for every removed index below its size: a literal vector
-// can be shorter than the node count.
-template <typename Scalar, typename NewIndex, typename RemovedBelow>
-void drop_entries(Eigen::SparseVector<Scalar>& sparse, NewIndex new_index,
-                  RemovedBelow removed_below) {
-    using StorageIndex = Eigen::SparseVector<Scalar>::StorageIndex;
+// the others to their new index, in place; the order is kept. `nodes_left` is
+// the size afterwards.
+template <typename NewIndex>
+void drop_entries(Eigen::SparseVector<double>& sparse, NewIndex new_index,
+                  Index nodes_left) {
+    using StorageIndex = Eigen::SparseVector<double>::StorageIndex;
     auto& data = sparse.data();
     const Index stored = sparse.nonZeros();
     Index kept = 0;
@@ -1356,12 +1249,12 @@ void drop_entries(Eigen::SparseVector<Scalar>& sparse, NewIndex new_index,
         }
         data.index(kept) = static_cast<StorageIndex>(target);
         if (kept != entry) {
-            data.value(kept) = std::move(data.value(entry));
+            data.value(kept) = data.value(entry);
         }
         ++kept;
     }
     data.resize(kept);
-    sparse.conservativeResize(sparse.size() - removed_below(sparse.size()));
+    sparse.conservativeResize(nodes_left);
 }
 
 // Old -> new position in a block of `size` nodes after removing
@@ -1411,14 +1304,6 @@ void Nodes::remove_ranges(Index diff_first, Index diff_last, Index bound_first,
     }
     _sources.for_each(erase_ranges);
 
-    // Removed indices below `size`, for a vector of that size.
-    const auto removed_below = [&](Index size) {
-        const auto overlap = [size](Index first, Index last) {
-            return std::max(Index{0}, std::min(last, size) - first);
-        };
-        return overlap(diff_first, diff_last) +
-               overlap(diff_count + bound_first, diff_count + bound_last);
-    };
     const auto new_index = [&](Index old_index) -> Index {
         if (old_index < diff_first) {
             return old_index;
@@ -1434,15 +1319,11 @@ void Nodes::remove_ranges(Index diff_first, Index diff_last, Index bound_first,
         }
         return old_index - diff_removed - bound_removed;
     };
+    const Index nodes_left =
+        diff_count + bound_count - diff_removed - bound_removed;
     for (auto* sparse : {&a_vector, &fx_vector, &fy_vector, &fz_vector,
                          &eps_vector, &aph_vector}) {
-        drop_entries(*sparse, new_index, removed_below);
-    }
-    for (auto* literals :
-         {&literals_C, &literals_qs, &literals_qa, &literals_qe, &literals_qi,
-          &literals_qr, &literals_a, &literals_fx, &literals_fy, &literals_fz,
-          &literals_eps, &literals_aph}) {
-        drop_entries(*literals, new_index, removed_below);
+        drop_entries(*sparse, new_index, nodes_left);
     }
 
     _diff_node_keys.erase(_diff_node_keys.begin() + diff_first,
@@ -1474,8 +1355,7 @@ void Nodes::remove_ranges(Index diff_first, Index diff_last, Index bound_first,
 namespace {
 
 // Where every node goes when the marked ones are removed: its new internal
-// index (-1 for a removed one), and how many nodes stay below each index (a
-// literal vector can be shorter than the node count).
+// index (-1 for a removed one), and how many nodes stay below each index.
 struct MarkedRemoval {
     std::vector<Index> new_index;
     std::vector<Index> kept_before;
@@ -1549,18 +1429,9 @@ void Nodes::remove_marked(std::span<const std::uint8_t> removing) {
     const auto new_index_of = [&removal](Index old_index) {
         return removal.new_index[to_sizet(old_index)];
     };
-    const auto removed_below = [&removal](Index size) {
-        return size - removal.kept_before[to_sizet(size)];
-    };
     for (auto* sparse : {&a_vector, &fx_vector, &fy_vector, &fz_vector,
                          &eps_vector, &aph_vector}) {
-        drop_entries(*sparse, new_index_of, removed_below);
-    }
-    for (auto* literals :
-         {&literals_C, &literals_qs, &literals_qa, &literals_qe, &literals_qi,
-          &literals_qr, &literals_a, &literals_fx, &literals_fy, &literals_fz,
-          &literals_eps, &literals_aph}) {
-        drop_entries(*literals, new_index_of, removed_below);
+        drop_entries(*sparse, new_index_of, removal.kept());
     }
 
     const std::size_t diff_count = _diff_node_keys.size();
@@ -1582,17 +1453,15 @@ void Nodes::remove_node(NodeNum node_num) {
 }
 
 void Nodes::remove_node(NodeNum node_num, SubmodelId submodel) {
-    const auto idx = get_idx_from_node_num(node_num, submodel);
-    if (!idx.has_value()) {
-        SPDLOG_LOGGER_WARN(pycanha::get_logger(), "Node {} does not exist.",
-                           node_num);
+    Index index = 0;
+    if (!find_node_index(node_num, submodel, index, "Remove")) {
         return;
     }
     const Index diff_count = to_idx(_diff_node_keys.size());
-    if (*idx < diff_count) {
-        remove_ranges(*idx, *idx + 1, 0, 0);
+    if (index < diff_count) {
+        remove_ranges(index, index + 1, 0, 0);
     } else {
-        remove_ranges(0, 0, *idx - diff_count, *idx - diff_count + 1);
+        remove_ranges(0, 0, index - diff_count, index - diff_count + 1);
     }
 }
 
@@ -1732,10 +1601,6 @@ void Nodes::add_node_insert_idx(Node& node, Index insert_idx, NodeKey key) {
         makers_of(node), [insert_idx](auto& made_by, auto maker) {
             made_by.insert(made_by.begin() + insert_idx, maker);
         });
-
-    // TODO: The Sparse Vector for LiteralString is not working properly. FIX
-    // _insert_displace(literals_C, insert_idx, node.get_literal_C());
-    // _insert_displace(literals_C, insert_idx, "NOT IMPLEMENTED");
 
     // The node instance now points to this TNs instance
     node.set_thermal_nodes_parent(_self_pointer);
@@ -1974,8 +1839,7 @@ void reorder_runs(std::vector<Value>& values, std::vector<Value>& scratch,
 
 // A sparse attribute in the new order: where every old index keeps its value,
 // then one pass over the new positions, so the cost is linear.
-template <typename Scalar>
-void reorder_sparse(Eigen::SparseVector<Scalar>& sparse,
+void reorder_sparse(Eigen::SparseVector<double>& sparse,
                     std::span<const Index> new_to_old) {
     if (sparse.nonZeros() == 0) {
         return;
@@ -1984,7 +1848,7 @@ void reorder_sparse(Eigen::SparseVector<Scalar>& sparse,
     for (Index entry = 0; entry < sparse.nonZeros(); ++entry) {
         stored_at[to_sizet(sparse.data().index(entry))] = entry;
     }
-    Eigen::SparseVector<Scalar> reordered(sparse.size());
+    Eigen::SparseVector<double> reordered(sparse.size());
     reordered.reserve(sparse.nonZeros());
     for (Index new_index = 0; new_index < to_idx(new_to_old.size());
          ++new_index) {
@@ -2066,12 +1930,6 @@ void Nodes::reorder_storage(std::span<const NodeKey> keys,
     for (auto* sparse : {&a_vector, &fx_vector, &fy_vector, &fz_vector,
                          &eps_vector, &aph_vector}) {
         reorder_sparse(*sparse, new_to_old);
-    }
-    for (auto* literals :
-         {&literals_C, &literals_qs, &literals_qa, &literals_qe, &literals_qi,
-          &literals_qr, &literals_a, &literals_fx, &literals_fy, &literals_fz,
-          &literals_eps, &literals_aph}) {
-        reorder_sparse(*literals, new_to_old);
     }
 }
 

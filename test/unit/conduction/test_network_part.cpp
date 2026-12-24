@@ -9,6 +9,7 @@
 #include <numbers>
 #include <numeric>
 #include <ranges>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -271,6 +272,44 @@ TEST_CASE("network part: many items give the same network in any order",
     REQUIRE(serial.nodes().C_vector == model.tmm().nodes().C_vector);
 }
 
+TEST_CASE("network part: widely spread node numbers keep their own nodes",
+          "[conduction][network_part]") {
+    // Node numbers too far apart for the flat node index, so the sorted one
+    // is used: a large step, and the two sides in distant ranges.
+    ThermalModel consecutive("consecutive");
+    consecutive.gmm().add(unit_plate("plate", shared_shell(3, 2, 1)));
+    static_cast<void>(consecutive.build_tmm_from_gmm());
+
+    ThermalMesh stepped = shared_shell(3, 2, 1);
+    stepped.set_node1_step(1000);
+    stepped.set_node2_step(1000);
+    ThermalModel spread("spread");
+    spread.gmm().add(unit_plate("plate", stepped));
+    REQUIRE(spread.build_tmm_from_gmm().nodes_created == 6U);
+    for (NodeNum face_pair = 0; face_pair < 6; ++face_pair) {
+        REQUIRE(spread.tmm().nodes().get_C(1 + (1000 * face_pair)) ==
+                consecutive.tmm().nodes().get_C(1 + face_pair));
+    }
+    const PairValues spread_links = couplings(spread.tmm());
+    REQUIRE(spread_links.size() == 7U);
+    for (const auto& [pair, value] : couplings(consecutive.tmm())) {
+        REQUIRE(spread_links.at({1 + (1000 * (pair.first - 1)),
+                                 1 + (1000 * (pair.second - 1))}) == value);
+    }
+
+    ThermalMesh sides = shared_shell(3, 2, 1);
+    sides.set_node2_start(1000000);
+    ThermalModel apart("apart");
+    apart.gmm().add(unit_plate("plate", sides));
+    const TmmBuildReport report = apart.build_tmm_from_gmm();
+    REQUIRE(report.nodes_created == 12U);
+    // Seven in-plane conductors on each side, one through the thickness of
+    // each face pair.
+    REQUIRE(report.conductors_created == 20U);
+    REQUIRE(apart.tmm().nodes().get_C(1000005) ==
+            Catch::Approx(apart.tmm().nodes().get_C(6)));
+}
+
 TEST_CASE("cut items: whole face pairs cut away leave the rest untouched",
           "[conduction][network_part][cut]") {
     // A 4 x 4 plate and a box through its central 2 x 2 face pairs.
@@ -311,6 +350,34 @@ TEST_CASE("cut items: whole face pairs cut away leave the rest untouched",
             std::ranges::find(removed, pair.second) != removed.end();
         REQUIRE(couplings(holed->tmm()).contains(pair) == !touches);
     }
+}
+
+TEST_CASE("cut items: a cut that throws leaves the network as it was",
+          "[conduction][network_part][cut]") {
+    // Two cut plates, so the cuts run on two threads. The cutter is opened
+    // once the group has taken it, which only the cut itself can notice.
+    const auto drill = [](double end_angle) {
+        return Cylinder({0.5, 0.5, -1.0}, {0.5, 0.5, 1.0}, {0.8, 0.5, -1.0},
+                        0.3, 0.0, end_angle);
+    };
+    auto cutter =
+        std::make_shared<GeometryItem>("drill", drill(2.0 * pi), ThermalMesh{});
+    ThermalModel model("model");
+    model.gmm().add(std::make_shared<GeometryGroupCutted>(
+        "cut",
+        std::vector<std::shared_ptr<pycanha::gmm::Geometry>>{
+            unit_plate("low", shared_shell(4, 4, 1)),
+            unit_plate("high", shared_shell(4, 4, 101))},
+        std::vector<std::shared_ptr<GeometryItem>>{cutter}));
+    static_cast<void>(model.build_tmm_from_gmm());
+    const auto capacities = model.tmm().nodes().C_vector;
+    const PairValues links = couplings(model.tmm());
+    REQUIRE(capacities.size() > 0);
+
+    cutter->set_primitive(drill(pi));
+    REQUIRE_THROWS_AS(model.build_tmm_from_gmm(), std::logic_error);
+    REQUIRE(model.tmm().nodes().C_vector == capacities);
+    REQUIRE(couplings(model.tmm()) == links);
 }
 
 TEST_CASE("cut items: a trim leaves whole face pairs untouched",

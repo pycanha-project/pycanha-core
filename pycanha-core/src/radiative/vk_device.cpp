@@ -189,6 +189,30 @@ struct QueueFamilies {
     return picked;
 }
 
+// Limits of a device that runs the kernels, so one with Vulkan 1.3 and
+// acceleration structures: every struct of the chain is filled in.
+void read_limits(DeviceImpl& device) {
+    VkPhysicalDeviceAccelerationStructurePropertiesKHR accel{};
+    accel.sType =
+        VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_PROPERTIES_KHR;
+    VkPhysicalDeviceVulkan13Properties vk13{};
+    vk13.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_PROPERTIES;
+    vk13.pNext = &accel;
+    VkPhysicalDeviceVulkan11Properties vk11{};
+    vk11.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_PROPERTIES;
+    vk11.pNext = &vk13;
+    VkPhysicalDeviceProperties2 props{};
+    props.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
+    props.pNext = &vk11;
+    vkGetPhysicalDeviceProperties2(device.physical_device, &props);
+
+    device.max_buffer_bytes = std::min<std::uint64_t>(
+        {props.properties.limits.maxStorageBufferRange, vk13.maxBufferSize,
+         vk11.maxMemoryAllocationSize});
+    device.scratch_alignment = std::max<std::uint64_t>(
+        accel.minAccelerationStructureScratchOffsetAlignment, 1);
+}
+
 }  // namespace
 
 VkInstance shared_instance() {
@@ -262,6 +286,7 @@ DeviceImpl::DeviceImpl(const PhysicalDeviceCheck& picked)
       physical_device(picked.physical_device),
       has_memory_budget(picked.has_memory_budget),
       max_dispatch_emitters(picked.max_dispatch_emitters) {
+    read_limits(*this);
     const QueueFamilies families = pick_queue_families(physical_device);
     compute_family = families.compute;
     transfer_family = families.dedicated_transfer;
@@ -395,6 +420,10 @@ std::uint64_t DeviceImpl::memory_budget() const {
 
 std::uint32_t max_dispatch_emitters(const Device& device) {
     return device.impl().max_dispatch_emitters;
+}
+
+std::uint64_t max_buffer_bytes(const Device& device) {
+    return device.impl().max_buffer_bytes;
 }
 
 void lower_max_dispatch_emitters(Device& device, std::uint32_t limit) {
