@@ -522,8 +522,9 @@ TEST_CASE("single inserts keep their sources through a structural change",
         const std::vector<NodeNum> second{1004, 7};
         const std::vector<double> values{1.0, 1.0};
         static_cast<void>(couplings.add_couplings(first, second, values));
-        inserts.expected.try_emplace(ordered(3, 1004), Origin::user);
-        inserts.expected.try_emplace(ordered(1, 7), Origin::user);
+        // Either pair may be stored already: the user overwrites it.
+        inserts.expected.insert_or_assign(ordered(3, 1004), Origin::user);
+        inserts.expected.insert_or_assign(ordered(1, 7), Origin::user);
         REQUIRE(sources_by_pair(couplings) == inserts.expected);
     }
     SECTION("a node removal") {

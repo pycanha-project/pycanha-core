@@ -1,12 +1,12 @@
 #include <spdlog/common.h>
 
 #include <Eigen/Core>
-#include <bit>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_message.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/matchers/catch_matchers.hpp>
+#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <cstddef>
-#include <cstdint>
 #include <memory>
 #include <random>
 #include <span>
@@ -124,7 +124,10 @@ struct EditModel {
 };
 
 // Applies the program as edited, then a full compile of the same formula
-// list from the same values: both must write the same bits.
+// list from the same values: both must write the same values. The last bits
+// may differ: a compile turns a number that all the formulas of a run share
+// into one operation (x / 1000 becomes x * 0.001), and a formula added after
+// it keeps its own number and divides.
 void require_full_compile_values(EditModel& model) {
     REQUIRE(model.formulas.is_compiled_current());
     const auto start = model.state();
@@ -137,10 +140,9 @@ void require_full_compile_values(EditModel& model) {
     const auto full = model.state();
     REQUIRE(edited.size() == full.size());
     for (std::size_t value = 0U; value < full.size(); ++value) {
-        INFO("value " << value << ": " << edited[value] << " against "
-                      << full[value]);
-        REQUIRE(std::bit_cast<std::uint64_t>(edited[value]) ==
-                std::bit_cast<std::uint64_t>(full[value]));
+        INFO("value " << value);
+        REQUIRE_THAT(edited[value],
+                     Catch::Matchers::WithinRel(full[value], 1e-13));
     }
 }
 
