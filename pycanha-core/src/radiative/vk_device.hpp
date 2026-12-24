@@ -84,6 +84,13 @@ class DeviceImpl {
     // only guarantees maxComputeWorkGroupCount[1] >= 65535 (NVIDIA reports
     // exactly that), so longer emitter lists go out in batches of this size.
     std::uint32_t max_dispatch_emitters = 0;
+    // Largest buffer the device lets a kernel use: the smallest of its limits
+    // on a storage buffer, a buffer and one memory allocation. Drivers may
+    // accept a larger one and trace into only part of it, with no error.
+    std::uint64_t max_buffer_bytes = 0;
+    // Alignment that the address of the scratch memory of an
+    // acceleration-structure build must have.
+    std::uint64_t scratch_alignment = 1;
 };
 
 }  // namespace pycanha::radiative::detail

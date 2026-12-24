@@ -1,24 +1,29 @@
 #include "vk_accum.hpp"
 
+#include <spdlog/spdlog.h>
+
 #include <algorithm>
 #include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <numeric>
 #include <span>
 #include <stdexcept>
 #include <vector>
 
 #include "exchange_assemble.hpp"
 #include "pair_walk.hpp"
+#include "pycanha-core/radiative/accumulators.hpp"
 #include "pycanha-core/radiative/materials.hpp"
 #include "pycanha-core/radiative/results.hpp"
 #include "pycanha-core/radiative/scene.hpp"
 #include "pycanha-core/radiative/settings.hpp"
+#include "pycanha-core/utils/logger.hpp"
+#include "sunlit_area.hpp"
 #include "vf_assemble.hpp"
 #include "vk_device.hpp"
 #include "vk_scene.hpp"
+#include "vk_test_hooks.hpp"
 
 namespace pycanha::radiative::detail {
 
@@ -53,19 +58,47 @@ constexpr auto accum_usage =
 constexpr auto readback_usage =
     static_cast<VkBufferUsageFlags>(VK_BUFFER_USAGE_TRANSFER_DST_BIT);
 
+// The layout as the device can hold it. The cells are bound to a kernel as one
+// buffer, so rows beyond the device's limit are traced in blocks, whatever the
+// layout asked for: both layouts give the same result to the bit.
+[[nodiscard]] AccumConfig fit_to_device(const SceneImpl& scene,
+                                        AccumConfig config,
+                                        std::uint64_t cell_bytes) {
+    const std::uint64_t faces = scene.num_faces();
+    const bool tiled = config.layout == AccumLayout::Tiled;
+    if (tiled && config.tile_rows == 0) {
+        throw std::invalid_argument(
+            "pycanha::radiative: the Tiled layout needs tile_rows > 0");
+    }
+    const std::uint64_t rows =
+        tiled ? std::min<std::uint64_t>(config.tile_rows, faces) : faces;
+    const std::uint64_t row_bytes = matrix_columns(faces) * cell_bytes;
+    const std::uint64_t limit = scene.device().max_buffer_bytes;
+    if (rows * row_bytes <= limit) {
+        config.tile_rows = tiled ? static_cast<std::uint32_t>(rows) : 0U;
+        return config;
+    }
+    // 512 MiB: larger blocks trace no faster, and a block is held twice, on
+    // the device and on the host.
+    constexpr std::uint64_t block_bytes = std::uint64_t{512} << 20U;
+    config.layout = AccumLayout::Tiled;
+    config.tile_rows = static_cast<std::uint32_t>(
+        std::max<std::uint64_t>(std::min(limit, block_bytes) / row_bytes, 1));
+    SPDLOG_LOGGER_INFO(pycanha::get_logger(),
+                       "radiative: {} x {} cells do not fit in one buffer of "
+                       "the device ({} MiB); traced in blocks of {} faces",
+                       rows, faces, limit >> 20U, config.tile_rows);
+    return config;
+}
+
 }  // namespace
 
 VfAccumImpl::VfAccumImpl(SceneImpl& scene, const AccumConfig& config)
-    : _scene(scene), _config(config) {
+    : _scene(scene),
+      _config(fit_to_device(scene, config, sizeof(std::uint32_t))) {
     const std::uint64_t faces = _scene.num_faces();
     std::uint64_t buffer_rows = faces;
     if (_config.layout == AccumLayout::Tiled) {
-        if (_config.tile_rows == 0) {
-            throw std::invalid_argument(
-                "pycanha::radiative: the Tiled layout needs tile_rows > 0");
-        }
-        _config.tile_rows = static_cast<std::uint32_t>(
-            std::min<std::uint64_t>(_config.tile_rows, faces));
         buffer_rows = _config.tile_rows;
         _host_rows.resize(faces);
     }
@@ -147,16 +180,12 @@ VfResult VfAccumImpl::build_result() const {
 
 ExchangeAccumImpl::ExchangeAccumImpl(SceneImpl& scene, Band band,
                                      const AccumConfig& config)
-    : _scene(scene), _band(band), _config(config) {
+    : _scene(scene),
+      _band(band),
+      _config(fit_to_device(scene, config, sizeof(std::uint64_t))) {
     const std::uint64_t faces = _scene.num_faces();
     std::uint64_t buffer_rows = faces;
     if (_config.layout == AccumLayout::Tiled) {
-        if (_config.tile_rows == 0) {
-            throw std::invalid_argument(
-                "pycanha::radiative: the Tiled layout needs tile_rows > 0");
-        }
-        _config.tile_rows = static_cast<std::uint32_t>(
-            std::min<std::uint64_t>(_config.tile_rows, faces));
         buffer_rows = _config.tile_rows;
         _host_rows.resize(faces);
     }
@@ -262,7 +291,9 @@ std::uint64_t ExchangeAccumImpl::conservation_error() const {
     return exchange_conservation_error(cells(), _rays_per_row, _fp_scale);
 }
 
-SolarAccumImpl::SolarAccumImpl(SceneImpl& scene) : _scene(scene) {
+SolarAccumImpl::SolarAccumImpl(SceneImpl& scene)
+    : _scene(scene),
+      _sunlit(sunlit_area(scene.face_areas(), scene.default_emitters())) {
     const std::uint64_t faces = _scene.num_faces();
     const VkDeviceSize cell_bytes = faces * sizeof(std::uint64_t);
     _direct = _scene.create_buffer(cell_bytes, accum_usage,
@@ -273,18 +304,8 @@ SolarAccumImpl::SolarAccumImpl(SceneImpl& scene) : _scene(scene) {
                                             BufferMemory::HostReadback);
     _total_readback = _scene.create_buffer(cell_bytes, readback_usage,
                                            BufferMemory::HostReadback);
-    const std::span<const double> areas = _scene.face_areas();
-    // A sun sample carries at most cos * A of the face it is drawn on, and
-    // only the default emitters draw samples (a planet's faces never do), so
-    // their area bounds every cell. A planet's area here drove the
-    // fixed-point scale to 1: one deposit unit per square metre, and every
-    // lit face got S A whatever its angle to the sun.
-    const std::span<const std::uint32_t> emitters = _scene.default_emitters();
-    const double total_area = std::accumulate(
-        emitters.begin(), emitters.end(), 0.0,
-        [areas](double sum, std::uint32_t face) { return sum + areas[face]; });
     _area_units = std::max<std::uint64_t>(
-        1, static_cast<std::uint64_t>(std::ceil(total_area)));
+        1, static_cast<std::uint64_t>(std::ceil(_sunlit.total)));
     reset();
 }
 
@@ -328,6 +349,7 @@ SolarAccumImpl::BatchSetup SolarAccumImpl::prepare_batch(
     }
     if (_fp_scale <= 0.0) {
         _fp_scale = select_fp_scale(rays_per_face * _area_units);
+        warn_if_coarse(_sunlit, _fp_scale);
     }
     if ((_rays_per_face + rays_per_face) * _area_units >
         max_cumulative_rays(_fp_scale)) {
@@ -407,6 +429,12 @@ SolarResult SolarAccumImpl::build_result() const {
                            : 0.0;
     result.stats.max_stderr = stderr_max;
     return result;
+}
+
+std::uint32_t device_rows(ExchangeAccumulator& accumulator) {
+    const ExchangeAccumImpl& impl = accumulator.impl();
+    return impl.layout() == AccumLayout::Tiled ? impl.tile_rows()
+                                               : impl.scene().num_faces();
 }
 
 }  // namespace pycanha::radiative::detail

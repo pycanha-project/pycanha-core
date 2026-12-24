@@ -176,6 +176,11 @@ class SceneImpl {
     };
 
     [[nodiscard]] VkDeviceAddress buffer_address(const GpuBuffer& buffer) const;
+    // Scratch memory for acceleration-structure builds of up to `size` bytes,
+    // and the address in it that a build uses.
+    [[nodiscard]] GpuBuffer create_scratch(VkDeviceSize size);
+    [[nodiscard]] VkDeviceAddress scratch_address(
+        const GpuBuffer& scratch) const;
     // Records commands into a one-shot command buffer, submits on the
     // compute queue and waits for completion.
     template <class Record>
