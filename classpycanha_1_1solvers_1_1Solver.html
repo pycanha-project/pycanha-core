@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -107,7 +107,7 @@ Inheritance diagram for pycanha::solvers::Solver:</div>
 <div class="dynheader">
 Collaboration diagram for pycanha::solvers::Solver:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver__coll__graph.svg" width="1678" height="648"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver__coll__graph.svg" width="1684" height="686"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -148,11 +148,13 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>unset</b> (std::strin
 <tr class="memitem:a343294e3378271346de54646cd7a615b" id="r_a343294e3378271346de54646cd7a615b"><td class="memItemLeft" align="right" valign="top"><a id="a343294e3378271346de54646cd7a615b" name="a343294e3378271346de54646cd7a615b"></a>
 <a class="el" href="structpycanha_1_1solvers_1_1ResolvedSettings.html">ResolvedSettings</a>&#160;</td><td class="memItemRight" valign="bottom"><b>resolved_settings</b> () const</td></tr>
 <tr class="memdesc:a343294e3378271346de54646cd7a615b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The settings resolved for the current model, as initialize() would. <br /></td></tr>
-<tr class="memitem:acaf1558e6178ff0e2fe89e629e4edcd4" id="r_acaf1558e6178ff0e2fe89e629e4edcd4"><td class="memItemLeft" align="right" valign="top"><a id="acaf1558e6178ff0e2fe89e629e4edcd4" name="acaf1558e6178ff0e2fe89e629e4edcd4"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>initialized</b> () const noexcept</td></tr>
+<tr class="memitem:ab26886fe8a7832139df1568cf9149121" id="r_ab26886fe8a7832139df1568cf9149121"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab26886fe8a7832139df1568cf9149121">is_initialized</a> () const noexcept</td></tr>
 <tr class="memitem:a2a5ccf391e6a0e27bce371c50f71b344" id="r_a2a5ccf391e6a0e27bce371c50f71b344"><td class="memItemLeft" align="right" valign="top"><a id="a2a5ccf391e6a0e27bce371c50f71b344" name="a2a5ccf391e6a0e27bce371c50f71b344"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>converged</b> () const noexcept</td></tr>
 <tr class="memdesc:a2a5ccf391e6a0e27bce371c50f71b344"><td class="mdescLeft">&#160;</td><td class="mdescRight">The last solve() converged in every iteration loop. <br /></td></tr>
+<tr class="memitem:a1b475096ca560a37b59828e0bc712750" id="r_a1b475096ca560a37b59828e0bc712750"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b475096ca560a37b59828e0bc712750">set_retracer</a> (std::shared_ptr&lt; <a class="el" href="classpycanha_1_1solvers_1_1Retracer.html">Retracer</a> &gt; retracer)</td></tr>
+<tr class="memitem:a35ab57e02bdd0ce62a66f1fa3aa6ab0c" id="r_a35ab57e02bdd0ce62a66f1fa3aa6ab0c"><td class="memItemLeft" align="right" valign="top"><a id="a35ab57e02bdd0ce62a66f1fa3aa6ab0c" name="a35ab57e02bdd0ce62a66f1fa3aa6ab0c"></a>
+const std::shared_ptr&lt; <a class="el" href="classpycanha_1_1solvers_1_1Retracer.html">Retracer</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>retracer</b> () const noexcept</td></tr>
 <tr class="memitem:aec1fb71566f3a274907eb59166ff9c58" id="r_aec1fb71566f3a274907eb59166ff9c58"><td class="memItemLeft" align="right" valign="top"><a id="aec1fb71566f3a274907eb59166ff9c58" name="aec1fb71566f3a274907eb59166ff9c58"></a>
 const <a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html">SolverReport</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>report</b> () const noexcept</td></tr>
 <tr class="memdesc:aec1fb71566f3a274907eb59166ff9c58"><td class="mdescLeft">&#160;</td><td class="mdescRight">What the last solve() did; initialize() clears it. <br /></td></tr>
@@ -175,12 +177,14 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:abdebc1a9356107e3f09da9a772ad91aa" id="r_abdebc1a9356107e3f09da9a772ad91aa"><td class="memItemLeft" align="right" valign="top"><a id="abdebc1a9356107e3f09da9a772ad91aa" name="abdebc1a9356107e3f09da9a772ad91aa"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>Solver</b> (std::shared_ptr&lt; <a class="el" href="classpycanha_1_1ThermalMathematicalModel.html">ThermalMathematicalModel</a> &gt; tmm_shptr, SolverType type)</td></tr>
 <tr class="memitem:ac9bf674b85aadb0c3a75538bf58d619f" id="r_ac9bf674b85aadb0c3a75538bf58d619f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac9bf674b85aadb0c3a75538bf58d619f">initialize_common</a> (bool log_warnings=true)</td></tr>
+<tr class="memitem:ac19d58be9ad4353d6fd386f8c56a2544" id="r_ac19d58be9ad4353d6fd386f8c56a2544"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac19d58be9ad4353d6fd386f8c56a2544">compile_formulas</a> ()</td></tr>
 <tr class="memitem:a6e2b2065b9112de2c69d0454c3dd8214" id="r_a6e2b2065b9112de2c69d0454c3dd8214"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e2b2065b9112de2c69d0454c3dd8214">prepare</a> (bool log_warnings)=0</td></tr>
 <tr class="memitem:a8b54474db691160124bbe21955103bbf" id="r_a8b54474db691160124bbe21955103bbf"><td class="memItemLeft" align="right" valign="top">virtual <a class="el" href="structpycanha_1_1solvers_1_1SolverMemory.html">SolverMemory</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8b54474db691160124bbe21955103bbf">memory_now</a> () const =0</td></tr>
 <tr class="memdesc:a8b54474db691160124bbe21955103bbf"><td class="mdescLeft">&#160;</td><td class="mdescRight">The memory of what <a class="el" href="#a6e2b2065b9112de2c69d0454c3dd8214">prepare()</a> and initialize() built.  <br /></td></tr>
 <tr class="memitem:a83cd53b868d0a2b57c5d8e7943d80bed" id="r_a83cd53b868d0a2b57c5d8e7943d80bed"><td class="memItemLeft" align="right" valign="top"><a id="a83cd53b868d0a2b57c5d8e7943d80bed" name="a83cd53b868d0a2b57c5d8e7943d80bed"></a>
 std::int64_t&#160;</td><td class="memItemRight" valign="bottom"><b>common_bytes</b> () const noexcept</td></tr>
 <tr class="memdesc:a83cd53b868d0a2b57c5d8e7943d80bed"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bytes of the vectors every solver sizes in <a class="el" href="#ac9bf674b85aadb0c3a75538bf58d619f">initialize_common()</a>. <br /></td></tr>
+<tr class="memitem:a290aaaf1e76e62bddb91e2a696d33a89" id="r_a290aaaf1e76e62bddb91e2a696d33a89"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a290aaaf1e76e62bddb91e2a696d33a89">sum_loads</a> ()</td></tr>
 <tr class="memitem:a9cd3394352c4649d16d588edcf8da237" id="r_a9cd3394352c4649d16d588edcf8da237"><td class="memItemLeft" align="right" valign="top"><a id="a9cd3394352c4649d16d588edcf8da237" name="a9cd3394352c4649d16d588edcf8da237"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>mark_prepared</b> ()</td></tr>
 <tr class="memitem:a7de5206ebac46d416dd99b00336bd344" id="r_a7de5206ebac46d416dd99b00336bd344"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7de5206ebac46d416dd99b00336bd344">preparation_matches</a> () const</td></tr>
@@ -209,8 +213,29 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>callback_transient_ti
 void&#160;</td><td class="memItemRight" valign="bottom"><b>callback_transient_after_timestep</b> ()</td></tr>
 <tr class="memitem:a4e145e40a536f9ad34533a9209fdcca3" id="r_a4e145e40a536f9ad34533a9209fdcca3"><td class="memItemLeft" align="right" valign="top"><a id="a4e145e40a536f9ad34533a9209fdcca3" name="a4e145e40a536f9ad34533a9209fdcca3"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>check_model_unchanged</b> (std::string_view callback={}) const</td></tr>
+<tr class="memitem:a6bf4baf91ba95f6249e9c64c2aaa2a5e" id="r_a6bf4baf91ba95f6249e9c64c2aaa2a5e"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6bf4baf91ba95f6249e9c64c2aaa2a5e">fits_model</a> () const noexcept</td></tr>
+<tr class="memitem:ac24e587b7116ae09a9de4c21e8be934e" id="r_ac24e587b7116ae09a9de4c21e8be934e"><td class="memItemLeft" align="right" valign="top"><a id="ac24e587b7116ae09a9de4c21e8be934e" name="ac24e587b7116ae09a9de4c21e8be934e"></a>
+const <a class="el" href="structpycanha_1_1ModelStatus.html">ModelStatus</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>initialized_status</b> () const noexcept</td></tr>
+<tr class="memdesc:ac24e587b7116ae09a9de4c21e8be934e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The model's status when initialize() last ran. <br /></td></tr>
+<tr class="memitem:a77d8b72368d26550ce9f33a500b28c5d" id="r_a77d8b72368d26550ce9f33a500b28c5d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a77d8b72368d26550ce9f33a500b28c5d">apply_formulas</a> ()</td></tr>
 <tr class="memitem:ab1c2a1ba3dc5fe62782f463538b75cf9" id="r_ab1c2a1ba3dc5fe62782f463538b75cf9"><td class="memItemLeft" align="right" valign="top"><a id="ab1c2a1ba3dc5fe62782f463538b75cf9" name="ab1c2a1ba3dc5fe62782f463538b75cf9"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>temperature_convergence_check</b> ()</td></tr>
+<tr class="memitem:a10142d9de519527546d658247e3b24bf" id="r_a10142d9de519527546d658247e3b24bf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a10142d9de519527546d658247e3b24bf">begin_relaxation</a> ()</td></tr>
+<tr class="memitem:acde06395f365df19c606c92565770f15" id="r_acde06395f365df19c606c92565770f15"><td class="memItemLeft" align="right" valign="top"><a id="acde06395f365df19c606c92565770f15" name="acde06395f365df19c606c92565770f15"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>begin_relaxation_loop</b> () noexcept</td></tr>
+<tr class="memdesc:acde06395f365df19c606c92565770f15"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts an iteration loop: the steady state, or one time step. <br /></td></tr>
+<tr class="memitem:ae7350350b13676a6affea60dfca4c589" id="r_ae7350350b13676a6affea60dfca4c589"><td class="memItemLeft" align="right" valign="top"><a id="ae7350350b13676a6affea60dfca4c589" name="ae7350350b13676a6affea60dfca4c589"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>size_relaxation</b> ()</td></tr>
+<tr class="memdesc:ae7350350b13676a6affea60dfca4c589"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sizes the vectors of the adaptive relaxation for relaxation_mode. <br /></td></tr>
+<tr class="memitem:a58f72d7445de60f89fc66ebd08c521f4" id="r_a58f72d7445de60f89fc66ebd08c521f4"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a58f72d7445de60f89fc66ebd08c521f4">relaxation_factor</a> (bool whole)</td></tr>
+<tr class="memitem:a34eb5ad8cf848bef94703a9c81ef181b" id="r_a34eb5ad8cf848bef94703a9c81ef181b"><td class="memItemLeft" align="right" valign="top"><a id="a34eb5ad8cf848bef94703a9c81ef181b" name="a34eb5ad8cf848bef94703a9c81ef181b"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>begin_retracer</b> ()</td></tr>
+<tr class="memdesc:a34eb5ad8cf848bef94703a9c81ef181b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The retracer's begin_solve(), when there is one. <br /></td></tr>
+<tr class="memitem:a8939fe0443eacd11906b7ab9140cdae1" id="r_a8939fe0443eacd11906b7ab9140cdae1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8939fe0443eacd11906b7ab9140cdae1">retracer_accepts</a> () const</td></tr>
+<tr class="memitem:acec10a95a58a0b52104be2f03bc92cc1" id="r_acec10a95a58a0b52104be2f03bc92cc1"><td class="memItemLeft" align="right" valign="top"><a id="acec10a95a58a0b52104be2f03bc92cc1" name="acec10a95a58a0b52104be2f03bc92cc1"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>record_retracer</b> ()</td></tr>
+<tr class="memdesc:acec10a95a58a0b52104be2f03bc92cc1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies the retracer's counters into the report. <br /></td></tr>
+<tr class="memitem:ab35cb531ef04c9bbf667cd1748b94e53" id="r_ab35cb531ef04c9bbf667cd1748b94e53"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab35cb531ef04c9bbf667cd1748b94e53">end_retracer</a> ()</td></tr>
 <tr class="memitem:a38f1032bae06f0561241b9b15052cba7" id="r_a38f1032bae06f0561241b9b15052cba7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38f1032bae06f0561241b9b15052cba7">has_radiation</a> () const noexcept</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
@@ -225,18 +250,18 @@ std::shared_ptr&lt; <a class="el" href="classpycanha_1_1ThermalMathematicalModel
 <a class="el" href="classpycanha_1_1CouplingMatrices.html">CouplingMatrices</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>ltcs</b></td></tr>
 <tr class="memitem:a61e4fee37dcf4d589b2d10d8f3a90142" id="r_a61e4fee37dcf4d589b2d10d8f3a90142"><td class="memItemLeft" align="right" valign="top"><a id="a61e4fee37dcf4d589b2d10d8f3a90142" name="a61e4fee37dcf4d589b2d10d8f3a90142"></a>
 <a class="el" href="classpycanha_1_1CouplingMatrices.html">CouplingMatrices</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>rtcs</b></td></tr>
-<tr class="memitem:aa7292bc36ca0ef35fbdf3b3540db3ed0" id="r_aa7292bc36ca0ef35fbdf3b3540db3ed0"><td class="memItemLeft" align="right" valign="top"><a id="aa7292bc36ca0ef35fbdf3b3540db3ed0" name="aa7292bc36ca0ef35fbdf3b3540db3ed0"></a>
-SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KLdd</b></td></tr>
-<tr class="memitem:a555cc8e370b53a3e19f8f6269a65016a" id="r_a555cc8e370b53a3e19f8f6269a65016a"><td class="memItemLeft" align="right" valign="top"><a id="a555cc8e370b53a3e19f8f6269a65016a" name="a555cc8e370b53a3e19f8f6269a65016a"></a>
-SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KLdb</b></td></tr>
-<tr class="memitem:a819321ca21ea8fe8984a1412f88f4376" id="r_a819321ca21ea8fe8984a1412f88f4376"><td class="memItemLeft" align="right" valign="top"><a id="a819321ca21ea8fe8984a1412f88f4376" name="a819321ca21ea8fe8984a1412f88f4376"></a>
-SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KLbb</b></td></tr>
-<tr class="memitem:ae490fb0c32baf7f02ec19dabc771f45a" id="r_ae490fb0c32baf7f02ec19dabc771f45a"><td class="memItemLeft" align="right" valign="top"><a id="ae490fb0c32baf7f02ec19dabc771f45a" name="ae490fb0c32baf7f02ec19dabc771f45a"></a>
-SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KRdd</b></td></tr>
-<tr class="memitem:a8e323e46cf18d553cda777f2a5637526" id="r_a8e323e46cf18d553cda777f2a5637526"><td class="memItemLeft" align="right" valign="top"><a id="a8e323e46cf18d553cda777f2a5637526" name="a8e323e46cf18d553cda777f2a5637526"></a>
-SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KRdb</b></td></tr>
-<tr class="memitem:a9ed90c148a528bd1c515217f5697fd68" id="r_a9ed90c148a528bd1c515217f5697fd68"><td class="memItemLeft" align="right" valign="top"><a id="a9ed90c148a528bd1c515217f5697fd68" name="a9ed90c148a528bd1c515217f5697fd68"></a>
-SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KRbb</b></td></tr>
+<tr class="memitem:a332367df5f081c2cd293c0824af2b3e9" id="r_a332367df5f081c2cd293c0824af2b3e9"><td class="memItemLeft" align="right" valign="top"><a id="a332367df5f081c2cd293c0824af2b3e9" name="a332367df5f081c2cd293c0824af2b3e9"></a>
+const SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KLdd</b></td></tr>
+<tr class="memitem:ab6f4afd8cabf3cf928f0ec6765c90530" id="r_ab6f4afd8cabf3cf928f0ec6765c90530"><td class="memItemLeft" align="right" valign="top"><a id="ab6f4afd8cabf3cf928f0ec6765c90530" name="ab6f4afd8cabf3cf928f0ec6765c90530"></a>
+const SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KLdb</b></td></tr>
+<tr class="memitem:a6a93cabcf6ad7737bdb22707c82f1eb2" id="r_a6a93cabcf6ad7737bdb22707c82f1eb2"><td class="memItemLeft" align="right" valign="top"><a id="a6a93cabcf6ad7737bdb22707c82f1eb2" name="a6a93cabcf6ad7737bdb22707c82f1eb2"></a>
+const SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KLbb</b></td></tr>
+<tr class="memitem:aad088aca073ba329d870734425a07195" id="r_aad088aca073ba329d870734425a07195"><td class="memItemLeft" align="right" valign="top"><a id="aad088aca073ba329d870734425a07195" name="aad088aca073ba329d870734425a07195"></a>
+const SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KRdd</b></td></tr>
+<tr class="memitem:a3b1d26df4d9ac9159e35f28c9fd52792" id="r_a3b1d26df4d9ac9159e35f28c9fd52792"><td class="memItemLeft" align="right" valign="top"><a id="a3b1d26df4d9ac9159e35f28c9fd52792" name="a3b1d26df4d9ac9159e35f28c9fd52792"></a>
+const SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KRdb</b></td></tr>
+<tr class="memitem:a22d3dc28d5610fc193d1d06ada73795c" id="r_a22d3dc28d5610fc193d1d06ada73795c"><td class="memItemLeft" align="right" valign="top"><a id="a22d3dc28d5610fc193d1d06ada73795c" name="a22d3dc28d5610fc193d1d06ada73795c"></a>
+const SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KRbb</b></td></tr>
 <tr class="memitem:ac7c8708159d01a16d308437f82bac4ca" id="r_ac7c8708159d01a16d308437f82bac4ca"><td class="memItemLeft" align="right" valign="top"><a id="ac7c8708159d01a16d308437f82bac4ca" name="ac7c8708159d01a16d308437f82bac4ca"></a>
 WrappVectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>T</b></td></tr>
 <tr class="memitem:aa12ac94ddf3f55826d1bdd4d5eb054fb" id="r_aa12ac94ddf3f55826d1bdd4d5eb054fb"><td class="memItemLeft" align="right" valign="top"><a id="aa12ac94ddf3f55826d1bdd4d5eb054fb" name="aa12ac94ddf3f55826d1bdd4d5eb054fb"></a>
@@ -253,16 +278,16 @@ WrappVectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>C</b></td></
 WrappVectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>Cd</b></td></tr>
 <tr class="memitem:a2b208110c731c59b67d85d92a9614395" id="r_a2b208110c731c59b67d85d92a9614395"><td class="memItemLeft" align="right" valign="top"><a id="a2b208110c731c59b67d85d92a9614395" name="a2b208110c731c59b67d85d92a9614395"></a>
 WrappVectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>Cb</b></td></tr>
-<tr class="memitem:a927a8eb3caacaab480ca3af372ca5a02" id="r_a927a8eb3caacaab480ca3af372ca5a02"><td class="memItemLeft" align="right" valign="top"><a id="a927a8eb3caacaab480ca3af372ca5a02" name="a927a8eb3caacaab480ca3af372ca5a02"></a>
-const SpVec &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QI_sp</b></td></tr>
-<tr class="memitem:a3f10ecaf27c1b3c6cbe78f9890ce7c59" id="r_a3f10ecaf27c1b3c6cbe78f9890ce7c59"><td class="memItemLeft" align="right" valign="top"><a id="a3f10ecaf27c1b3c6cbe78f9890ce7c59" name="a3f10ecaf27c1b3c6cbe78f9890ce7c59"></a>
-const SpVec &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QS_sp</b></td></tr>
-<tr class="memitem:a0e57fb1b0e7572bf7ad96cefdf82f205" id="r_a0e57fb1b0e7572bf7ad96cefdf82f205"><td class="memItemLeft" align="right" valign="top"><a id="a0e57fb1b0e7572bf7ad96cefdf82f205" name="a0e57fb1b0e7572bf7ad96cefdf82f205"></a>
-const SpVec &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QA_sp</b></td></tr>
-<tr class="memitem:acf8fa0ffd1e5065d874426cc339f6eaa" id="r_acf8fa0ffd1e5065d874426cc339f6eaa"><td class="memItemLeft" align="right" valign="top"><a id="acf8fa0ffd1e5065d874426cc339f6eaa" name="acf8fa0ffd1e5065d874426cc339f6eaa"></a>
-const SpVec &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QE_sp</b></td></tr>
-<tr class="memitem:a3227d9fe104b9ba1be059755b5570f63" id="r_a3227d9fe104b9ba1be059755b5570f63"><td class="memItemLeft" align="right" valign="top"><a id="a3227d9fe104b9ba1be059755b5570f63" name="a3227d9fe104b9ba1be059755b5570f63"></a>
-const SpVec &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QR_sp</b></td></tr>
+<tr class="memitem:a3768de820eeeb7921e0fe44bb7961f3b" id="r_a3768de820eeeb7921e0fe44bb7961f3b"><td class="memItemLeft" align="right" valign="top"><a id="a3768de820eeeb7921e0fe44bb7961f3b" name="a3768de820eeeb7921e0fe44bb7961f3b"></a>
+const std::vector&lt; double &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QI_load</b></td></tr>
+<tr class="memitem:a310e4c04cffddc970d8a7d36429a14fd" id="r_a310e4c04cffddc970d8a7d36429a14fd"><td class="memItemLeft" align="right" valign="top"><a id="a310e4c04cffddc970d8a7d36429a14fd" name="a310e4c04cffddc970d8a7d36429a14fd"></a>
+const std::vector&lt; double &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QS_load</b></td></tr>
+<tr class="memitem:a2dabc31ae674c767f3646d1129a3305b" id="r_a2dabc31ae674c767f3646d1129a3305b"><td class="memItemLeft" align="right" valign="top"><a id="a2dabc31ae674c767f3646d1129a3305b" name="a2dabc31ae674c767f3646d1129a3305b"></a>
+const std::vector&lt; double &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QA_load</b></td></tr>
+<tr class="memitem:a5222bf37d50e52a8e8b8c318494e9a1d" id="r_a5222bf37d50e52a8e8b8c318494e9a1d"><td class="memItemLeft" align="right" valign="top"><a id="a5222bf37d50e52a8e8b8c318494e9a1d" name="a5222bf37d50e52a8e8b8c318494e9a1d"></a>
+const std::vector&lt; double &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QE_load</b></td></tr>
+<tr class="memitem:a3fed5ca9d67053fe5d6ea9fe47d77403" id="r_a3fed5ca9d67053fe5d6ea9fe47d77403"><td class="memItemLeft" align="right" valign="top"><a id="a3fed5ca9d67053fe5d6ea9fe47d77403" name="a3fed5ca9d67053fe5d6ea9fe47d77403"></a>
+const std::vector&lt; double &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QR_load</b></td></tr>
 <tr class="memitem:af356ce887d8508a786d8bba7c62e5405" id="r_af356ce887d8508a786d8bba7c62e5405"><td class="memItemLeft" align="right" valign="top"><a id="af356ce887d8508a786d8bba7c62e5405" name="af356ce887d8508a786d8bba7c62e5405"></a>
 VectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>Q</b></td></tr>
 <tr class="memitem:a053efe766f271286f334b305b0c3ea12" id="r_a053efe766f271286f334b305b0c3ea12"><td class="memItemLeft" align="right" valign="top"><a id="a053efe766f271286f334b305b0c3ea12" name="a053efe766f271286f334b305b0c3ea12"></a>
@@ -286,6 +311,8 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>_initialized</b> = fa
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>_converged</b> = false</td></tr>
 <tr class="memitem:adafd036365daf4d510ba7dd5421217dd" id="r_adafd036365daf4d510ba7dd5421217dd"><td class="memItemLeft" align="right" valign="top"><a id="adafd036365daf4d510ba7dd5421217dd" name="adafd036365daf4d510ba7dd5421217dd"></a>
 <a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html">SolverReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>_report</b></td></tr>
+<tr class="memitem:aef67ed595cc1cb6e5cd616f87e7bd802" id="r_aef67ed595cc1cb6e5cd616f87e7bd802"><td class="memItemLeft" align="right" valign="top"><a id="aef67ed595cc1cb6e5cd616f87e7bd802" name="aef67ed595cc1cb6e5cd616f87e7bd802"></a>
+std::shared_ptr&lt; <a class="el" href="classpycanha_1_1solvers_1_1Retracer.html">Retracer</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_retracer</b></td></tr>
 <tr class="memitem:a0057472d6c27c5bb13275a7dc8915fce" id="r_a0057472d6c27c5bb13275a7dc8915fce"><td class="memItemLeft" align="right" valign="top"><a id="a0057472d6c27c5bb13275a7dc8915fce" name="a0057472d6c27c5bb13275a7dc8915fce"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>_prepared</b> = false</td></tr>
 </table><table class="memberdecls">
@@ -295,6 +322,8 @@ Private Member Functions</h2></td></tr>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>prepare_formulas_for_execution</b> ()</td></tr>
 <tr class="memitem:a97e2b8f628481fcd5e878df165709470" id="r_a97e2b8f628481fcd5e878df165709470"><td class="memItemLeft" align="right" valign="top"><a id="a97e2b8f628481fcd5e878df165709470" name="a97e2b8f628481fcd5e878df165709470"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>release_formulas_after_execution</b> () noexcept</td></tr>
+<tr class="memitem:afd6777afbbeddeeff5d239d5bde335b7" id="r_afd6777afbbeddeeff5d239d5bde335b7"><td class="memItemLeft" align="right" valign="top"><a id="afd6777afbbeddeeff5d239d5bde335b7" name="afd6777afbbeddeeff5d239d5bde335b7"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>report_table_ranges</b> ()</td></tr>
 <tr class="memitem:a5783ef14b68300a49b96476bf1c724d2" id="r_a5783ef14b68300a49b96476bf1c724d2"><td class="memItemLeft" align="right" valign="top"><a id="a5783ef14b68300a49b96476bf1c724d2" name="a5783ef14b68300a49b96476bf1c724d2"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>record_nonconverged</b> (int step, double time, int iterations)</td></tr>
 <tr class="memitem:a42ebebfe847770b4ed0db5661fe3ab37" id="r_a42ebebfe847770b4ed0db5661fe3ab37"><td class="memItemLeft" align="right" valign="top"><a id="a42ebebfe847770b4ed0db5661fe3ab37" name="a42ebebfe847770b4ed0db5661fe3ab37"></a>
@@ -316,14 +345,49 @@ SolverType&#160;</td><td class="memItemRight" valign="bottom"><b>_solver_type</b
 std::vector&lt; <a class="el" href="structpycanha_1_1solvers_1_1Solver_1_1AutoValue.html">AutoValue</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_auto_values</b></td></tr>
 <tr class="memitem:aee341b87378be300b8163841752293a2" id="r_aee341b87378be300b8163841752293a2"><td class="memItemLeft" align="right" valign="top"><a id="aee341b87378be300b8163841752293a2" name="aee341b87378be300b8163841752293a2"></a>
 std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_initialize_warnings</b></td></tr>
-<tr class="memitem:a03f9c823ccc200b8b674071cd4fb4556" id="r_a03f9c823ccc200b8b674071cd4fb4556"><td class="memItemLeft" align="right" valign="top"><a id="a03f9c823ccc200b8b674071cd4fb4556" name="a03f9c823ccc200b8b674071cd4fb4556"></a>
-<a class="el" href="structpycanha_1_1StructureVersions.html">StructureVersions</a>&#160;</td><td class="memItemRight" valign="bottom"><b>_initialized_structure</b></td></tr>
+<tr class="memitem:a427720688a422e935d0f0e1b8665b21d" id="r_a427720688a422e935d0f0e1b8665b21d"><td class="memItemLeft" align="right" valign="top"><a id="a427720688a422e935d0f0e1b8665b21d" name="a427720688a422e935d0f0e1b8665b21d"></a>
+<a class="el" href="structpycanha_1_1ModelStatus.html">ModelStatus</a>&#160;</td><td class="memItemRight" valign="bottom"><b>_initialized_status</b></td></tr>
+<tr class="memitem:ad216ca19622911b3d46da58a25db2228" id="r_ad216ca19622911b3d46da58a25db2228"><td class="memItemLeft" align="right" valign="top"><a id="ad216ca19622911b3d46da58a25db2228" name="ad216ca19622911b3d46da58a25db2228"></a>
+VectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>_relaxation_previous</b></td></tr>
+<tr class="memitem:acfa52ffbd5feebc27d1ef4625911347e" id="r_acfa52ffbd5feebc27d1ef4625911347e"><td class="memItemLeft" align="right" valign="top"><a id="acfa52ffbd5feebc27d1ef4625911347e" name="acfa52ffbd5feebc27d1ef4625911347e"></a>
+VectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>_relaxation_difference</b></td></tr>
+<tr class="memitem:a3c5230424bdc1ffbf000c5e7073d0c9d" id="r_a3c5230424bdc1ffbf000c5e7073d0c9d"><td class="memItemLeft" align="right" valign="top"><a id="a3c5230424bdc1ffbf000c5e7073d0c9d" name="a3c5230424bdc1ffbf000c5e7073d0c9d"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><b>_relaxation_applied</b> = 1.0</td></tr>
+<tr class="memitem:a52819e219b2ade534b3eafffd99d2a46" id="r_a52819e219b2ade534b3eafffd99d2a46"><td class="memItemLeft" align="right" valign="top"><a id="a52819e219b2ade534b3eafffd99d2a46" name="a52819e219b2ade534b3eafffd99d2a46"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>_relaxation_has_previous</b> = false</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Base of every solver type. </p>
 <p>A solver works on one model with one <a class="el" href="structpycanha_1_1solvers_1_1Settings.html" title="The settings of every solver type.">Settings</a>. initialize() resolves the settings (see resolve()), warns once about the set fields that do not apply, and builds everything the solver needs; solve() runs it. The INIT settings are frozen while the solver is initialised; the LIVE ones are read again at every solve().</p>
-<p>solve() throws <a class="el" href="classpycanha_1_1solvers_1_1ModelChangedError.html">ModelChangedError</a> when the model's nodes or coupling patterns changed since initialize(), checked at the start and after every callback. An iteration loop that stops at max_iterations logs one WARN (and, in a transient, one summary WARN at the end); <a class="el" href="#aec1fb71566f3a274907eb59166ff9c58" title="What the last solve() did; initialize() clears it.">report()</a> has the details. </p>
+<p>solve() throws <a class="el" href="classpycanha_1_1solvers_1_1ModelChangedError.html">ModelChangedError</a> when the model's nodes or coupling patterns changed since initialize(), checked at the start and after every callback; <a class="el" href="#ab26886fe8a7832139df1568cf9149121">is_initialized()</a> tells it before. An iteration loop that stops at max_iterations logs one WARN (and, in a transient, one summary WARN at the end); <a class="el" href="#aec1fb71566f3a274907eb59166ff9c58" title="What the last solve() did; initialize() clears it.">report()</a> has the details.</p>
+<p>A <a class="el" href="classpycanha_1_1solvers_1_1Retracer.html" title="Radiative couplings that are recomputed during a solve.">Retracer</a> attached with <a class="el" href="#a1b475096ca560a37b59828e0bc712750">set_retracer()</a> recomputes radiative couplings during the solve (see <a class="el" href="classpycanha_1_1solvers_1_1Retracer.html" title="Radiative couplings that are recomputed during a solve.">Retracer</a> for when it is called). </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a77d8b72368d26550ce9f33a500b28c5d" name="a77d8b72368d26550ce9f33a500b28c5d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a77d8b72368d26550ce9f33a500b28c5d">&#9670;&#160;</a></span>apply_formulas()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pycanha::solvers::Solver::apply_formulas </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The model's time parameter and its formulas, as every callback runs them, without the retracer and the user's callbacks. </p>
+
+</div>
+</div>
 <a id="adc57dfd09ae4b05db3c7289fe22c2b3d" name="adc57dfd09ae4b05db3c7289fe22c2b3d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#adc57dfd09ae4b05db3c7289fe22c2b3d">&#9670;&#160;</a></span>auto_configure()</h2>
 
@@ -375,6 +439,37 @@ Here is the call graph for this function:</div>
 
 </div>
 </div>
+<a id="a10142d9de519527546d658247e3b24bf" name="a10142d9de519527546d658247e3b24bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a10142d9de519527546d658247e3b24bf">&#9670;&#160;</a></span>begin_relaxation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pycanha::solvers::Solver::begin_relaxation </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Starts the relaxation of a solve(): call after <a class="el" href="#a4a28b1e747de44d3454566015d6c4f45" title="Refreshes the LIVE fields of the resolved settings; checks the model.">refresh_live_settings()</a>. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver_a10142d9de519527546d658247e3b24bf_cgraph.svg" width="420" height="126"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
 <a id="a75792764d29a99a2069d431de2ac406c" name="a75792764d29a99a2069d431de2ac406c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a75792764d29a99a2069d431de2ac406c">&#9670;&#160;</a></span>begin_solve_report()</h2>
 
@@ -402,6 +497,63 @@ Here is the call graph for this function:</div>
 Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver_a75792764d29a99a2069d431de2ac406c_cgraph.svg" width="420" height="56"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="ac19d58be9ad4353d6fd386f8c56a2544" name="ac19d58be9ad4353d6fd386f8c56a2544"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac19d58be9ad4353d6fd386f8c56a2544">&#9670;&#160;</a></span>compile_formulas()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pycanha::solvers::Solver::compile_formulas </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Compiles the model's formulas, so that solve() never does: it throws <a class="el" href="classpycanha_1_1solvers_1_1ModelChangedError.html">ModelChangedError</a> when they changed afterwards in a way that cannot be edited in place (see Formulas::compile_formulas). Called by initialize(), after the matrices took their final storage. </p>
+
+</div>
+</div>
+<a id="ab35cb531ef04c9bbf667cd1748b94e53" name="ab35cb531ef04c9bbf667cd1748b94e53"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab35cb531ef04c9bbf667cd1748b94e53">&#9670;&#160;</a></span>end_retracer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pycanha::solvers::Solver::end_retracer </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The retracer's end_solve(); deinitializes the solver when it changed the model's coupling structure. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver_ab35cb531ef04c9bbf667cd1748b94e53_cgraph.svg" width="420" height="107"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -500,8 +652,36 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver_a018cd24749fb78692cb38b4adc020e68_cgraph.svg" width="887" height="384"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver_a018cd24749fb78692cb38b4adc020e68_cgraph.svg" width="887" height="454"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
+
+</div>
+</div>
+<a id="a6bf4baf91ba95f6249e9c64c2aaa2a5e" name="a6bf4baf91ba95f6249e9c64c2aaa2a5e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6bf4baf91ba95f6249e9c64c2aaa2a5e">&#9670;&#160;</a></span>fits_model()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool pycanha::solvers::Solver::fits_model </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Whether what initialize() built still fits the model: the part of <a class="el" href="#ab26886fe8a7832139df1568cf9149121">is_initialized()</a> that depends on it. </p>
+
+<p>Reimplemented in <a class="el" href="classpycanha_1_1solvers_1_1sensitivity_1_1JacobianPropagation.html#aea1a8e9d81919c5b8c1c0d0f5ee97120">pycanha::solvers::sensitivity::JacobianPropagation</a>.</p>
 
 </div>
 </div>
@@ -553,11 +733,43 @@ Here is the call graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Resolves the settings for the current model, warns about the set fields that do not apply (with log_warnings), sizes the shared vectors and records the model's structure versions. Throws std::invalid_argument for contradictory settings. </p>
+<p>Resolves the settings for the current model, warns about the set fields that do not apply (with log_warnings), sizes the shared vectors and records the model's status. Throws std::invalid_argument for contradictory settings. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver_ac9bf674b85aadb0c3a75538bf58d619f_cgraph.svg" width="648" height="122"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver_ac9bf674b85aadb0c3a75538bf58d619f_cgraph.svg" width="648" height="175"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="ab26886fe8a7832139df1568cf9149121" name="ab26886fe8a7832139df1568cf9149121"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab26886fe8a7832139df1568cf9149121">&#9670;&#160;</a></span>is_initialized()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool pycanha::solvers::Solver::is_initialized </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Whether solve() can run without another initialize(): initialize() completed, and what this solver, and its retracer when it has one, built then still fits the model. False before initialize() and after deinitialize(), and from the moment the model's nodes or stored couplings change, a parameter or a table is added, removed or resized, or a formula changes in a way that needs a new compile (see Formulas::compile_formulas). JacobianPropagation, which reads the formulas in its initialize(), also needs their list unchanged. New values (of couplings, capacities, temperatures, loads or parameters) never make it false.</p>
+<p>An attached retracer has its own initialize() and its own reasons (see <a class="el" href="classpycanha_1_1solvers_1_1Retracer.html#af01a0b4fdafcc60b0ef23fc579ceefbd">Retracer::is_initialized</a>): it is false while the retracer needs one, whatever the state of the solver. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver_ab26886fe8a7832139df1568cf9149121_cgraph.svg" width="420" height="56"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -591,7 +803,7 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver_a8b54474db691160124bbe21955103bbf_cgraph.svg" width="887" height="426"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver_a8b54474db691160124bbe21955103bbf_cgraph.svg" width="887" height="495"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -740,7 +952,82 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver_a5f1f61061372e2dee23106e2177fa9a2_cgraph.svg" width="430" height="56"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver_a5f1f61061372e2dee23106e2177fa9a2_cgraph.svg" width="430" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a58f72d7445de60f89fc66ebd08c521f4" name="a58f72d7445de60f89fc66ebd08c521f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a58f72d7445de60f89fc66ebd08c521f4">&#9670;&#160;</a></span>relaxation_factor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">double pycanha::solvers::Solver::relaxation_factor </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>whole</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The relaxation factor of the current iteration, whose linear solve asks for the change dTd. <span class="tt">whole</span>: the iteration met the tolerance and takes the whole change (the factor is then 1). Records the factors used in the report. </p>
+
+</div>
+</div>
+<a id="a8939fe0443eacd11906b7ab9140cdae1" name="a8939fe0443eacd11906b7ab9140cdae1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8939fe0443eacd11906b7ab9140cdae1">&#9670;&#160;</a></span>retracer_accepts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool pycanha::solvers::Solver::retracer_accepts </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Right after a linear solve: true without a retracer, otherwise whether it accepts convergence. </p>
+
+</div>
+</div>
+<a id="a1b475096ca560a37b59828e0bc712750" name="a1b475096ca560a37b59828e0bc712750"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1b475096ca560a37b59828e0bc712750">&#9670;&#160;</a></span>set_retracer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pycanha::solvers::Solver::set_retracer </td>
+          <td>(</td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="classpycanha_1_1solvers_1_1Retracer.html">Retracer</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>retracer</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Attaches a retracer, or detaches it with nullptr. Throws std::invalid_argument for JacobianPropagation, whose sensitivities do not include couplings that depend on the temperatures through a retracer, and on a solver initialised with fixed_couplings. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver_a1b475096ca560a37b59828e0bc712750_cgraph.svg" width="420" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -765,6 +1052,32 @@ Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1Solver_a6672a14189a23a73661c2ecd20259a5d_cgraph.svg" width="420" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
+
+</div>
+</div>
+<a id="a290aaaf1e76e62bddb91e2a696d33a89" name="a290aaaf1e76e62bddb91e2a696d33a89"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a290aaaf1e76e62bddb91e2a696d33a89">&#9670;&#160;</a></span>sum_loads()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pycanha::solvers::Solver::sum_loads </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Q = QI + QS + QA + QE + QR over every node, skipping the empty loads, plus the retracer's internal load. </p>
 
 </div>
 </div>

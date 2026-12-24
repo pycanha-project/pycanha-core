@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -97,7 +97,7 @@ $(function(){initNavTree('classpycanha_1_1CouplingMatrices_1_1BulkWriter.html','
 <div class="dynheader">
 Collaboration diagram for pycanha::CouplingMatrices::BulkWriter:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1CouplingMatrices_1_1BulkWriter__coll__graph.svg" width="208" height="156"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1CouplingMatrices_1_1BulkWriter__coll__graph.svg" width="430" height="274"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -106,14 +106,14 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:aecd62f16683973f918a4c406addd99db" id="r_aecd62f16683973f918a4c406addd99db"><td class="memItemLeft" align="right" valign="top"><a id="aecd62f16683973f918a4c406addd99db" name="aecd62f16683973f918a4c406addd99db"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>BulkWriter</b> (CouplingMatrices &amp;matrices) noexcept</td></tr>
+<tr class="memitem:af6753988ddf43924d427fdd61962bfdd" id="r_af6753988ddf43924d427fdd61962bfdd"><td class="memItemLeft" align="right" valign="top"><a id="af6753988ddf43924d427fdd61962bfdd" name="af6753988ddf43924d427fdd61962bfdd"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>BulkWriter</b> (CouplingMatrices &amp;matrices, const <a class="el" href="structpycanha_1_1CouplingMatrices_1_1EntryOrigins.html">EntryOrigins</a> &amp;origins) noexcept</td></tr>
 <tr class="memitem:a30ad6bc6171dd04cfd0bb0ad25897573" id="r_a30ad6bc6171dd04cfd0bb0ad25897573"><td class="memItemLeft" align="right" valign="top"><a id="a30ad6bc6171dd04cfd0bb0ad25897573" name="a30ad6bc6171dd04cfd0bb0ad25897573"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>plan</b> (const <a class="el" href="structpycanha_1_1CouplingMatrices_1_1Resolved.html">Resolved</a> &amp;resolved)</td></tr>
 <tr class="memitem:a29705ac84833b4753128988c6067b0a1" id="r_a29705ac84833b4753128988c6067b0a1"><td class="memItemLeft" align="right" valign="top"><a id="a29705ac84833b4753128988c6067b0a1" name="a29705ac84833b4753128988c6067b0a1"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>open</b> ()</td></tr>
-<tr class="memitem:ad26a09ae1d624c98a1ad4e2b52ec2dff" id="r_ad26a09ae1d624c98a1ad4e2b52ec2dff"><td class="memItemLeft" align="right" valign="top"><a id="ad26a09ae1d624c98a1ad4e2b52ec2dff" name="ad26a09ae1d624c98a1ad4e2b52ec2dff"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>put</b> (const <a class="el" href="structpycanha_1_1CouplingMatrices_1_1Resolved.html">Resolved</a> &amp;resolved, double value, std::uint32_t source)</td></tr>
+<tr class="memitem:ad0ab72f8adfef71e355e155b50d3d4f6" id="r_ad0ab72f8adfef71e355e155b50d3d4f6"><td class="memItemLeft" align="right" valign="top"><a id="ad0ab72f8adfef71e355e155b50d3d4f6" name="ad0ab72f8adfef71e355e155b50d3d4f6"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>put</b> (const <a class="el" href="structpycanha_1_1CouplingMatrices_1_1Resolved.html">Resolved</a> &amp;resolved, double value, std::uint32_t value_id)</td></tr>
 <tr class="memitem:a4044b0751caa89bacc7a79b6a074eceb" id="r_a4044b0751caa89bacc7a79b6a074eceb"><td class="memItemLeft" align="right" valign="top"><a id="a4044b0751caa89bacc7a79b6a074eceb" name="a4044b0751caa89bacc7a79b6a074eceb"></a>
 std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>finish</b> (std::span&lt; const double &gt; values, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge, <a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a> &amp;report)</td></tr>
 </table><table class="memberdecls">
@@ -121,6 +121,8 @@ std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>finish</b> (st
 Private Attributes</h2></td></tr>
 <tr class="memitem:a27a48ecfe91881e49904c4dfcd11af21" id="r_a27a48ecfe91881e49904c4dfcd11af21"><td class="memItemLeft" align="right" valign="top"><a id="a27a48ecfe91881e49904c4dfcd11af21" name="a27a48ecfe91881e49904c4dfcd11af21"></a>
 CouplingMatrices *&#160;</td><td class="memItemRight" valign="bottom"><b>_matrices</b></td></tr>
+<tr class="memitem:affa6cb7f90a18bb8b8a7bf9530577f83" id="r_affa6cb7f90a18bb8b8a7bf9530577f83"><td class="memItemLeft" align="right" valign="top"><a id="affa6cb7f90a18bb8b8a7bf9530577f83" name="affa6cb7f90a18bb8b8a7bf9530577f83"></a>
+<a class="el" href="structpycanha_1_1CouplingMatrices_1_1EntryOrigins.html">EntryOrigins</a>&#160;</td><td class="memItemRight" valign="bottom"><b>_origins</b></td></tr>
 <tr class="memitem:ab4316ff6c66a07524ac11c0660a750dc" id="r_ab4316ff6c66a07524ac11c0660a750dc"><td class="memItemLeft" align="right" valign="top"><a id="ab4316ff6c66a07524ac11c0660a750dc" name="ab4316ff6c66a07524ac11c0660a750dc"></a>
 std::array&lt; <a class="el" href="structpycanha_1_1CouplingMatrices_1_1BulkWriter_1_1Block.html">Block</a>, 3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_blocks</b></td></tr>
 </table>

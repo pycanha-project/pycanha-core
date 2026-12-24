@@ -1,7 +1,13 @@
 <map id="pycanha::Nodes::add_nodes" name="pycanha::Nodes::add_nodes">
-<area shape="rect" id="Node000001" title="Method to add a batch of nodes of one type from arrays." alt="" coords="5,28,163,72"/>
-<area shape="rect" id="Node000002" href="$namespacepycanha.html#af116674b7649af0e33b3d7e78ecb1b1b" title=" " alt="" coords="211,5,364,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="162,35,198,32,193,34,164,41"/>
-<area shape="rect" id="Node000003" href="$classpycanha_1_1Nodes.html#a3ffd64ed6c712b4506d7877c87108578" title=" " alt="" coords="215,57,360,102"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="163,59,202,66,197,67,163,64"/>
+<area shape="rect" id="Node000001" title="Method to add a batch of nodes of one type from arrays." alt="" coords="5,92,163,136"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1Nodes.html#a2e554a900870d086455c60f9c972fece" title=" " alt="" coords="211,92,368,136"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="162,111,198,113,193,115,164,116"/>
+<area shape="rect" id="Node000003" href="$namespacepycanha.html#af116674b7649af0e33b3d7e78ecb1b1b" title=" " alt="" coords="420,5,574,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="326,89,415,42,433,38,428,40,417,47,329,93"/>
+<area shape="rect" id="Node000004" href="$classpycanha_1_1Nodes.html#a3ffd64ed6c712b4506d7877c87108578" title=" " alt="" coords="425,57,569,102"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="368,98,412,93,407,94,369,103"/>
+<area shape="rect" id="Node000005" href="$classpycanha_1_1Nodes.html#a97aa47f9b82474f0d11b2077e2ab3b88" title="&quot;12&quot; for a ROOT key, &quot;panel:12&quot; for a key of submodel &quot;panel&quot;." alt="" coords="419,126,575,171"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="368,124,406,133,401,133,368,130"/>
+<area shape="rect" id="Node000006" href="$classpycanha_1_1Nodes.html#a9cd78e014d17ef07b1246bb52fafb593" title="Number of nodes of the model." alt="" coords="416,196,578,240"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="330,134,417,181,430,189,425,188,415,186,329,139"/>
 </map>

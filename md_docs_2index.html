@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -103,8 +103,10 @@ $(function(){initNavTree('md_docs_2index.html','',''); });
 <p>For a concise technical overview of the library itself, start with the introduction page. The remaining pages document operational details.</p>
 <ol type="1">
 <li><a class="el" href="index.html#md_docs_2introduction">Introduction</a>: current implementation status, subsystem layout, and a minimal end-to-end solver example.</li>
-<li>Logging and profiling: logger usage, runtime level control, and profiling configuration.</li>
-<li>Intel MKL configuration: current MKL integration, runtime requirements, and fallback behavior.</li>
+<li><a class="el" href="md_docs_2formulas.html">Formulas</a>: formula kinds, evaluation order, derivatives, and callable formulas.</li>
+<li><a class="el" href="md_docs_2retracer.html">Temperature-dependent IR emissivity</a>: emissivity tables, the radiative retracer, retrace thresholds, and steady-state relaxation.</li>
+<li><a class="el" href="md_docs_2logging.html">Logging and profiling</a>: logger usage, runtime level control, and profiling configuration.</li>
+<li><a class="el" href="md_docs_2mkl-configuration.html">Intel MKL configuration</a>: current MKL integration, runtime requirements, and fallback behavior.</li>
 <li><a class="el" href="md_docs_2tools.html">Tools</a>: formatting, static analysis, testing, packaging, and documentation tooling.</li>
 <li><a class="el" href="md_docs_2workflow.html">Development workflow</a>: branch, pull request, release, and documentation publishing expectations.</li>
 <li><a class="el" href="md_docs_2cicd.html">CI/CD</a>: current GitHub workflow coverage for build, test, documentation, and deployment.</li>

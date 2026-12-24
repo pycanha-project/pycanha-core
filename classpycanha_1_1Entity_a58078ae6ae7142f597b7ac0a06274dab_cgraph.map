@@ -1,0 +1,9 @@
+<map id="pycanha::Entity::make" name="pycanha::Entity::make">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,32,171,60"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1Entity.html#ab0a42aac18f572ffd59fb9eaf8cc560b" title="An entity of the nodes with keys key_1 and key_2 (see node_key)." alt="" coords="219,5,416,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="171,34,206,32,200,33,172,39"/>
+<area shape="rect" id="Node000004" href="$classpycanha_1_1Entity.html#a8dc1b19e697fd0d16100f1ad7ce60d03" title="The node numbers; their submodels are submodel_1() and submodel_2()." alt="" coords="229,57,406,85"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="171,52,216,59,211,60,171,58"/>
+<area shape="rect" id="Node000003" href="$classpycanha_1_1Entity.html#a262ffcfc21e10a522c8abb441b9dbda4" title="The node keys (see node_key); equal to the numbers for ROOT nodes." alt="" coords="464,5,631,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="416,17,451,19,446,19,417,22"/>
+</map>

@@ -1,0 +1,11 @@
+<map id="pycanha::radiative::RetracerOptions" name="pycanha::radiative::RetracerOptions">
+<area shape="rect" id="Node000001" title="Knobs of a RadiativeRetracer, fixed when it is made." alt="" coords="600,75,742,119"/>
+<area shape="rect" id="Node000002" href="$structpycanha_1_1radiative_1_1TraceSettings.html" title=" " alt="" coords="324,5,466,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="482,41,577,64,605,74,600,74,575,69,482,47"/>
+<area shape="rect" id="Node000003" href="$structpycanha_1_1radiative_1_1AccumConfig.html" title=" " alt="" coords="324,75,466,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="482,94,602,97,597,97,482,100"/>
+<area shape="rect" id="Node000004" href="$structpycanha_1_1radiative_1_1TriangulationConfig.html" title=" " alt="" coords="5,75,160,119"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="175,94,326,95,322,99,175,100"/>
+<area shape="rect" id="Node000005" href="$structpycanha_1_1ExistingCouplingOptions.html" title=" " alt="" coords="299,144,492,189"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="507,141,575,125,599,120,604,119,577,130,508,147"/>
+</map>

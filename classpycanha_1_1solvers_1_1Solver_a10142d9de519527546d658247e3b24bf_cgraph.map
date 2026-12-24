@@ -1,0 +1,7 @@
+<map id="pycanha::solvers::Solver::begin_relaxation" name="pycanha::solvers::Solver::begin_relaxation">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,40,186,85"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1solvers_1_1Solver.html#acde06395f365df19c606c92565770f15" title="Starts an iteration loop: the steady state, or one time step." alt="" coords="234,5,414,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="185,46,221,43,216,44,187,51"/>
+<area shape="rect" id="Node000003" href="$classpycanha_1_1solvers_1_1Solver.html#ae7350350b13676a6affea60dfca4c589" title="Sizes the vectors of the adaptive relaxation for relaxation_mode." alt="" coords="234,75,414,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="186,73,221,81,215,81,186,79"/>
+</map>

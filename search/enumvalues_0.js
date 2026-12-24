@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['new_0',['NEW',['../namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354a24d459a81449d7210c8f9a86c2913034',1,'pycanha']]]
+  ['dense_0',['dense',['../classpycanha_1_1CouplingSources.html#a94ebcdd858180b31456752ee20285efaa0eccef1fe0100f85b12e6eabe08eaff6',1,'pycanha::CouplingSources']]],
+  ['drop_1',['drop',['../namespacepycanha.html#a24a4f645332457ca03f252e715236a1da6e9d25362c485bc3c90c818dfac5dc49',1,'pycanha']]]
 ];

@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -94,6 +94,11 @@ $(function(){initNavTree('classpycanha_1_1DataModel.html','','classpycanha_1_1Da
   <div class="headertitle"><div class="title">pycanha::DataModel Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>Time series of a model's attributes, one column per node.  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="data__model_8hpp_source.html">data_model.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for pycanha::DataModel:</div>
 <div class="dyncontent">
@@ -103,7 +108,9 @@ Collaboration diagram for pycanha::DataModel:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:af0e8dfebe65773fa39220b21646d79ed" id="r_af0e8dfebe65773fa39220b21646d79ed"><td class="memItemLeft" align="right" valign="top"><a id="af0e8dfebe65773fa39220b21646d79ed" name="af0e8dfebe65773fa39220b21646d79ed"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>DataModel</b> (std::vector&lt; Index &gt; node_numbers)</td></tr>
+&#160;</td><td class="memItemRight" valign="bottom"><b>DataModel</b> (std::vector&lt; Index &gt; <a class="el" href="#a61fbd391fea4f55e67c5918e538b5056">node_numbers</a>)</td></tr>
+<tr class="memdesc:af0e8dfebe65773fa39220b21646d79ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every column in ROOT. <br /></td></tr>
+<tr class="memitem:a24b30e5e446248fb5715e01cfa666b3c" id="r_a24b30e5e446248fb5715e01cfa666b3c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a24b30e5e446248fb5715e01cfa666b3c">DataModel</a> (std::vector&lt; Index &gt; <a class="el" href="#a61fbd391fea4f55e67c5918e538b5056">node_numbers</a>, std::vector&lt; <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt; <a class="el" href="#ad64c22f6c1072e5b9a8ddb9130eb9878">node_submodels</a>, std::vector&lt; std::string &gt; <a class="el" href="#a6ca4b767df09d4ab3e24215c5c15b086">submodel_names</a>)</td></tr>
 <tr class="memitem:a35c1e077fe6f31948d6feecb40529dde" id="r_a35c1e077fe6f31948d6feecb40529dde"><td class="memItemLeft" align="right" valign="top"><a id="a35c1e077fe6f31948d6feecb40529dde" name="a35c1e077fe6f31948d6feecb40529dde"></a>
 <a class="el" href="classpycanha_1_1DenseTimeSeries.html">DenseTimeSeries</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>T</b> () noexcept</td></tr>
 <tr class="memitem:aa3041092dc0f0930c486e8617b5da4d8" id="r_aa3041092dc0f0930c486e8617b5da4d8"><td class="memItemLeft" align="right" valign="top"><a id="aa3041092dc0f0930c486e8617b5da4d8" name="aa3041092dc0f0930c486e8617b5da4d8"></a>
@@ -181,11 +188,16 @@ const <a class="el" href="classpycanha_1_1SparseTimeSeries.html">SparseTimeSerie
 <tr class="memitem:a43ca73991895cb85044adeae574ca64e" id="r_a43ca73991895cb85044adeae574ca64e"><td class="memItemLeft" align="right" valign="top"><a id="a43ca73991895cb85044adeae574ca64e" name="a43ca73991895cb85044adeae574ca64e"></a>
 const <a class="el" href="classpycanha_1_1DenseMatrixTimeSeries.html">DenseMatrixTimeSeries</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>get_matrix_attribute</b> (DataModelAttribute attr) const</td></tr>
 <tr class="memitem:a1768dcf99d71e81a86c3fd96ce15c51f" id="r_a1768dcf99d71e81a86c3fd96ce15c51f"><td class="memItemLeft" align="right" valign="top"><a id="a1768dcf99d71e81a86c3fd96ce15c51f" name="a1768dcf99d71e81a86c3fd96ce15c51f"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>set_node_numbers</b> (std::vector&lt; Index &gt; node_numbers)</td></tr>
-<tr class="memitem:a0c29d73f2849b2c8892d83ee45f775de" id="r_a0c29d73f2849b2c8892d83ee45f775de"><td class="memItemLeft" align="right" valign="top"><a id="a0c29d73f2849b2c8892d83ee45f775de" name="a0c29d73f2849b2c8892d83ee45f775de"></a>
-std::vector&lt; Index &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>node_numbers</b> () noexcept</td></tr>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_node_numbers</b> (std::vector&lt; Index &gt; <a class="el" href="#a61fbd391fea4f55e67c5918e538b5056">node_numbers</a>)</td></tr>
+<tr class="memdesc:a1768dcf99d71e81a86c3fd96ce15c51f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Labels every column with a ROOT node number. <br /></td></tr>
+<tr class="memitem:afb365785f12e89b6a066f1fd7e246376" id="r_afb365785f12e89b6a066f1fd7e246376"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb365785f12e89b6a066f1fd7e246376">set_node_numbers</a> (std::vector&lt; Index &gt; <a class="el" href="#a61fbd391fea4f55e67c5918e538b5056">node_numbers</a>, std::vector&lt; <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt; <a class="el" href="#ad64c22f6c1072e5b9a8ddb9130eb9878">node_submodels</a>, std::vector&lt; std::string &gt; <a class="el" href="#a6ca4b767df09d4ab3e24215c5c15b086">submodel_names</a>)</td></tr>
 <tr class="memitem:a61fbd391fea4f55e67c5918e538b5056" id="r_a61fbd391fea4f55e67c5918e538b5056"><td class="memItemLeft" align="right" valign="top"><a id="a61fbd391fea4f55e67c5918e538b5056" name="a61fbd391fea4f55e67c5918e538b5056"></a>
 const std::vector&lt; Index &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>node_numbers</b> () const noexcept</td></tr>
+<tr class="memdesc:a61fbd391fea4f55e67c5918e538b5056"><td class="mdescLeft">&#160;</td><td class="mdescRight">The node number of each column. <br /></td></tr>
+<tr class="memitem:ad64c22f6c1072e5b9a8ddb9130eb9878" id="r_ad64c22f6c1072e5b9a8ddb9130eb9878"><td class="memItemLeft" align="right" valign="top"><a id="ad64c22f6c1072e5b9a8ddb9130eb9878" name="ad64c22f6c1072e5b9a8ddb9130eb9878"></a>
+const std::vector&lt; <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>node_submodels</b> () const noexcept</td></tr>
+<tr class="memdesc:ad64c22f6c1072e5b9a8ddb9130eb9878"><td class="mdescLeft">&#160;</td><td class="mdescRight">The submodel of each column. <br /></td></tr>
+<tr class="memitem:a6ca4b767df09d4ab3e24215c5c15b086" id="r_a6ca4b767df09d4ab3e24215c5c15b086"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; std::string &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ca4b767df09d4ab3e24215c5c15b086">submodel_names</a> () const noexcept</td></tr>
 <tr class="memitem:a31b49bd860701d4be0fde7b6250c100c" id="r_a31b49bd860701d4be0fde7b6250c100c"><td class="memItemLeft" align="right" valign="top"><a id="a31b49bd860701d4be0fde7b6250c100c" name="a31b49bd860701d4be0fde7b6250c100c"></a>
 <a class="el" href="classpycanha_1_1NamedConstants.html">NamedConstants</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>constants</b> () noexcept</td></tr>
 <tr class="memitem:aea6c10f38b8e6c45b363f5f4342eabf7" id="r_aea6c10f38b8e6c45b363f5f4342eabf7"><td class="memItemLeft" align="right" valign="top"><a id="aea6c10f38b8e6c45b363f5f4342eabf7" name="aea6c10f38b8e6c45b363f5f4342eabf7"></a>
@@ -204,6 +216,19 @@ Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_condu
 Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_conductive</b> (Index node_num_1, Index node_num_2, double start_time, double end_time) const</td></tr>
 <tr class="memitem:a5053b01df6ee1e3acf9eb4700373a05a" id="r_a5053b01df6ee1e3acf9eb4700373a05a"><td class="memItemLeft" align="right" valign="top"><a id="a5053b01df6ee1e3acf9eb4700373a05a" name="a5053b01df6ee1e3acf9eb4700373a05a"></a>
 Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_conductive</b> (const std::vector&lt; Index &gt; &amp;node_nums_1, const std::vector&lt; Index &gt; &amp;node_nums_2, double start_time, double end_time) const</td></tr>
+<tr class="memitem:ad5dc7375f58be890c55dfaec1cc280da" id="r_ad5dc7375f58be890c55dfaec1cc280da"><td class="memItemLeft" align="right" valign="top"><a id="ad5dc7375f58be890c55dfaec1cc280da" name="ad5dc7375f58be890c55dfaec1cc280da"></a>
+Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_conductive</b> (Index node_num_1, Index node_num_2, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2) const</td></tr>
+<tr class="memdesc:ad5dc7375f58be890c55dfaec1cc280da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flows between nodes of submodels: one submodel for each end. <br /></td></tr>
+<tr class="memitem:aeacb14354ef675f8341c3c709024afe5" id="r_aeacb14354ef675f8341c3c709024afe5"><td class="memItemLeft" align="right" valign="top"><a id="aeacb14354ef675f8341c3c709024afe5" name="aeacb14354ef675f8341c3c709024afe5"></a>
+Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_conductive</b> (const std::vector&lt; Index &gt; &amp;node_nums_1, const std::vector&lt; Index &gt; &amp;node_nums_2, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2) const</td></tr>
+<tr class="memitem:a5183557aa3dc75283566555ecf553c1f" id="r_a5183557aa3dc75283566555ecf553c1f"><td class="memItemLeft" align="right" valign="top"><a id="a5183557aa3dc75283566555ecf553c1f" name="a5183557aa3dc75283566555ecf553c1f"></a>
+Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_conductive</b> (Index node_num_1, Index node_num_2, double time, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2) const</td></tr>
+<tr class="memitem:ae69b1794d3efd1755b06a53be8b453f9" id="r_ae69b1794d3efd1755b06a53be8b453f9"><td class="memItemLeft" align="right" valign="top"><a id="ae69b1794d3efd1755b06a53be8b453f9" name="ae69b1794d3efd1755b06a53be8b453f9"></a>
+Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_conductive</b> (const std::vector&lt; Index &gt; &amp;node_nums_1, const std::vector&lt; Index &gt; &amp;node_nums_2, double time, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2) const</td></tr>
+<tr class="memitem:ab54c0862b75b2a73878249240750cb23" id="r_ab54c0862b75b2a73878249240750cb23"><td class="memItemLeft" align="right" valign="top"><a id="ab54c0862b75b2a73878249240750cb23" name="ab54c0862b75b2a73878249240750cb23"></a>
+Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_conductive</b> (Index node_num_1, Index node_num_2, double start_time, double end_time, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2) const</td></tr>
+<tr class="memitem:a1329b1109c8c67fe4e1f4152f371fbe7" id="r_a1329b1109c8c67fe4e1f4152f371fbe7"><td class="memItemLeft" align="right" valign="top"><a id="a1329b1109c8c67fe4e1f4152f371fbe7" name="a1329b1109c8c67fe4e1f4152f371fbe7"></a>
+Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_conductive</b> (const std::vector&lt; Index &gt; &amp;node_nums_1, const std::vector&lt; Index &gt; &amp;node_nums_2, double start_time, double end_time, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2) const</td></tr>
 <tr class="memitem:a6ed36df22846faf44a00e5052257e028" id="r_a6ed36df22846faf44a00e5052257e028"><td class="memItemLeft" align="right" valign="top"><a id="a6ed36df22846faf44a00e5052257e028" name="a6ed36df22846faf44a00e5052257e028"></a>
 Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_radiative</b> (Index node_num_1, Index node_num_2) const</td></tr>
 <tr class="memitem:a2e1fb7675f924beb6f2cc551ced558d6" id="r_a2e1fb7675f924beb6f2cc551ced558d6"><td class="memItemLeft" align="right" valign="top"><a id="a2e1fb7675f924beb6f2cc551ced558d6" name="a2e1fb7675f924beb6f2cc551ced558d6"></a>
@@ -216,6 +241,19 @@ Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_radia
 Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_radiative</b> (Index node_num_1, Index node_num_2, double start_time, double end_time) const</td></tr>
 <tr class="memitem:a9590c3595fa5460ee6ce891984e80632" id="r_a9590c3595fa5460ee6ce891984e80632"><td class="memItemLeft" align="right" valign="top"><a id="a9590c3595fa5460ee6ce891984e80632" name="a9590c3595fa5460ee6ce891984e80632"></a>
 Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_radiative</b> (const std::vector&lt; Index &gt; &amp;node_nums_1, const std::vector&lt; Index &gt; &amp;node_nums_2, double start_time, double end_time) const</td></tr>
+<tr class="memitem:a3e4bc2c22506fa1ad55b5df6fed6a404" id="r_a3e4bc2c22506fa1ad55b5df6fed6a404"><td class="memItemLeft" align="right" valign="top"><a id="a3e4bc2c22506fa1ad55b5df6fed6a404" name="a3e4bc2c22506fa1ad55b5df6fed6a404"></a>
+Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_radiative</b> (Index node_num_1, Index node_num_2, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2) const</td></tr>
+<tr class="memdesc:a3e4bc2c22506fa1ad55b5df6fed6a404"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flows between nodes of submodels: one submodel for each end. <br /></td></tr>
+<tr class="memitem:a25d07ffc9ed96b467ddca33122ef2952" id="r_a25d07ffc9ed96b467ddca33122ef2952"><td class="memItemLeft" align="right" valign="top"><a id="a25d07ffc9ed96b467ddca33122ef2952" name="a25d07ffc9ed96b467ddca33122ef2952"></a>
+Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_radiative</b> (const std::vector&lt; Index &gt; &amp;node_nums_1, const std::vector&lt; Index &gt; &amp;node_nums_2, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2) const</td></tr>
+<tr class="memitem:acace06a8d685cda4480d222e34bea305" id="r_acace06a8d685cda4480d222e34bea305"><td class="memItemLeft" align="right" valign="top"><a id="acace06a8d685cda4480d222e34bea305" name="acace06a8d685cda4480d222e34bea305"></a>
+Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_radiative</b> (Index node_num_1, Index node_num_2, double time, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2) const</td></tr>
+<tr class="memitem:ae5b9673095c167dc2514c98a7756061a" id="r_ae5b9673095c167dc2514c98a7756061a"><td class="memItemLeft" align="right" valign="top"><a id="ae5b9673095c167dc2514c98a7756061a" name="ae5b9673095c167dc2514c98a7756061a"></a>
+Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_radiative</b> (const std::vector&lt; Index &gt; &amp;node_nums_1, const std::vector&lt; Index &gt; &amp;node_nums_2, double time, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2) const</td></tr>
+<tr class="memitem:a2fc95525b5b7daf2decd703152bcf44e" id="r_a2fc95525b5b7daf2decd703152bcf44e"><td class="memItemLeft" align="right" valign="top"><a id="a2fc95525b5b7daf2decd703152bcf44e" name="a2fc95525b5b7daf2decd703152bcf44e"></a>
+Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_radiative</b> (Index node_num_1, Index node_num_2, double start_time, double end_time, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2) const</td></tr>
+<tr class="memitem:a3400772c9ee209ca018757d8ffe4e018" id="r_a3400772c9ee209ca018757d8ffe4e018"><td class="memItemLeft" align="right" valign="top"><a id="a3400772c9ee209ca018757d8ffe4e018" name="a3400772c9ee209ca018757d8ffe4e018"></a>
+Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><b>flow_radiative</b> (const std::vector&lt; Index &gt; &amp;node_nums_1, const std::vector&lt; Index &gt; &amp;node_nums_2, double start_time, double end_time, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2) const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -253,9 +291,108 @@ Private Attributes</h2></td></tr>
 <a class="el" href="classpycanha_1_1DenseMatrixTimeSeries.html">DenseMatrixTimeSeries</a>&#160;</td><td class="memItemRight" valign="bottom"><b>_jacobian</b></td></tr>
 <tr class="memitem:aa7f5af8327a32a186de39db2c02c47f3" id="r_aa7f5af8327a32a186de39db2c02c47f3"><td class="memItemLeft" align="right" valign="top"><a id="aa7f5af8327a32a186de39db2c02c47f3" name="aa7f5af8327a32a186de39db2c02c47f3"></a>
 std::vector&lt; Index &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_node_numbers</b></td></tr>
+<tr class="memitem:ade9614e5c96ad7efef863664ec958ffb" id="r_ade9614e5c96ad7efef863664ec958ffb"><td class="memItemLeft" align="right" valign="top"><a id="ade9614e5c96ad7efef863664ec958ffb" name="ade9614e5c96ad7efef863664ec958ffb"></a>
+std::vector&lt; <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_node_submodels</b></td></tr>
+<tr class="memitem:a82fa404147fe3eace6f981c5005c9eb5" id="r_a82fa404147fe3eace6f981c5005c9eb5"><td class="memItemLeft" align="right" valign="top"><a id="a82fa404147fe3eace6f981c5005c9eb5" name="a82fa404147fe3eace6f981c5005c9eb5"></a>
+std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_submodel_names</b></td></tr>
 <tr class="memitem:a83fb0d6dc8423e7d386d25a5f6589549" id="r_a83fb0d6dc8423e7d386d25a5f6589549"><td class="memItemLeft" align="right" valign="top"><a id="a83fb0d6dc8423e7d386d25a5f6589549" name="a83fb0d6dc8423e7d386d25a5f6589549"></a>
 <a class="el" href="classpycanha_1_1NamedConstants.html">NamedConstants</a>&#160;</td><td class="memItemRight" valign="bottom"><b>_constants</b></td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Time series of a model's attributes, one column per node. </p>
+<p>A column is labelled by its node number and the submodel of that node. Submodels are the ids of the model the data came from, and the names of those ids are stored as they were then, so the data keep their labels after the model renames or removes a submodel. Without a submodel argument, every function means ROOT. </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a24b30e5e446248fb5715e01cfa666b3c" name="a24b30e5e446248fb5715e01cfa666b3c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a24b30e5e446248fb5715e01cfa666b3c">&#9670;&#160;</a></span>DataModel()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pycanha::DataModel::DataModel </td>
+          <td>(</td>
+          <td class="paramtype">std::vector&lt; Index &gt;</td>          <td class="paramname"><span class="paramname"><em>node_numbers</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>node_submodels</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; std::string &gt;</td>          <td class="paramname"><span class="paramname"><em>submodel_names</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>One submodel per column, and the name of each submodel id (<code>submodel_names</code>[id]; "root" at 0, empty for an id no column uses). Throws std::invalid_argument when the sizes differ or a column's id has no name. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1DataModel_a24b30e5e446248fb5715e01cfa666b3c_cgraph.svg" width="574" height="218"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="afb365785f12e89b6a066f1fd7e246376" name="afb365785f12e89b6a066f1fd7e246376"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb365785f12e89b6a066f1fd7e246376">&#9670;&#160;</a></span>set_node_numbers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pycanha::DataModel::set_node_numbers </td>
+          <td>(</td>
+          <td class="paramtype">std::vector&lt; Index &gt;</td>          <td class="paramname"><span class="paramname"><em>node_numbers</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>node_submodels</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; std::string &gt;</td>          <td class="paramname"><span class="paramname"><em>submodel_names</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Labels the columns with node numbers and submodels; see the constructor for the arguments and their checks. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1DataModel_afb365785f12e89b6a066f1fd7e246376_cgraph.svg" width="370" height="195"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a6ca4b767df09d4ab3e24215c5c15b086" name="a6ca4b767df09d4ab3e24215c5c15b086"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ca4b767df09d4ab3e24215c5c15b086">&#9670;&#160;</a></span>submodel_names()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::vector&lt; std::string &gt; &amp; pycanha::DataModel::submodel_names </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The name of each submodel id, as it was when the data were stored: "root" at 0, empty for an id no column uses. </p>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>pycanha-core/include/pycanha-core/thermaldata/<a class="el" href="data__model_8hpp_source.html">data_model.hpp</a></li>
 <li>pycanha-core/src/thermaldata/<b>data_model.cpp</b></li>

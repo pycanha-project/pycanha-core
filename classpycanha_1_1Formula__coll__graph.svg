@@ -20,8 +20,8 @@
 <!-- Node2 -->
 <g id="Node000002" class="node">
 <title>Node2</title>
-<g id="a_Node000002"><a xlink:href="classpycanha_1_1Entity.html" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#bfbfbf" points="118.38,-96.25 26.62,-96.25 26.62,-75.5 118.38,-75.5 118.38,-96.25"/>
+<g id="a_Node000002"><a xlink:href="classpycanha_1_1Entity.html" target="_top" xlink:title="One value of a model that formulas read and write: a node attribute (T, C, QS, QA,...">
+<polygon fill="white" stroke="#666666" points="118.38,-96.25 26.62,-96.25 26.62,-75.5 118.38,-75.5 118.38,-96.25"/>
 <text xml:space="preserve" text-anchor="middle" x="72.5" y="-82.75" font-family="Helvetica,sans-Serif" font-size="10.00">pycanha::Entity</text>
 </a>
 </g>

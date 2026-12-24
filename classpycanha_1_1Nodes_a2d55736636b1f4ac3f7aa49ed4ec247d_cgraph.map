@@ -1,10 +1,4 @@
 <map id="pycanha::Nodes::remove_node" name="pycanha::Nodes::remove_node">
-<area shape="rect" id="Node000001" title="Method to delete a node of the model." alt="" coords="5,83,228,111"/>
-<area shape="rect" id="Node000002" href="$classpycanha_1_1Nodes.html#a81700922fc0fd0e15b785233a71b315c" title=" " alt="" coords="276,5,450,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="168,80,269,54,264,56,169,85"/>
-<area shape="rect" id="Node000003" href="$classpycanha_1_1Nodes.html#af28f724338fd7534827f97e58f2ff3ea" title="Get internal node numbre from user number." alt="" coords="282,75,444,119"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="228,94,269,97,264,97,228,100"/>
-<area shape="rect" id="Node000004" href="$namespacepycanha.html#af116674b7649af0e33b3d7e78ecb1b1b" title=" " alt="" coords="498,114,651,142"/>
-<area shape="poly" id="edge4_Node000001_Node000004" title=" " alt="" coords="170,109,221,120,276,129,363,133,450,129,480,131,485,131,450,134,363,138,275,134,220,126,170,114"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="444,106,485,114,480,114,444,111"/>
+<area shape="rect" id="Node000001" title="Method to delete a node of the model." alt="" coords="5,29,228,57"/>
+<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="78,28,72,20,77,11,92,5,117,3,143,5,158,14,153,14,141,10,116,8,93,10,81,15,78,20,83,29"/>
 </map>

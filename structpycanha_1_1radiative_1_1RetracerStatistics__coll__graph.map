@@ -1,0 +1,7 @@
+<map id="pycanha::radiative::RetracerStatistics" name="pycanha::radiative::RetracerStatistics">
+<area shape="rect" id="Node000001" title="What a RadiativeRetracer has done since its last initialize()." alt="" coords="126,123,270,168"/>
+<area shape="rect" id="Node000002" href="$structpycanha_1_1ExistingCouplingReport.html" title=" " alt="" coords="5,5,199,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="131,60,183,122,177,123,128,64"/>
+<area shape="rect" id="Node000003" href="$structpycanha_1_1radiative_1_1TraceStats.html" title=" " alt="" coords="223,5,365,50"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="269,61,218,125,214,120,264,63"/>
+</map>

@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['not_20found_0',['CMake not found',['../md_docs_2faq.html#autotoc_md37',1,'']]],
-  ['not_20found_20after_20conan_20install_1',['Eigen3 not found after conan install',['../md_docs_2faq.html#autotoc_md38',1,'']]]
+  ['kinds_0',['Formula kinds',['../md_docs_2formulas.html#autotoc_md10',1,'']]]
 ];

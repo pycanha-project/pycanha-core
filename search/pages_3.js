@@ -1,9 +1,6 @@
 var searchData=
 [
-  ['deploy_0',['Deploy',['../md_docs_2cicd.html#autotoc_md35',1,'']]],
-  ['development_20workflow_1',['Development workflow',['../md_docs_2workflow.html',1,'']]],
-  ['documentation_2',['Documentation',['../md_docs_2tools.html#autotoc_md19',1,'Documentation'],['../md_docs_2workflow.html#autotoc_md27',1,'Documentation'],['../md_docs_2cicd.html#autotoc_md33',1,'Documentation']]],
-  ['documentation_3',['Additional documentation',['../index.html#autotoc_md6',1,'']]],
-  ['doxygen_20awesome_20css_4',['Doxygen + graphviz + Doxygen Awesome CSS',['../md_docs_2tools.html#autotoc_md20',1,'']]],
-  ['doxygen_20graphviz_20doxygen_20awesome_20css_5',['Doxygen + graphviz + Doxygen Awesome CSS',['../md_docs_2tools.html#autotoc_md20',1,'']]]
+  ['between_20runtime_20and_20compile_20time_20control_0',['Relationship between runtime and compile-time control',['../md_docs_2logging.html#autotoc_md40',1,'']]],
+  ['build_20and_20runtime_20status_1',['Build and runtime status',['../index.html#autotoc_md5',1,'']]],
+  ['build_20options_2',['Build Options',['../md_docs_2mkl-configuration.html#autotoc_md45',1,'']]]
 ];

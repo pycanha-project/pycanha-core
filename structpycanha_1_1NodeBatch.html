@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -106,7 +106,7 @@ Public Attributes</h2></td></tr>
 char&#160;</td><td class="memItemRight" valign="bottom"><b>type</b> = 'D'</td></tr>
 <tr class="memdesc:abfdb461755969ac75d8868f662b1471f"><td class="mdescLeft">&#160;</td><td class="mdescRight">'D' (diffusive) or 'B' (boundary), for the whole batch. <br /></td></tr>
 <tr class="memitem:a028ce2f96e0001d9f50b30ec412760dd" id="r_a028ce2f96e0001d9f50b30ec412760dd"><td class="memItemLeft" align="right" valign="top"><a id="a028ce2f96e0001d9f50b30ec412760dd" name="a028ce2f96e0001d9f50b30ec412760dd"></a>
-std::span&lt; const NodeNum &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>numbers</b> {}</td></tr>
+std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>numbers</b> {}</td></tr>
 <tr class="memitem:a9954ef091f04d825848a517a038559fb" id="r_a9954ef091f04d825848a517a038559fb"><td class="memItemLeft" align="right" valign="top"><a id="a9954ef091f04d825848a517a038559fb" name="a9954ef091f04d825848a517a038559fb"></a>
 std::span&lt; const double &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>temperature</b> {}</td></tr>
 <tr class="memdesc:a9954ef091f04d825848a517a038559fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">T [K]. <br /></td></tr>
@@ -135,12 +135,29 @@ std::span&lt; const double &gt;&#160;</td><td class="memItemRight" valign="botto
 std::span&lt; const double &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>eps</b> {}</td></tr>
 <tr class="memitem:ae38e440716991aeac7f0284abcf097b7" id="r_ae38e440716991aeac7f0284abcf097b7"><td class="memItemLeft" align="right" valign="top"><a id="ae38e440716991aeac7f0284abcf097b7" name="ae38e440716991aeac7f0284abcf097b7"></a>
 std::span&lt; const double &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>aph</b> {}</td></tr>
+<tr class="memitem:ac388e6668b14672668d94c6e1e1ab85f" id="r_ac388e6668b14672668d94c6e1e1ab85f"><td class="memItemLeft" align="right" valign="top">Origin&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac388e6668b14672668d94c6e1e1ab85f">source</a> = Origin::user</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A column-oriented batch of nodes of one type, for <a class="el" href="classpycanha_1_1Nodes.html#a2064ca42d6010ce5fed2722f21deac3a" title="Method to add a several nodes contained in a std::vector.">Nodes::add_nodes</a>. </p>
 <p>Every non-empty span must have the length of <code>numbers</code>; an attribute left empty takes its default (zero, or a zero temperature). Nothing is copied until the values are written into the model's own storage.</p>
 <p>A batch sorted by increasing number whose numbers are all above the ones already stored in its block is appended at the end of the storage, which is the fastest case. Any other batch is sorted and merged in, which costs a pass over every stored node. </p>
-</div><hr/>The documentation for this struct was generated from the following file:<ul>
+</div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="ac388e6668b14672668d94c6e1e1ab85f" name="ac388e6668b14672668d94c6e1e1ab85f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac388e6668b14672668d94c6e1e1ab85f">&#9670;&#160;</a></span>source</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">Origin pycanha::NodeBatch::source = Origin::user</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Who makes the nodes: they and every one of their values get it as their maker (see <a class="el" href="classpycanha_1_1Nodes.html#a0a1c213cee8781136549c5e593f75d4e">Nodes::owners</a> and <a class="el" href="classpycanha_1_1Nodes.html#a752197f954b007de9bad2b047adbef0a">Nodes::source</a>). </p>
+
+</div>
+</div>
+<hr/>The documentation for this struct was generated from the following file:<ul>
 <li>pycanha-core/include/pycanha-core/tmm/<a class="el" href="bulk_8hpp_source.html">bulk.hpp</a></li>
 </ul>
 </div><!-- contents -->

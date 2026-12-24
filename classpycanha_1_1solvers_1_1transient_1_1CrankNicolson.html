@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -104,7 +104,7 @@ Inheritance diagram for pycanha::solvers::transient::CrankNicolson:</div>
 <div class="dynheader">
 Collaboration diagram for pycanha::solvers::transient::CrankNicolson:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1transient_1_1CrankNicolson__coll__graph.svg" width="1678" height="648"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1solvers_1_1transient_1_1CrankNicolson__coll__graph.svg" width="1684" height="686"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
@@ -154,11 +154,13 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>unset</b> (std::strin
 <tr class="memitem:a343294e3378271346de54646cd7a615b inherit pub_methods_classpycanha_1_1solvers_1_1Solver" id="r_a343294e3378271346de54646cd7a615b"><td class="memItemLeft" align="right" valign="top">
 <a class="el" href="structpycanha_1_1solvers_1_1ResolvedSettings.html">ResolvedSettings</a>&#160;</td><td class="memItemRight" valign="bottom"><b>resolved_settings</b> () const</td></tr>
 <tr class="memdesc:a343294e3378271346de54646cd7a615b inherit pub_methods_classpycanha_1_1solvers_1_1Solver"><td class="mdescLeft">&#160;</td><td class="mdescRight">The settings resolved for the current model, as initialize() would. <br /></td></tr>
-<tr class="memitem:acaf1558e6178ff0e2fe89e629e4edcd4 inherit pub_methods_classpycanha_1_1solvers_1_1Solver" id="r_acaf1558e6178ff0e2fe89e629e4edcd4"><td class="memItemLeft" align="right" valign="top">
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>initialized</b> () const noexcept</td></tr>
+<tr class="memitem:ab26886fe8a7832139df1568cf9149121 inherit pub_methods_classpycanha_1_1solvers_1_1Solver" id="r_ab26886fe8a7832139df1568cf9149121"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1solvers_1_1Solver.html#ab26886fe8a7832139df1568cf9149121">is_initialized</a> () const noexcept</td></tr>
 <tr class="memitem:a2a5ccf391e6a0e27bce371c50f71b344 inherit pub_methods_classpycanha_1_1solvers_1_1Solver" id="r_a2a5ccf391e6a0e27bce371c50f71b344"><td class="memItemLeft" align="right" valign="top">
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>converged</b> () const noexcept</td></tr>
 <tr class="memdesc:a2a5ccf391e6a0e27bce371c50f71b344 inherit pub_methods_classpycanha_1_1solvers_1_1Solver"><td class="mdescLeft">&#160;</td><td class="mdescRight">The last solve() converged in every iteration loop. <br /></td></tr>
+<tr class="memitem:a1b475096ca560a37b59828e0bc712750 inherit pub_methods_classpycanha_1_1solvers_1_1Solver" id="r_a1b475096ca560a37b59828e0bc712750"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1solvers_1_1Solver.html#a1b475096ca560a37b59828e0bc712750">set_retracer</a> (std::shared_ptr&lt; <a class="el" href="classpycanha_1_1solvers_1_1Retracer.html">Retracer</a> &gt; retracer)</td></tr>
+<tr class="memitem:a35ab57e02bdd0ce62a66f1fa3aa6ab0c inherit pub_methods_classpycanha_1_1solvers_1_1Solver" id="r_a35ab57e02bdd0ce62a66f1fa3aa6ab0c"><td class="memItemLeft" align="right" valign="top">
+const std::shared_ptr&lt; <a class="el" href="classpycanha_1_1solvers_1_1Retracer.html">Retracer</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>retracer</b> () const noexcept</td></tr>
 <tr class="memitem:aec1fb71566f3a274907eb59166ff9c58 inherit pub_methods_classpycanha_1_1solvers_1_1Solver" id="r_aec1fb71566f3a274907eb59166ff9c58"><td class="memItemLeft" align="right" valign="top">
 const <a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html">SolverReport</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>report</b> () const noexcept</td></tr>
 <tr class="memdesc:aec1fb71566f3a274907eb59166ff9c58 inherit pub_methods_classpycanha_1_1solvers_1_1Solver"><td class="mdescLeft">&#160;</td><td class="mdescRight">What the last solve() did; initialize() clears it. <br /></td></tr>
@@ -202,6 +204,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>build_conductance_mat
 void&#160;</td><td class="memItemRight" valign="bottom"><b>build_heat_flux</b> ()</td></tr>
 <tr class="memitem:a1975b334d6991e3daddc7d1c9e5541eb" id="r_a1975b334d6991e3daddc7d1c9e5541eb"><td class="memItemLeft" align="right" valign="top"><a id="a1975b334d6991e3daddc7d1c9e5541eb" name="a1975b334d6991e3daddc7d1c9e5541eb"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>store_heat_flux_at_n0</b> ()</td></tr>
+<tr class="memitem:a69e34c53a9ff3f72b833920a1b464580" id="r_a69e34c53a9ff3f72b833920a1b464580"><td class="memItemLeft" align="right" valign="top"><a id="a69e34c53a9ff3f72b833920a1b464580" name="a69e34c53a9ff3f72b833920a1b464580"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>build_rhs</b> ()</td></tr>
 <tr class="memitem:a1c7c501f7c37ff7ca76f4fddb97d01c6" id="r_a1c7c501f7c37ff7ca76f4fddb97d01c6"><td class="memItemLeft" align="right" valign="top"><a id="a1c7c501f7c37ff7ca76f4fddb97d01c6" name="a1c7c501f7c37ff7ca76f4fddb97d01c6"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>solve_step</b> ()</td></tr>
 <tr class="memitem:af8ce35b1ae47897f5c33e2fe8c9c533c" id="r_af8ce35b1ae47897f5c33e2fe8c9c533c"><td class="memItemLeft" align="right" valign="top"><a id="af8ce35b1ae47897f5c33e2fe8c9c533c" name="af8ce35b1ae47897f5c33e2fe8c9c533c"></a>
@@ -210,9 +214,11 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>release</b> () noexce
 <tr class="memitem:abdebc1a9356107e3f09da9a772ad91aa inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_abdebc1a9356107e3f09da9a772ad91aa"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>Solver</b> (std::shared_ptr&lt; <a class="el" href="classpycanha_1_1ThermalMathematicalModel.html">ThermalMathematicalModel</a> &gt; tmm_shptr, SolverType type)</td></tr>
 <tr class="memitem:ac9bf674b85aadb0c3a75538bf58d619f inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_ac9bf674b85aadb0c3a75538bf58d619f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1solvers_1_1Solver.html#ac9bf674b85aadb0c3a75538bf58d619f">initialize_common</a> (bool log_warnings=true)</td></tr>
+<tr class="memitem:ac19d58be9ad4353d6fd386f8c56a2544 inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_ac19d58be9ad4353d6fd386f8c56a2544"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1solvers_1_1Solver.html#ac19d58be9ad4353d6fd386f8c56a2544">compile_formulas</a> ()</td></tr>
 <tr class="memitem:a83cd53b868d0a2b57c5d8e7943d80bed inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_a83cd53b868d0a2b57c5d8e7943d80bed"><td class="memItemLeft" align="right" valign="top">
 std::int64_t&#160;</td><td class="memItemRight" valign="bottom"><b>common_bytes</b> () const noexcept</td></tr>
 <tr class="memdesc:a83cd53b868d0a2b57c5d8e7943d80bed inherit pro_methods_classpycanha_1_1solvers_1_1Solver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bytes of the vectors every solver sizes in <a class="el" href="classpycanha_1_1solvers_1_1Solver.html#ac9bf674b85aadb0c3a75538bf58d619f">initialize_common()</a>. <br /></td></tr>
+<tr class="memitem:a290aaaf1e76e62bddb91e2a696d33a89 inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_a290aaaf1e76e62bddb91e2a696d33a89"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1solvers_1_1Solver.html#a290aaaf1e76e62bddb91e2a696d33a89">sum_loads</a> ()</td></tr>
 <tr class="memitem:a9cd3394352c4649d16d588edcf8da237 inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_a9cd3394352c4649d16d588edcf8da237"><td class="memItemLeft" align="right" valign="top">
 void&#160;</td><td class="memItemRight" valign="bottom"><b>mark_prepared</b> ()</td></tr>
 <tr class="memitem:a7de5206ebac46d416dd99b00336bd344 inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_a7de5206ebac46d416dd99b00336bd344"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1solvers_1_1Solver.html#a7de5206ebac46d416dd99b00336bd344">preparation_matches</a> () const</td></tr>
@@ -241,8 +247,29 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>callback_transient_ti
 void&#160;</td><td class="memItemRight" valign="bottom"><b>callback_transient_after_timestep</b> ()</td></tr>
 <tr class="memitem:a4e145e40a536f9ad34533a9209fdcca3 inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_a4e145e40a536f9ad34533a9209fdcca3"><td class="memItemLeft" align="right" valign="top">
 void&#160;</td><td class="memItemRight" valign="bottom"><b>check_model_unchanged</b> (std::string_view callback={}) const</td></tr>
+<tr class="memitem:a6bf4baf91ba95f6249e9c64c2aaa2a5e inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_a6bf4baf91ba95f6249e9c64c2aaa2a5e"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1solvers_1_1Solver.html#a6bf4baf91ba95f6249e9c64c2aaa2a5e">fits_model</a> () const noexcept</td></tr>
+<tr class="memitem:ac24e587b7116ae09a9de4c21e8be934e inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_ac24e587b7116ae09a9de4c21e8be934e"><td class="memItemLeft" align="right" valign="top">
+const <a class="el" href="structpycanha_1_1ModelStatus.html">ModelStatus</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>initialized_status</b> () const noexcept</td></tr>
+<tr class="memdesc:ac24e587b7116ae09a9de4c21e8be934e inherit pro_methods_classpycanha_1_1solvers_1_1Solver"><td class="mdescLeft">&#160;</td><td class="mdescRight">The model's status when initialize() last ran. <br /></td></tr>
+<tr class="memitem:a77d8b72368d26550ce9f33a500b28c5d inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_a77d8b72368d26550ce9f33a500b28c5d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1solvers_1_1Solver.html#a77d8b72368d26550ce9f33a500b28c5d">apply_formulas</a> ()</td></tr>
 <tr class="memitem:ab1c2a1ba3dc5fe62782f463538b75cf9 inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_ab1c2a1ba3dc5fe62782f463538b75cf9"><td class="memItemLeft" align="right" valign="top">
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>temperature_convergence_check</b> ()</td></tr>
+<tr class="memitem:a10142d9de519527546d658247e3b24bf inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_a10142d9de519527546d658247e3b24bf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1solvers_1_1Solver.html#a10142d9de519527546d658247e3b24bf">begin_relaxation</a> ()</td></tr>
+<tr class="memitem:acde06395f365df19c606c92565770f15 inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_acde06395f365df19c606c92565770f15"><td class="memItemLeft" align="right" valign="top">
+void&#160;</td><td class="memItemRight" valign="bottom"><b>begin_relaxation_loop</b> () noexcept</td></tr>
+<tr class="memdesc:acde06395f365df19c606c92565770f15 inherit pro_methods_classpycanha_1_1solvers_1_1Solver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts an iteration loop: the steady state, or one time step. <br /></td></tr>
+<tr class="memitem:ae7350350b13676a6affea60dfca4c589 inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_ae7350350b13676a6affea60dfca4c589"><td class="memItemLeft" align="right" valign="top">
+void&#160;</td><td class="memItemRight" valign="bottom"><b>size_relaxation</b> ()</td></tr>
+<tr class="memdesc:ae7350350b13676a6affea60dfca4c589 inherit pro_methods_classpycanha_1_1solvers_1_1Solver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sizes the vectors of the adaptive relaxation for relaxation_mode. <br /></td></tr>
+<tr class="memitem:a58f72d7445de60f89fc66ebd08c521f4 inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_a58f72d7445de60f89fc66ebd08c521f4"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1solvers_1_1Solver.html#a58f72d7445de60f89fc66ebd08c521f4">relaxation_factor</a> (bool whole)</td></tr>
+<tr class="memitem:a34eb5ad8cf848bef94703a9c81ef181b inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_a34eb5ad8cf848bef94703a9c81ef181b"><td class="memItemLeft" align="right" valign="top">
+void&#160;</td><td class="memItemRight" valign="bottom"><b>begin_retracer</b> ()</td></tr>
+<tr class="memdesc:a34eb5ad8cf848bef94703a9c81ef181b inherit pro_methods_classpycanha_1_1solvers_1_1Solver"><td class="mdescLeft">&#160;</td><td class="mdescRight">The retracer's begin_solve(), when there is one. <br /></td></tr>
+<tr class="memitem:a8939fe0443eacd11906b7ab9140cdae1 inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_a8939fe0443eacd11906b7ab9140cdae1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1solvers_1_1Solver.html#a8939fe0443eacd11906b7ab9140cdae1">retracer_accepts</a> () const</td></tr>
+<tr class="memitem:acec10a95a58a0b52104be2f03bc92cc1 inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_acec10a95a58a0b52104be2f03bc92cc1"><td class="memItemLeft" align="right" valign="top">
+void&#160;</td><td class="memItemRight" valign="bottom"><b>record_retracer</b> ()</td></tr>
+<tr class="memdesc:acec10a95a58a0b52104be2f03bc92cc1 inherit pro_methods_classpycanha_1_1solvers_1_1Solver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies the retracer's counters into the report. <br /></td></tr>
+<tr class="memitem:ab35cb531ef04c9bbf667cd1748b94e53 inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_ab35cb531ef04c9bbf667cd1748b94e53"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1solvers_1_1Solver.html#ab35cb531ef04c9bbf667cd1748b94e53">end_retracer</a> ()</td></tr>
 <tr class="memitem:a38f1032bae06f0561241b9b15052cba7 inherit pro_methods_classpycanha_1_1solvers_1_1Solver" id="r_a38f1032bae06f0561241b9b15052cba7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1solvers_1_1Solver.html#a38f1032bae06f0561241b9b15052cba7">has_radiation</a> () const noexcept</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
@@ -265,8 +292,12 @@ std::unique_ptr&lt; <a class="el" href="classpycanha_1_1solvers_1_1detail_1_1Lin
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>_symmetric</b> = false</td></tr>
 <tr class="memitem:ab72191a669be3dc6486bde822b7d0efb" id="r_ab72191a669be3dc6486bde822b7d0efb"><td class="memItemLeft" align="right" valign="top"><a id="ab72191a669be3dc6486bde822b7d0efb" name="ab72191a669be3dc6486bde822b7d0efb"></a>
 VectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>_rhs</b></td></tr>
-<tr class="memitem:a171ddc873b6a48bf389fa44964d951a0" id="r_a171ddc873b6a48bf389fa44964d951a0"><td class="memItemLeft" align="right" valign="top"><a id="a171ddc873b6a48bf389fa44964d951a0" name="a171ddc873b6a48bf389fa44964d951a0"></a>
-VectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>_heat_flux_n0</b></td></tr>
+<tr class="memitem:a57c524c80b3491de843c363919882da9" id="r_a57c524c80b3491de843c363919882da9"><td class="memItemLeft" align="right" valign="top"><a id="a57c524c80b3491de843c363919882da9" name="a57c524c80b3491de843c363919882da9"></a>
+VectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>_capacities_n0</b></td></tr>
+<tr class="memitem:a701576746c7b6cb20b0cbc38139a4a33" id="r_a701576746c7b6cb20b0cbc38139a4a33"><td class="memItemLeft" align="right" valign="top"><a id="a701576746c7b6cb20b0cbc38139a4a33" name="a701576746c7b6cb20b0cbc38139a4a33"></a>
+VectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>_t_n0</b></td></tr>
+<tr class="memitem:ab190e3ea5aee49b3709c5e137d4d3a6f" id="r_ab190e3ea5aee49b3709c5e137d4d3a6f"><td class="memItemLeft" align="right" valign="top"><a id="ab190e3ea5aee49b3709c5e137d4d3a6f" name="ab190e3ea5aee49b3709c5e137d4d3a6f"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>_inside_step</b> = false</td></tr>
 <tr class="memitem:ad6f7d73ffb26f186274a5b306eac6583" id="r_ad6f7d73ffb26f186274a5b306eac6583"><td class="memItemLeft" align="right" valign="top"><a id="ad6f7d73ffb26f186274a5b306eac6583" name="ad6f7d73ffb26f186274a5b306eac6583"></a>
 VectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>_capacities</b></td></tr>
 <tr class="memitem:a9f148baff1669b52c7376ec777ff0cbe" id="r_a9f148baff1669b52c7376ec777ff0cbe"><td class="memItemLeft" align="right" valign="top"><a id="a9f148baff1669b52c7376ec777ff0cbe" name="a9f148baff1669b52c7376ec777ff0cbe"></a>
@@ -300,18 +331,18 @@ std::shared_ptr&lt; <a class="el" href="classpycanha_1_1ThermalMathematicalModel
 <a class="el" href="classpycanha_1_1CouplingMatrices.html">CouplingMatrices</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>ltcs</b></td></tr>
 <tr class="memitem:a61e4fee37dcf4d589b2d10d8f3a90142 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a61e4fee37dcf4d589b2d10d8f3a90142"><td class="memItemLeft" align="right" valign="top">
 <a class="el" href="classpycanha_1_1CouplingMatrices.html">CouplingMatrices</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>rtcs</b></td></tr>
-<tr class="memitem:aa7292bc36ca0ef35fbdf3b3540db3ed0 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_aa7292bc36ca0ef35fbdf3b3540db3ed0"><td class="memItemLeft" align="right" valign="top">
-SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KLdd</b></td></tr>
-<tr class="memitem:a555cc8e370b53a3e19f8f6269a65016a inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a555cc8e370b53a3e19f8f6269a65016a"><td class="memItemLeft" align="right" valign="top">
-SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KLdb</b></td></tr>
-<tr class="memitem:a819321ca21ea8fe8984a1412f88f4376 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a819321ca21ea8fe8984a1412f88f4376"><td class="memItemLeft" align="right" valign="top">
-SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KLbb</b></td></tr>
-<tr class="memitem:ae490fb0c32baf7f02ec19dabc771f45a inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_ae490fb0c32baf7f02ec19dabc771f45a"><td class="memItemLeft" align="right" valign="top">
-SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KRdd</b></td></tr>
-<tr class="memitem:a8e323e46cf18d553cda777f2a5637526 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a8e323e46cf18d553cda777f2a5637526"><td class="memItemLeft" align="right" valign="top">
-SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KRdb</b></td></tr>
-<tr class="memitem:a9ed90c148a528bd1c515217f5697fd68 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a9ed90c148a528bd1c515217f5697fd68"><td class="memItemLeft" align="right" valign="top">
-SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KRbb</b></td></tr>
+<tr class="memitem:a332367df5f081c2cd293c0824af2b3e9 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a332367df5f081c2cd293c0824af2b3e9"><td class="memItemLeft" align="right" valign="top">
+const SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KLdd</b></td></tr>
+<tr class="memitem:ab6f4afd8cabf3cf928f0ec6765c90530 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_ab6f4afd8cabf3cf928f0ec6765c90530"><td class="memItemLeft" align="right" valign="top">
+const SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KLdb</b></td></tr>
+<tr class="memitem:a6a93cabcf6ad7737bdb22707c82f1eb2 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a6a93cabcf6ad7737bdb22707c82f1eb2"><td class="memItemLeft" align="right" valign="top">
+const SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KLbb</b></td></tr>
+<tr class="memitem:aad088aca073ba329d870734425a07195 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_aad088aca073ba329d870734425a07195"><td class="memItemLeft" align="right" valign="top">
+const SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KRdd</b></td></tr>
+<tr class="memitem:a3b1d26df4d9ac9159e35f28c9fd52792 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a3b1d26df4d9ac9159e35f28c9fd52792"><td class="memItemLeft" align="right" valign="top">
+const SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KRdb</b></td></tr>
+<tr class="memitem:a22d3dc28d5610fc193d1d06ada73795c inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a22d3dc28d5610fc193d1d06ada73795c"><td class="memItemLeft" align="right" valign="top">
+const SpMatRow &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>KRbb</b></td></tr>
 <tr class="memitem:ac7c8708159d01a16d308437f82bac4ca inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_ac7c8708159d01a16d308437f82bac4ca"><td class="memItemLeft" align="right" valign="top">
 WrappVectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>T</b></td></tr>
 <tr class="memitem:aa12ac94ddf3f55826d1bdd4d5eb054fb inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_aa12ac94ddf3f55826d1bdd4d5eb054fb"><td class="memItemLeft" align="right" valign="top">
@@ -328,16 +359,16 @@ WrappVectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>C</b></td></
 WrappVectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>Cd</b></td></tr>
 <tr class="memitem:a2b208110c731c59b67d85d92a9614395 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a2b208110c731c59b67d85d92a9614395"><td class="memItemLeft" align="right" valign="top">
 WrappVectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>Cb</b></td></tr>
-<tr class="memitem:a927a8eb3caacaab480ca3af372ca5a02 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a927a8eb3caacaab480ca3af372ca5a02"><td class="memItemLeft" align="right" valign="top">
-const SpVec &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QI_sp</b></td></tr>
-<tr class="memitem:a3f10ecaf27c1b3c6cbe78f9890ce7c59 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a3f10ecaf27c1b3c6cbe78f9890ce7c59"><td class="memItemLeft" align="right" valign="top">
-const SpVec &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QS_sp</b></td></tr>
-<tr class="memitem:a0e57fb1b0e7572bf7ad96cefdf82f205 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a0e57fb1b0e7572bf7ad96cefdf82f205"><td class="memItemLeft" align="right" valign="top">
-const SpVec &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QA_sp</b></td></tr>
-<tr class="memitem:acf8fa0ffd1e5065d874426cc339f6eaa inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_acf8fa0ffd1e5065d874426cc339f6eaa"><td class="memItemLeft" align="right" valign="top">
-const SpVec &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QE_sp</b></td></tr>
-<tr class="memitem:a3227d9fe104b9ba1be059755b5570f63 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a3227d9fe104b9ba1be059755b5570f63"><td class="memItemLeft" align="right" valign="top">
-const SpVec &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QR_sp</b></td></tr>
+<tr class="memitem:a3768de820eeeb7921e0fe44bb7961f3b inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a3768de820eeeb7921e0fe44bb7961f3b"><td class="memItemLeft" align="right" valign="top">
+const std::vector&lt; double &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QI_load</b></td></tr>
+<tr class="memitem:a310e4c04cffddc970d8a7d36429a14fd inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a310e4c04cffddc970d8a7d36429a14fd"><td class="memItemLeft" align="right" valign="top">
+const std::vector&lt; double &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QS_load</b></td></tr>
+<tr class="memitem:a2dabc31ae674c767f3646d1129a3305b inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a2dabc31ae674c767f3646d1129a3305b"><td class="memItemLeft" align="right" valign="top">
+const std::vector&lt; double &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QA_load</b></td></tr>
+<tr class="memitem:a5222bf37d50e52a8e8b8c318494e9a1d inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a5222bf37d50e52a8e8b8c318494e9a1d"><td class="memItemLeft" align="right" valign="top">
+const std::vector&lt; double &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QE_load</b></td></tr>
+<tr class="memitem:a3fed5ca9d67053fe5d6ea9fe47d77403 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a3fed5ca9d67053fe5d6ea9fe47d77403"><td class="memItemLeft" align="right" valign="top">
+const std::vector&lt; double &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>QR_load</b></td></tr>
 <tr class="memitem:af356ce887d8508a786d8bba7c62e5405 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_af356ce887d8508a786d8bba7c62e5405"><td class="memItemLeft" align="right" valign="top">
 VectorXd&#160;</td><td class="memItemRight" valign="bottom"><b>Q</b></td></tr>
 <tr class="memitem:a053efe766f271286f334b305b0c3ea12 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a053efe766f271286f334b305b0c3ea12"><td class="memItemLeft" align="right" valign="top">
@@ -361,6 +392,8 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>_initialized</b> = fa
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>_converged</b> = false</td></tr>
 <tr class="memitem:adafd036365daf4d510ba7dd5421217dd inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_adafd036365daf4d510ba7dd5421217dd"><td class="memItemLeft" align="right" valign="top">
 <a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html">SolverReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>_report</b></td></tr>
+<tr class="memitem:aef67ed595cc1cb6e5cd616f87e7bd802 inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_aef67ed595cc1cb6e5cd616f87e7bd802"><td class="memItemLeft" align="right" valign="top">
+std::shared_ptr&lt; <a class="el" href="classpycanha_1_1solvers_1_1Retracer.html">Retracer</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_retracer</b></td></tr>
 <tr class="memitem:a0057472d6c27c5bb13275a7dc8915fce inherit pro_attribs_classpycanha_1_1solvers_1_1Solver" id="r_a0057472d6c27c5bb13275a7dc8915fce"><td class="memItemLeft" align="right" valign="top">
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>_prepared</b> = false</td></tr>
 </table><table class="memberdecls">
@@ -376,7 +409,7 @@ Additional Inherited Members</h2></td></tr>
 using&#160;</td><td class="memItemRight" valign="bottom"><b>Clock</b> = std::chrono::steady_clock</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Crank-Nicolson transient with the radiation linearised at every inner iteration, solved with a sparse or dense direct factorization. The time and output settings (start_time, end_time, time_step, output_interval, output_attributes, output_name) are read by initialize(), which also creates the output model in the thermal data; time_step is required. The factorization is LU, or Cholesky for a model without radiative couplings (see <a class="el" href="structpycanha_1_1solvers_1_1Settings.html" title="The settings of every solver type.">Settings</a>: factorization). Every inner iteration reads the couplings and the capacities again, so formulas and callbacks may change them during the run; with fixed_couplings they are read once per solve() and the matrix is factorized again only when the temperatures change it. With reuse_factors each inner iteration solves for the temperature change, so the residual of the iteration on old factors does not stay in the temperatures. A step whose inner iterations do not converge within max_iterations keeps its last iteration and the run goes on: the first such step logs a WARN, the end of the run one summary WARN, and <a class="el" href="classpycanha_1_1solvers_1_1Solver.html#aec1fb71566f3a274907eb59166ff9c58" title="What the last solve() did; initialize() clears it.">report()</a> lists them. </p>
+<div class="textblock"><p>Crank-Nicolson transient with the radiation linearised at every inner iteration, solved with a sparse or dense direct factorization. The time and output settings (start_time, end_time, time_step, output_interval, output_attributes, output_name) are read by initialize(), which also creates the output model in the thermal data; time_step is required. The factorization is LU, or Cholesky for a model without radiative couplings (see <a class="el" href="structpycanha_1_1solvers_1_1Settings.html" title="The settings of every solver type.">Settings</a>: factorization). Every inner iteration reads the couplings and the capacities again, so formulas and callbacks may change them during the run; capacity_scheme sets how a capacity that changes over a step is integrated. With fixed_couplings they are read once per solve() and the matrix is factorized again only when the temperatures change it. With reuse_factors each inner iteration solves for the temperature change, so the residual of the iteration on old factors does not stay in the temperatures. A step whose inner iterations do not converge within max_iterations keeps its last iteration and the run goes on: the first such step logs a WARN, the end of the run one summary WARN, and <a class="el" href="classpycanha_1_1solvers_1_1Solver.html#aec1fb71566f3a274907eb59166ff9c58" title="What the last solve() did; initialize() clears it.">report()</a> lists them. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a83d888cbea7c8438d850c30b64dbc034" name="a83d888cbea7c8438d850c30b64dbc034"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a83d888cbea7c8438d850c30b64dbc034">&#9670;&#160;</a></span>deinitialize()</h2>

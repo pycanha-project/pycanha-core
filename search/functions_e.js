@@ -1,14 +1,10 @@
 var searchData=
 [
-  ['record_5flevel_0',['record_level',['../namespacepycanha.html#ac97c80cce754c64f0db7994f8ba711c3',1,'pycanha']]],
-  ['record_5fsteady_5fiterations_1',['record_steady_iterations',['../classpycanha_1_1solvers_1_1Solver.html#a5f1f61061372e2dee23106e2177fa9a2',1,'pycanha::solvers::Solver']]],
-  ['refresh_5flive_5fsettings_2',['refresh_live_settings',['../classpycanha_1_1solvers_1_1Solver.html#a4a28b1e747de44d3454566015d6c4f45',1,'pycanha::solvers::Solver']]],
-  ['reject_3',['reject',['../structpycanha_1_1BulkReport.html#ac8daaf29ae1382b4f6f2006826bcae83',1,'pycanha::BulkReport']]],
-  ['remove_5fnode_4',['remove_node',['../classpycanha_1_1Nodes.html#a2d55736636b1f4ac3f7aa49ed4ec247d',1,'pycanha::Nodes']]],
-  ['report_5',['report',['../classpycanha_1_1solvers_1_1Solver.html#aec1fb71566f3a274907eb59166ff9c58',1,'pycanha::solvers::Solver']]],
-  ['reserve_6',['reserve',['../classpycanha_1_1Nodes.html#ac77a1ba48aa7eba24e97281002949995',1,'pycanha::Nodes']]],
-  ['resolved_5fsettings_7',['resolved_settings',['../classpycanha_1_1solvers_1_1Solver.html#a343294e3378271346de54646cd7a615b',1,'pycanha::solvers::Solver']]],
-  ['reuse_5frate_8',['reuse_rate',['../structpycanha_1_1solvers_1_1SolverReport.html#a46052b9e2d47a05dd1234a64e27abb94',1,'pycanha::solvers::SolverReport']]],
-  ['reuses_5ffactors_9',['reuses_factors',['../classpycanha_1_1solvers_1_1detail_1_1Factorizer.html#a425a8f99c0ee8236beabf7d716ff8a03',1,'pycanha::solvers::detail::Factorizer']]],
-  ['rho_10',['rho',['../classpycanha_1_1conduction_1_1MeridianProfile.html#abd54e6c0d71879d38a296952afcce2fa',1,'pycanha::conduction::MeridianProfile']]]
+  ['parameter_5fnames_0',['parameter_names',['../classpycanha_1_1solvers_1_1sensitivity_1_1JacobianPropagation.html#ae2e999137eb74a6a81a9a4fc8bf7d5c7',1,'pycanha::solvers::sensitivity::JacobianPropagation']]],
+  ['parameters_1',['Parameters',['../classpycanha_1_1Parameters.html#a7fb1bd66fba882dcae597d794a1c46ef',1,'pycanha::Parameters']]],
+  ['pending_5fcount_2',['pending_count',['../classpycanha_1_1CouplingSources.html#a3aa4666391c7f60f75dbafbea24ca86c',1,'pycanha::CouplingSources']]],
+  ['perturbed_5fpivots_3',['perturbed_pivots',['../classpycanha_1_1solvers_1_1detail_1_1Factorizer.html#a410db0fe0dbf630a7fd706f46a0d0c69',1,'pycanha::solvers::detail::Factorizer::perturbed_pivots()'],['../classpycanha_1_1solvers_1_1detail_1_1LinearizedNetwork.html#a737177e9096bafdcc1b2bb137a45d5ce',1,'pycanha::solvers::detail::LinearizedNetwork::perturbed_pivots()']]],
+  ['potential_4',['potential',['../classpycanha_1_1conduction_1_1MeridianProfile.html#afbfd4ff9b4a8702b687a4093ca5ae8b0',1,'pycanha::conduction::MeridianProfile']]],
+  ['preparation_5fmatches_5',['preparation_matches',['../classpycanha_1_1solvers_1_1Solver.html#a7de5206ebac46d416dd99b00336bd344',1,'pycanha::solvers::Solver']]],
+  ['prepare_6',['prepare',['../classpycanha_1_1solvers_1_1transient_1_1CrankNicolson.html#a977edd1f89b67e8acd31bcf2eca918d7',1,'pycanha::solvers::transient::CrankNicolson::prepare()'],['../classpycanha_1_1solvers_1_1sensitivity_1_1JacobianPropagation.html#aff2c79ae824e1c6146ca9f69b8456adc',1,'pycanha::solvers::sensitivity::JacobianPropagation::prepare()'],['../classpycanha_1_1solvers_1_1Solver.html#a6e2b2065b9112de2c69d0454c3dd8214',1,'pycanha::solvers::Solver::prepare()'],['../classpycanha_1_1solvers_1_1steady_1_1SteadyState.html#a1c63f113bf58df8f23a9939f4eaf6085',1,'pycanha::solvers::steady::SteadyState::prepare()']]]
 ];

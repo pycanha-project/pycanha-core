@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -94,18 +94,22 @@ $(function(){initNavTree('functions_vars.html','',''); });
 <div class="textblock">Here is a list of all documented variables with links to the class documentation for each member:</div>
 
 <h3 class="doxsection"><a id="index__5F" name="index__5F"></a>- _ -</h3><ul>
-<li>_bound_node_num_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a8e793877df3b72fff0dbcc341d9dd52b">pycanha::Nodes</a></li>
-<li>_dense_node_index&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a7013c25eaa58ad19b26e5ee2c1f7099c">pycanha::Nodes</a></li>
-<li>_diff_node_num_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a22d65d5097aa1151a9790f09d7c809ed">pycanha::Nodes</a></li>
+<li>_bound_node_keys&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#af914a8982ca5d2af3c08d46cc0668679">pycanha::Nodes</a></li>
+<li>_diff_node_keys&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#aab602e6d8ea4453e40dd665192ae7912">pycanha::Nodes</a></li>
 <li>_first_observer&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#aedb025497eb402d7934da0eb6e53b73f">pycanha::Nodes</a></li>
 <li>_local_storage_ptr&#160;:&#160;<a class="el" href="classpycanha_1_1Node.html#a52a2ac4bdf42a762f9ea1aaaa7a16bc3">pycanha::Node</a></li>
 <li>_mapped_version&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#ab7fe945589ae46b000e93973aae2a9d3">pycanha::Nodes</a></li>
 <li>_node_num&#160;:&#160;<a class="el" href="classpycanha_1_1Node.html#addc61da57356e26468dfc61a43a7e4b0">pycanha::Node</a></li>
 <li>_parent_pointer&#160;:&#160;<a class="el" href="classpycanha_1_1Node.html#a553a88c3902616e1845ca3cd17fda6cd">pycanha::Node</a></li>
 <li>_resolved&#160;:&#160;<a class="el" href="classpycanha_1_1solvers_1_1Solver.html#a4d3c13c9c1b0c291eab5055f55371219">pycanha::solvers::Solver</a></li>
+<li>_root_table&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a44b4d3df370e906c3834d84abc47489d">pycanha::Nodes</a></li>
 <li>_self_pointer&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#af3e8c2680256aa84a21582fad471e6df">pycanha::Nodes</a></li>
+<li>_solve_depth&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a7248b66afea4355c1ccfabdfd2cb51fa">pycanha::Nodes</a></li>
+<li>_sources&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#ac97b14dce64c1e9fd47e7e8d78fbedeb">pycanha::Nodes</a></li>
 <li>_structure_version&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#ab66cf175a5516190b852a9a492fe3a0f">pycanha::Nodes</a></li>
-<li>_usr_to_int_node_num&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#ae515048ae23a5e084b1f9f1b849a956d">pycanha::Nodes</a></li>
+<li>_submodel&#160;:&#160;<a class="el" href="classpycanha_1_1Node.html#a9d353422656473e7e6edd9369914a98b">pycanha::Node</a></li>
+<li>_submodel_tables&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#aaadb93f8e4616ad4233500918f2efdf4">pycanha::Nodes</a></li>
+<li>_submodels&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a7795c55bf0d0572402d92791c9c815ba">pycanha::Nodes</a></li>
 </ul>
 
 
@@ -114,6 +118,7 @@ $(function(){initNavTree('functions_vars.html','',''); });
 <li>accelerate&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1detail_1_1Libraries.html#a9e482092e981fc1f1ae80a6812681ec1">pycanha::solvers::detail::Libraries</a></li>
 <li>accelerate_available&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1ResolveContext.html#a9cb8ef5619165a5e90ea5987f20b4686">pycanha::solvers::ResolveContext</a></li>
 <li>accepted&#160;:&#160;<a class="el" href="structpycanha_1_1BulkReport.html#a8f5be0cef698ad2f57291ffae5a581b4">pycanha::BulkReport</a></li>
+<li>accum&#160;:&#160;<a class="el" href="structpycanha_1_1radiative_1_1RetracerOptions.html#a04213597e23411711d65e61507fc3515">pycanha::radiative::RetracerOptions</a></li>
 <li>aph_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a3634a1005bab0c128b3bba5507225870">pycanha::Nodes</a></li>
 </ul>
 
@@ -127,12 +132,15 @@ $(function(){initNavTree('functions_vars.html','',''); });
 <li>conductive&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1detail_1_1NetworkCouplings.html#a9abb250ec79e6235453e8d3e14afd7d6">pycanha::solvers::detail::NetworkCouplings</a></li>
 <li>conductive_boundary&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1detail_1_1NetworkCouplings.html#a838dcc483b92caca76a3e5b66fe02cfe">pycanha::solvers::detail::NetworkCouplings</a></li>
 <li>conductors_created&#160;:&#160;<a class="el" href="structpycanha_1_1conduction_1_1TmmBuildReport.html#a4cf6a951b48f1c31df9373b5ea40079f">pycanha::conduction::TmmBuildReport</a></li>
+<li>couplings_added&#160;:&#160;<a class="el" href="structpycanha_1_1ExistingDataReport.html#a99581bcdce118c0cdd0631dda9e1463f">pycanha::ExistingDataReport</a></li>
+<li>couplings_removed&#160;:&#160;<a class="el" href="structpycanha_1_1ExistingDataReport.html#ab743586f9e279c0d4097fd69891b4c52">pycanha::ExistingDataReport</a></li>
 </ul>
 
 
 <h3 class="doxsection"><a id="index_e" name="index_e"></a>- e -</h3><ul>
 <li>eps_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a40f2dd0b0c26104bd4520bb05513be10">pycanha::Nodes</a></li>
 <li>exact&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SolverMemory.html#afe2f28f3460c54189fd28810f78d9d57">pycanha::solvers::SolverMemory</a></li>
+<li>existing&#160;:&#160;<a class="el" href="structpycanha_1_1conduction_1_1TmmBuildOptions.html#a55da2298b3f9f4364d537d6b85712b55">pycanha::conduction::TmmBuildOptions</a>, <a class="el" href="structpycanha_1_1conduction_1_1TmmBuildReport.html#a568d3088d882e4375f41b12972950856">pycanha::conduction::TmmBuildReport</a>, <a class="el" href="structpycanha_1_1radiative_1_1RetracerOptions.html#a78dd37e7e35f14e04d7f693b45f07fc4">pycanha::radiative::RetracerOptions</a>, <a class="el" href="structpycanha_1_1radiative_1_1RetracerStatistics.html#a54cf41b1e6dc49150d32fc9dfcfa7c16">pycanha::radiative::RetracerStatistics</a></li>
 </ul>
 
 
@@ -140,13 +148,18 @@ $(function(){initNavTree('functions_vars.html','',''); });
 <li>face_pair_links_computed&#160;:&#160;<a class="el" href="structpycanha_1_1conduction_1_1TmmBuildReport.html#acea0c65d1162f881c1edb5b224b1b874">pycanha::conduction::TmmBuildReport</a></li>
 <li>face_pairs_cut&#160;:&#160;<a class="el" href="structpycanha_1_1conduction_1_1TmmBuildReport.html#a9015682b6f650dc5c43c3de7c577caa4">pycanha::conduction::TmmBuildReport</a></li>
 <li>face_pairs_removed&#160;:&#160;<a class="el" href="structpycanha_1_1conduction_1_1TmmBuildReport.html#a525efd76daeb524185914fe3cad77997">pycanha::conduction::TmmBuildReport</a></li>
+<li>faces_without_node&#160;:&#160;<a class="el" href="structpycanha_1_1radiative_1_1RetracerStatistics.html#ad90c61be1effcc7609c9b8ab8aa1f407">pycanha::radiative::RetracerStatistics</a></li>
 <li>factorizations&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#a1a9f8cacbe98a0cfa73740dd97be1d3b">pycanha::solvers::SolverReport</a></li>
 <li>factorized&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1detail_1_1SolveOutcome.html#ab39fa19eebb6f928b0af3812dbefa21c">pycanha::solvers::detail::SolveOutcome</a></li>
 <li>factors&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SolverMemory.html#a08ff2b0886ef5bcf84a14143b48e65ce">pycanha::solvers::SolverMemory</a></li>
 <li>fields&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SettingsExplanation.html#a877671c1069ad0a1257bc77e07e092a4">pycanha::solvers::SettingsExplanation</a></li>
+<li>file&#160;:&#160;<a class="el" href="structpycanha_1_1NodeOwners.html#afaa061482dc4c82c803ecb8a4497b9d6">pycanha::NodeOwners</a></li>
 <li>fill&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1detail_1_1NetworkShape.html#a9d38c48e498069e6b86e362b39e6bc84">pycanha::solvers::detail::NetworkShape</a></li>
 <li>first_rejections&#160;:&#160;<a class="el" href="structpycanha_1_1BulkReport.html#a1edb1d14305667f5138f40eb12032c69">pycanha::BulkReport</a></li>
 <li>fixed_couplings&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1detail_1_1NetworkOptions.html#a2ba93e0c0e4cd3533e5e360eaaf6e6e1">pycanha::solvers::detail::NetworkOptions</a></li>
+<li>formulas&#160;:&#160;<a class="el" href="structpycanha_1_1ModelStatus.html#a050579394d3bace653ad3878e7cb9acc">pycanha::ModelStatus</a></li>
+<li>formulas_deleted&#160;:&#160;<a class="el" href="structpycanha_1_1ExistingCouplingReport.html#a56c075739f9348d1fd26c943270a3351">pycanha::ExistingCouplingReport</a>, <a class="el" href="structpycanha_1_1ExistingDataReport.html#ac457f6329b45974466c67e28a46c4a3b">pycanha::ExistingDataReport</a></li>
+<li>formulas_removed&#160;:&#160;<a class="el" href="structpycanha_1_1ExistingDataReport.html#aaca09c8135bb3e279508fcff0a130ff8">pycanha::ExistingDataReport</a></li>
 <li>fx_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#ab8139f1a2b380407ec78466dd7792773">pycanha::Nodes</a></li>
 <li>fy_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#afa67110a50a5e4aca837ffcbd6135d9e">pycanha::Nodes</a></li>
 <li>fz_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a99d0fa93487beb5dd56b1d6ea478246a">pycanha::Nodes</a></li>
@@ -154,6 +167,7 @@ $(function(){initNavTree('functions_vars.html','',''); });
 
 
 <h3 class="doxsection"><a id="index_g" name="index_g"></a>- g -</h3><ul>
+<li>geometry&#160;:&#160;<a class="el" href="structpycanha_1_1NodeOwners.html#a5fa9cbbbc686bb094bc06df3d8202eac">pycanha::NodeOwners</a></li>
 <li>group&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SettingField.html#a07a34bfc80770fab291ca6e51fdb5148">pycanha::solvers::SettingField</a></li>
 </ul>
 
@@ -164,8 +178,10 @@ $(function(){initNavTree('functions_vars.html','',''); });
 
 
 <h3 class="doxsection"><a id="index_i" name="index_i"></a>- i -</h3><ul>
+<li>in_place&#160;:&#160;<a class="el" href="structpycanha_1_1ExistingDataReport.html#a3c74f61e698ba3143ef88a8b9dd556f4">pycanha::ExistingDataReport</a></li>
 <li>initial_temperature&#160;:&#160;<a class="el" href="structpycanha_1_1conduction_1_1TmmBuildOptions.html#ae2565c1a0ce4cb131cf5fbbeb2789ff7">pycanha::conduction::TmmBuildOptions</a></li>
 <li>initialize_time&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#a24ff2702efa351163282ff90b189ffeb">pycanha::solvers::SolverReport</a></li>
+<li>initialize_traces&#160;:&#160;<a class="el" href="structpycanha_1_1radiative_1_1RetracerStatistics.html#acf2ba3c6a50e6ad298243a6a5fefda12">pycanha::radiative::RetracerStatistics</a></li>
 <li>intra_primitive_conductors&#160;:&#160;<a class="el" href="structpycanha_1_1conduction_1_1TmmBuildOptions.html#a445d7ad35e88272683d7cc434e1fffd3">pycanha::conduction::TmmBuildOptions</a></li>
 <li>iparm&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1PardisoSettings.html#ab8ffb4a9c7f74d6ab228dc72e1bac50e">pycanha::solvers::PardisoSettings</a></li>
 <li>iterations&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1NonConvergedStep.html#ab54d4d5d48ebaaa260e9d221ad46368b">pycanha::solvers::NonConvergedStep</a>, <a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#ac6a85d0dda57d1c4dbeb0f042fd68330">pycanha::solvers::SolverReport</a></li>
@@ -174,24 +190,16 @@ $(function(){initNavTree('functions_vars.html','',''); });
 
 <h3 class="doxsection"><a id="index_k" name="index_k"></a>- k -</h3><ul>
 <li>keep_matrix&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1detail_1_1NetworkOptions.html#ab2ca4a2e54887df349b26b209c6ad829">pycanha::solvers::detail::NetworkOptions</a></li>
+<li>kept&#160;:&#160;<a class="el" href="structpycanha_1_1BulkReport.html#aa668b1d01e3260d77e3e032945c6a4cc">pycanha::BulkReport</a></li>
 </ul>
 
 
 <h3 class="doxsection"><a id="index_l" name="index_l"></a>- l -</h3><ul>
+<li>last_trace&#160;:&#160;<a class="el" href="structpycanha_1_1radiative_1_1RetracerStatistics.html#a3a35d4f1068e2c81998b809d419db435">pycanha::radiative::RetracerStatistics</a></li>
+<li>last_trace_time&#160;:&#160;<a class="el" href="structpycanha_1_1radiative_1_1RetracerStatistics.html#a87a068a01245d26952321b544d09c3b0">pycanha::radiative::RetracerStatistics</a></li>
 <li>linear_time&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#ad4a7dcaf2f46aebd1ed96a9d362b6cac">pycanha::solvers::SolverReport</a></li>
 <li>links_removed&#160;:&#160;<a class="el" href="structpycanha_1_1conduction_1_1TmmBuildReport.html#a88ac613c90a95d5d260f1a495a947238">pycanha::conduction::TmmBuildReport</a></li>
-<li>literals_a&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#aa7404b1e68f2aaadb0c85ba2a3b1956a">pycanha::Nodes</a></li>
-<li>literals_aph&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a721b0a604634adf012a80ec6d6c9ce50">pycanha::Nodes</a></li>
-<li>literals_C&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#aaca4a75472321d6ceec6a935c7b582eb">pycanha::Nodes</a></li>
-<li>literals_eps&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a56247333f88d75d467a4344b33179502">pycanha::Nodes</a></li>
-<li>literals_fx&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#af066bb21b9be2113e53d0b763c912d4a">pycanha::Nodes</a></li>
-<li>literals_fy&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a9151d1cc9de2ee9b005c04286e1badf4">pycanha::Nodes</a></li>
-<li>literals_fz&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#ae906608b40404eee5aec58749b475e22">pycanha::Nodes</a></li>
-<li>literals_qa&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#aadcf0f6c6468d1b02c9f27b3134205f7">pycanha::Nodes</a></li>
-<li>literals_qe&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a99db2edffdf879a69d2fc92be7c03e61">pycanha::Nodes</a></li>
-<li>literals_qi&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a45bc3397d32546c2503b1201789e153b">pycanha::Nodes</a></li>
-<li>literals_qr&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#ab3e1186587d207d0783090424c422277">pycanha::Nodes</a></li>
-<li>literals_qs&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#aca0bf0cbea81dfcf3b8457099dca8860">pycanha::Nodes</a></li>
+<li>lost_items_dropped&#160;:&#160;<a class="el" href="structpycanha_1_1ExistingDataReport.html#a0fb81fa5fd2496798d663d85a7d3c328">pycanha::ExistingDataReport</a></li>
 </ul>
 
 
@@ -201,9 +209,10 @@ $(function(){initNavTree('functions_vars.html','',''); });
 <li>max_step_iterations&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#ad232fbf5b058070ffc809fbc897cc24a">pycanha::solvers::SolverReport</a></li>
 <li>mean_couplings&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1detail_1_1NetworkShape.html#a1cf1fa9dba575724d016d47994ecba2c">pycanha::solvers::detail::NetworkShape</a></li>
 <li>memory&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#ad9e7684f864496d6eaa5c8a290bca189">pycanha::solvers::SolverReport</a></li>
-<li>merged&#160;:&#160;<a class="el" href="structpycanha_1_1BulkReport.html#a2274959faece1de3da59cf90368246da">pycanha::BulkReport</a></li>
+<li>merged&#160;:&#160;<a class="el" href="structpycanha_1_1BulkReport.html#a2274959faece1de3da59cf90368246da">pycanha::BulkReport</a>, <a class="el" href="structpycanha_1_1ExistingDataReport.html#a4f2c9ec81d548dc6104eeff9c758eb73">pycanha::ExistingDataReport</a></li>
 <li>message&#160;:&#160;<a class="el" href="structpycanha_1_1LogRecord.html#aafbce2676be06c7ae21855b39e14ae3b">pycanha::LogRecord</a></li>
 <li>min_conductance&#160;:&#160;<a class="el" href="structpycanha_1_1conduction_1_1TmmBuildOptions.html#aae69abbc2b7eacd04ab35ee0d3e9a48d">pycanha::conduction::TmmBuildOptions</a></li>
+<li>min_relaxation&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#a999e659ee16cd80a568d95d80661857a">pycanha::solvers::SolverReport</a></li>
 <li>mkl&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1detail_1_1Libraries.html#ae67eaff6e59c4e07a2078952f09ba32f">pycanha::solvers::detail::Libraries</a></li>
 <li>mkl_available&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1ResolveContext.html#adbd7739e671d5b3fce2db12b2473d56b">pycanha::solvers::ResolveContext</a></li>
 </ul>
@@ -213,6 +222,10 @@ $(function(){initNavTree('functions_vars.html','',''); });
 <li>name&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SettingField.html#a495abe2033819e649633be9c81d18030">pycanha::solvers::SettingField</a></li>
 <li>node&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1NonConvergedStep.html#a322d5b803a9ec044069204724dccf803">pycanha::solvers::NonConvergedStep</a></li>
 <li>node_sides&#160;:&#160;<a class="el" href="structpycanha_1_1conduction_1_1NetworkPart.html#aecb953e0ad8eace1e372a398312e783b">pycanha::conduction::NetworkPart</a></li>
+<li>nodes_added&#160;:&#160;<a class="el" href="structpycanha_1_1ExistingDataReport.html#a2eda45a4a6cb745247f6546b67ffb8b6">pycanha::ExistingDataReport</a></li>
+<li>nodes_released&#160;:&#160;<a class="el" href="structpycanha_1_1ExistingDataReport.html#ad79c737244b84fc20ec135eea4a5f54b">pycanha::ExistingDataReport</a></li>
+<li>nodes_removed&#160;:&#160;<a class="el" href="structpycanha_1_1ExistingDataReport.html#a6147fcbf172a1c6b27f88b37924c9360">pycanha::ExistingDataReport</a></li>
+<li>nodes_shared&#160;:&#160;<a class="el" href="structpycanha_1_1ExistingDataReport.html#a362aca984eb7c63cf5e0dd56a8f4d06c">pycanha::ExistingDataReport</a></li>
 <li>nonconverged&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#af86d07c0e571487d2b983943a5f6243f">pycanha::solvers::SolverReport</a></li>
 <li>nonconverged_steps&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#ad9051b98c3484da7daa8c14304bbe091">pycanha::solvers::SolverReport</a></li>
 <li>not_applied&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1ResolvedSettings.html#a7aedf7af2154ab0a9d50652ddf57354b">pycanha::solvers::ResolvedSettings</a></li>
@@ -222,10 +235,15 @@ $(function(){initNavTree('functions_vars.html','',''); });
 <h3 class="doxsection"><a id="index_o" name="index_o"></a>- o -</h3><ul>
 <li>origin&#160;:&#160;<a class="el" href="structpycanha_1_1LogRecord.html#aad90886f24f5e459d85a71d66885cfeb">pycanha::LogRecord</a>, <a class="el" href="structpycanha_1_1solvers_1_1FieldExplanation.html#abe9dae55816f2a5685f9ec843341ebc2">pycanha::solvers::FieldExplanation</a></li>
 <li>output&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SolverMemory.html#a28bab76b95e6ca338535c12d01f2cd2e">pycanha::solvers::SolverMemory</a></li>
+<li>overflow_couplings&#160;:&#160;<a class="el" href="structpycanha_1_1radiative_1_1RetracerStatistics.html#ad3bf007fade561195bbd14091df0563e">pycanha::radiative::RetracerStatistics</a>, <a class="el" href="structpycanha_1_1solvers_1_1RetracerCounters.html#aecee1ca726dc275431a1b4479cd9fd3c">pycanha::solvers::RetracerCounters</a>, <a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#a2a9fa918374aef1fdbe531e516a491d4">pycanha::solvers::SolverReport</a></li>
+<li>overflow_share&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1RetracerCounters.html#a395cf39fa4584d157aea946c0b67d1c2">pycanha::solvers::RetracerCounters</a>, <a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#a1eca91c95b8f0782198318cd3a306bc2">pycanha::solvers::SolverReport</a></li>
 </ul>
 
 
 <h3 class="doxsection"><a id="index_p" name="index_p"></a>- p -</h3><ul>
+<li>parameters&#160;:&#160;<a class="el" href="structpycanha_1_1ModelStatus.html#a54c42b7f00db6a0ca68865212fe048e2">pycanha::ModelStatus</a></li>
+<li>pattern_couplings&#160;:&#160;<a class="el" href="structpycanha_1_1radiative_1_1RetracerStatistics.html#acbcd409fd2a12fee2882ab9a5b3a0b70">pycanha::radiative::RetracerStatistics</a></li>
+<li>pattern_states&#160;:&#160;<a class="el" href="structpycanha_1_1radiative_1_1RetracerOptions.html#adb0a090763fc9d2aabb76d8e50205c01">pycanha::radiative::RetracerOptions</a></li>
 <li>pid&#160;:&#160;<a class="el" href="structpycanha_1_1LogRecord.html#ae8619918e9c8321dbcfc82d6fbd65e8a">pycanha::LogRecord</a></li>
 <li>position_weight&#160;:&#160;<a class="el" href="structpycanha_1_1conduction_1_1NetworkPart.html#ae63e31d5573102ee11f6d9995f974141">pycanha::conduction::NetworkPart</a></li>
 <li>position_x&#160;:&#160;<a class="el" href="structpycanha_1_1conduction_1_1NetworkPart.html#a1723b574b0f9ac0b363b5bb10fba335f">pycanha::conduction::NetworkPart</a></li>
@@ -233,11 +251,11 @@ $(function(){initNavTree('functions_vars.html','',''); });
 
 
 <h3 class="doxsection"><a id="index_q" name="index_q"></a>- q -</h3><ul>
-<li>qa_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a466e776b262f4bb1e8f7bc6f34df27a0">pycanha::Nodes</a></li>
-<li>qe_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#ab57d8aab00c45369f356d6c5807385a4">pycanha::Nodes</a></li>
-<li>qi_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a9bb7d595e8083804ea2f27f24c19d80e">pycanha::Nodes</a></li>
-<li>qr_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a8ac3e23668604c12945a21eb6b081b02">pycanha::Nodes</a></li>
-<li>qs_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#af28cf045462f0f1c4e9c176701392bd9">pycanha::Nodes</a></li>
+<li>qa_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a4901d019ddc8206749d78219d5f37799">pycanha::Nodes</a></li>
+<li>qe_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a74251212fb299e9587aceff52f10952b">pycanha::Nodes</a></li>
+<li>qi_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a525c9a2ff35d2a442fc586d10d95f9d1">pycanha::Nodes</a></li>
+<li>qr_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a63905a8f469f48471f01f0418ec080ce">pycanha::Nodes</a></li>
+<li>qs_vector&#160;:&#160;<a class="el" href="classpycanha_1_1Nodes.html#a5b3145b99139a0f47d9268761b73ee28">pycanha::Nodes</a></li>
 </ul>
 
 
@@ -249,6 +267,8 @@ $(function(){initNavTree('functions_vars.html','',''); });
 <li>rejected&#160;:&#160;<a class="el" href="structpycanha_1_1BulkReport.html#ae964f8441774d1fa55bfd60e3395066a">pycanha::BulkReport</a></li>
 <li>report&#160;:&#160;<a class="el" href="structpycanha_1_1conduction_1_1NetworkPart.html#ad1a54e6f57bad928d06c7b0bd8b20167">pycanha::conduction::NetworkPart</a></li>
 <li>resolved&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SettingsExplanation.html#ac2f1a32432549bd7456d15998839c88a">pycanha::solvers::SettingsExplanation</a></li>
+<li>retrace_dT&#160;:&#160;<a class="el" href="structpycanha_1_1radiative_1_1RetracerOptions.html#a2f250bbc06c4d4ffd10fb23de6486054">pycanha::radiative::RetracerOptions</a></li>
+<li>retraces&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1RetracerCounters.html#a3848636bd179323730719020c490aad4">pycanha::solvers::RetracerCounters</a>, <a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#a066bf66b9b529551dd2fc2729609a2e8">pycanha::solvers::SolverReport</a></li>
 <li>reuse_error&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#a0a31e94e7c80e0fe80ce437d14901057">pycanha::solvers::SolverReport</a></li>
 </ul>
 
@@ -261,8 +281,12 @@ $(function(){initNavTree('functions_vars.html','',''); });
 <li>solver_type&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1Settings.html#ae20cc1245833de6f7dee788ede3dcc48">pycanha::solvers::Settings</a></li>
 <li>solver_types&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SettingField.html#a081eef253d1cdc01212a80f9adb4ada8">pycanha::solvers::SettingField</a></li>
 <li>solves&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#a5bfbabee69194eac012b8edbf0de84e0">pycanha::solvers::SolverReport</a></li>
+<li>source&#160;:&#160;<a class="el" href="structpycanha_1_1NodeBatch.html#ac388e6668b14672668d94c6e1e1ab85f">pycanha::NodeBatch</a></li>
+<li>space_total&#160;:&#160;<a class="el" href="structpycanha_1_1radiative_1_1RetracerStatistics.html#a77a8898e26581facd6fee8cce5d5f258">pycanha::radiative::RetracerStatistics</a></li>
 <li>step&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1NonConvergedStep.html#accaf3be7a248ebf712cd76a4ca41f5a5">pycanha::solvers::NonConvergedStep</a></li>
 <li>steps&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#a6bec8528a2b347b64103d0b2f7d829e5">pycanha::solvers::SolverReport</a></li>
+<li>structure&#160;:&#160;<a class="el" href="structpycanha_1_1ModelStatus.html#a049e73997db0de18dfd1a9f455d20809">pycanha::ModelStatus</a></li>
+<li>submodel&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1NonConvergedStep.html#a2c50d64662cf52c04650225da67b7ff9">pycanha::solvers::NonConvergedStep</a></li>
 <li>symmetric&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1detail_1_1NetworkOptions.html#a74cd705668a70c066debb6a97c036f2a">pycanha::solvers::detail::NetworkOptions</a></li>
 </ul>
 
@@ -275,17 +299,27 @@ $(function(){initNavTree('functions_vars.html','',''); });
 <li>through_thickness_conductors&#160;:&#160;<a class="el" href="structpycanha_1_1conduction_1_1TmmBuildOptions.html#aa55eac2ba545bb0bfac766ed665b5ec4">pycanha::conduction::TmmBuildOptions</a></li>
 <li>time&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1NonConvergedStep.html#ace7550d99a01d5291b76a6fa4d0bd84a">pycanha::solvers::NonConvergedStep</a></li>
 <li>timestamp&#160;:&#160;<a class="el" href="structpycanha_1_1LogRecord.html#a1d40c9c0409c7678447550b0b3ed5cee">pycanha::LogRecord</a></li>
+<li>trace&#160;:&#160;<a class="el" href="structpycanha_1_1radiative_1_1RetracerOptions.html#a66c899159f814b1cdd05271eb79848ee">pycanha::radiative::RetracerOptions</a></li>
+<li>traces&#160;:&#160;<a class="el" href="structpycanha_1_1radiative_1_1RetracerStatistics.html#ad67a3720280035bfbbaac6ffcaeabb75">pycanha::radiative::RetracerStatistics</a></li>
 <li>type&#160;:&#160;<a class="el" href="structpycanha_1_1NodeBatch.html#abfdb461755969ac75d8868f662b1471f">pycanha::NodeBatch</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_u" name="index_u"></a>- u -</h3><ul>
+<li>user&#160;:&#160;<a class="el" href="structpycanha_1_1NodeOwners.html#a47d361f3b7bd0aa55077edf8a569555d">pycanha::NodeOwners</a></li>
+<li>user_values_kept&#160;:&#160;<a class="el" href="structpycanha_1_1ExistingCouplingReport.html#a7fd2af5cda8b9901701aed228adca0b4">pycanha::ExistingCouplingReport</a>, <a class="el" href="structpycanha_1_1ExistingDataReport.html#a25831ef9fdc37de2dddd2bebbbd92b57">pycanha::ExistingDataReport</a></li>
 </ul>
 
 
 <h3 class="doxsection"><a id="index_v" name="index_v"></a>- v -</h3><ul>
 <li>value_text&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1FieldExplanation.html#a9939d8fb25798867482cfd51f6798025">pycanha::solvers::FieldExplanation</a></li>
+<li>values_replaced&#160;:&#160;<a class="el" href="structpycanha_1_1ExistingCouplingReport.html#a7a560c5bda7dc14a7232929f054df38e">pycanha::ExistingCouplingReport</a>, <a class="el" href="structpycanha_1_1ExistingDataReport.html#aac8a7ceb4f6eac27c378d7559931ed11">pycanha::ExistingDataReport</a></li>
 </ul>
 
 
 <h3 class="doxsection"><a id="index_w" name="index_w"></a>- w -</h3><ul>
 <li>warnings&#160;:&#160;<a class="el" href="structpycanha_1_1solvers_1_1ResolvedSettings.html#a58be483f78a4f3e665455e780e65f981">pycanha::solvers::ResolvedSettings</a>, <a class="el" href="structpycanha_1_1solvers_1_1SolverReport.html#a6fb19c6e5af34415ab8248bbdfedfaf9">pycanha::solvers::SolverReport</a></li>
+<li>write_back&#160;:&#160;<a class="el" href="structpycanha_1_1radiative_1_1RetracerOptions.html#af7eaafc4f898bc2e26cfc2ce46f4444b">pycanha::radiative::RetracerOptions</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

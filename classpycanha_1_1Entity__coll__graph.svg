@@ -11,7 +11,7 @@
 <!-- Node1 -->
 <g id="Node000001" class="node">
 <title>Node1</title>
-<g id="a_Node000001"><a xlink:title=" ">
+<g id="a_Node000001"><a xlink:title="One value of a model that formulas read and write: a node attribute (T, C, QS, QA,...">
 <polygon fill="#999999" stroke="#666666" points="118.38,-20.75 26.62,-20.75 26.62,0 118.38,0 118.38,-20.75"/>
 <text xml:space="preserve" text-anchor="middle" x="72.5" y="-7.25" font-family="Helvetica,sans-Serif" font-size="10.00">pycanha::Entity</text>
 </a>

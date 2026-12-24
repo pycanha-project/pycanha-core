@@ -1,15 +1,19 @@
 var searchData=
 [
-  ['_5fbound_5fnode_5fnum_5fvector_0',['_bound_node_num_vector',['../classpycanha_1_1Nodes.html#a8e793877df3b72fff0dbcc341d9dd52b',1,'pycanha::Nodes']]],
-  ['_5fdense_5fnode_5findex_1',['_dense_node_index',['../classpycanha_1_1Nodes.html#a7013c25eaa58ad19b26e5ee2c1f7099c',1,'pycanha::Nodes']]],
-  ['_5fdiff_5fnode_5fnum_5fvector_2',['_diff_node_num_vector',['../classpycanha_1_1Nodes.html#a22d65d5097aa1151a9790f09d7c809ed',1,'pycanha::Nodes']]],
-  ['_5ffirst_5fobserver_3',['_first_observer',['../classpycanha_1_1Nodes.html#aedb025497eb402d7934da0eb6e53b73f',1,'pycanha::Nodes']]],
-  ['_5flocal_5fstorage_5fptr_4',['_local_storage_ptr',['../classpycanha_1_1Node.html#a52a2ac4bdf42a762f9ea1aaaa7a16bc3',1,'pycanha::Node']]],
-  ['_5fmapped_5fversion_5',['_mapped_version',['../classpycanha_1_1Nodes.html#ab7fe945589ae46b000e93973aae2a9d3',1,'pycanha::Nodes']]],
-  ['_5fnode_5fnum_6',['_node_num',['../classpycanha_1_1Node.html#addc61da57356e26468dfc61a43a7e4b0',1,'pycanha::Node']]],
-  ['_5fparent_5fpointer_7',['_parent_pointer',['../classpycanha_1_1Node.html#a553a88c3902616e1845ca3cd17fda6cd',1,'pycanha::Node']]],
-  ['_5fresolved_8',['_resolved',['../classpycanha_1_1solvers_1_1Solver.html#a4d3c13c9c1b0c291eab5055f55371219',1,'pycanha::solvers::Solver']]],
+  ['_5fbound_5fnode_5fkeys_0',['_bound_node_keys',['../classpycanha_1_1Nodes.html#af914a8982ca5d2af3c08d46cc0668679',1,'pycanha::Nodes']]],
+  ['_5fdiff_5fnode_5fkeys_1',['_diff_node_keys',['../classpycanha_1_1Nodes.html#aab602e6d8ea4453e40dd665192ae7912',1,'pycanha::Nodes']]],
+  ['_5ffirst_5fobserver_2',['_first_observer',['../classpycanha_1_1Nodes.html#aedb025497eb402d7934da0eb6e53b73f',1,'pycanha::Nodes']]],
+  ['_5flocal_5fstorage_5fptr_3',['_local_storage_ptr',['../classpycanha_1_1Node.html#a52a2ac4bdf42a762f9ea1aaaa7a16bc3',1,'pycanha::Node']]],
+  ['_5fmapped_5fversion_4',['_mapped_version',['../classpycanha_1_1Nodes.html#ab7fe945589ae46b000e93973aae2a9d3',1,'pycanha::Nodes']]],
+  ['_5fnode_5fnum_5',['_node_num',['../classpycanha_1_1Node.html#addc61da57356e26468dfc61a43a7e4b0',1,'pycanha::Node']]],
+  ['_5fparent_5fpointer_6',['_parent_pointer',['../classpycanha_1_1Node.html#a553a88c3902616e1845ca3cd17fda6cd',1,'pycanha::Node']]],
+  ['_5fresolved_7',['_resolved',['../classpycanha_1_1solvers_1_1Solver.html#a4d3c13c9c1b0c291eab5055f55371219',1,'pycanha::solvers::Solver']]],
+  ['_5froot_5ftable_8',['_root_table',['../classpycanha_1_1Nodes.html#a44b4d3df370e906c3834d84abc47489d',1,'pycanha::Nodes']]],
   ['_5fself_5fpointer_9',['_self_pointer',['../classpycanha_1_1Nodes.html#af3e8c2680256aa84a21582fad471e6df',1,'pycanha::Nodes']]],
-  ['_5fstructure_5fversion_10',['_structure_version',['../classpycanha_1_1Nodes.html#ab66cf175a5516190b852a9a492fe3a0f',1,'pycanha::Nodes']]],
-  ['_5fusr_5fto_5fint_5fnode_5fnum_11',['_usr_to_int_node_num',['../classpycanha_1_1Nodes.html#ae515048ae23a5e084b1f9f1b849a956d',1,'pycanha::Nodes']]]
+  ['_5fsolve_5fdepth_10',['_solve_depth',['../classpycanha_1_1Nodes.html#a7248b66afea4355c1ccfabdfd2cb51fa',1,'pycanha::Nodes']]],
+  ['_5fsources_11',['_sources',['../classpycanha_1_1Nodes.html#ac97b14dce64c1e9fd47e7e8d78fbedeb',1,'pycanha::Nodes']]],
+  ['_5fstructure_5fversion_12',['_structure_version',['../classpycanha_1_1Nodes.html#ab66cf175a5516190b852a9a492fe3a0f',1,'pycanha::Nodes']]],
+  ['_5fsubmodel_13',['_submodel',['../classpycanha_1_1Node.html#a9d353422656473e7e6edd9369914a98b',1,'pycanha::Node']]],
+  ['_5fsubmodel_5ftables_14',['_submodel_tables',['../classpycanha_1_1Nodes.html#aaadb93f8e4616ad4233500918f2efdf4',1,'pycanha::Nodes']]],
+  ['_5fsubmodels_15',['_submodels',['../classpycanha_1_1Nodes.html#a7795c55bf0d0572402d92791c9c815ba',1,'pycanha::Nodes']]]
 ];

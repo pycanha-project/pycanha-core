@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -98,9 +98,8 @@ $(function(){initNavTree('classpycanha_1_1Parameters.html','','classpycanha_1_1P
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:Parameter" id="r_Parameter"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1Parameters_1_1Parameter.html">Parameter</a></td></tr>
+<tr class="memitem:CopyKey" id="r_CopyKey"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1Parameters_1_1CopyKey.html">CopyKey</a></td></tr>
 <tr class="memitem:ParameterSlot" id="r_ParameterSlot"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpycanha_1_1Parameters_1_1ParameterSlot.html">ParameterSlot</a></td></tr>
-<tr class="memitem:DataMemoryAddress" id="r_DataMemoryAddress"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpycanha_1_1Parameters_1_1DataMemoryAddress.html">DataMemoryAddress</a></td></tr>
-<tr class="memitem:ConstDataMemoryAddress" id="r_ConstDataMemoryAddress"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpycanha_1_1Parameters_1_1ConstDataMemoryAddress.html">ConstDataMemoryAddress</a></td></tr>
 <tr class="memitem:ParameterSize" id="r_ParameterSize"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpycanha_1_1Parameters_1_1ParameterSize.html">ParameterSize</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
@@ -118,6 +117,9 @@ Public Member Functions</h2></td></tr>
 &#160;</td><td class="memItemRight" valign="bottom"><b>Parameters</b> (const Parameters &amp;)=delete</td></tr>
 <tr class="memitem:a94a4d5c4e7e1d93e078787b344a00130" id="r_a94a4d5c4e7e1d93e078787b344a00130"><td class="memItemLeft" align="right" valign="top"><a id="a94a4d5c4e7e1d93e078787b344a00130" name="a94a4d5c4e7e1d93e078787b344a00130"></a>
 Parameters &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const Parameters &amp;)=delete</td></tr>
+<tr class="memitem:a7fb1bd66fba882dcae597d794a1c46ef" id="r_a7fb1bd66fba882dcae597d794a1c46ef"><td class="memItemLeft" align="right" valign="top"><a id="a7fb1bd66fba882dcae597d794a1c46ef" name="a7fb1bd66fba882dcae597d794a1c46ef"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>Parameters</b> (<a class="el" href="classpycanha_1_1Parameters_1_1CopyKey.html">CopyKey</a> key, const Parameters &amp;other)</td></tr>
+<tr class="memdesc:a7fb1bd66fba882dcae597d794a1c46ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">An independent copy of <span class="tt">other</span>, for <a class="el" href="classpycanha_1_1ThermalMathematicalModel.html#a00ebd1a3d1b76a473c02616bf3a8f264">ThermalMathematicalModel::copy</a>. <br /></td></tr>
 <tr class="memitem:aeca78af98fef4c3a1bf44dded7c1728f" id="r_aeca78af98fef4c3a1bf44dded7c1728f"><td class="memItemLeft" align="right" valign="top"><a id="aeca78af98fef4c3a1bf44dded7c1728f" name="aeca78af98fef4c3a1bf44dded7c1728f"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>Parameters</b> (Parameters &amp;&amp;) noexcept=default</td></tr>
 <tr class="memitem:a05f59837984dde1d4efa1709bf1a6fa7" id="r_a05f59837984dde1d4efa1709bf1a6fa7"><td class="memItemLeft" align="right" valign="top"><a id="a05f59837984dde1d4efa1709bf1a6fa7" name="a05f59837984dde1d4efa1709bf1a6fa7"></a>
@@ -144,24 +146,8 @@ std::optional&lt; ThermalValue &gt;&#160;</td><td class="memItemRight" valign="b
 void&#160;</td><td class="memItemRight" valign="bottom"><b>set_parameter</b> (const std::string &amp;name, ThermalValue value)</td></tr>
 <tr class="memitem:a85df44c786ec927a01bd31d4029828f0" id="r_a85df44c786ec927a01bd31d4029828f0"><td class="memItemLeft" align="right" valign="top"><a id="a85df44c786ec927a01bd31d4029828f0" name="a85df44c786ec927a01bd31d4029828f0"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>set_internal_parameter</b> (const std::string &amp;name, ThermalValue value)</td></tr>
-<tr class="memitem:a200985810d555cfa6705663c4bfab044" id="r_a200985810d555cfa6705663c4bfab044"><td class="memItemLeft" align="right" valign="top"><a id="a200985810d555cfa6705663c4bfab044" name="a200985810d555cfa6705663c4bfab044"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>print_memory_address</b> (const std::string &amp;name) const</td></tr>
 <tr class="memitem:adceb292b9422ff337ee25c1f872c1747" id="r_adceb292b9422ff337ee25c1f872c1747"><td class="memItemLeft" align="right" valign="top"><a id="adceb292b9422ff337ee25c1f872c1747" name="adceb292b9422ff337ee25c1f872c1747"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>print_parameter</b> (const std::string &amp;name) const</td></tr>
-<tr class="memitem:aa2a682976a4cb59aea817b17ab5226ea" id="r_aa2a682976a4cb59aea817b17ab5226ea"><td class="memItemLeft" align="right" valign="top"><a id="aa2a682976a4cb59aea817b17ab5226ea" name="aa2a682976a4cb59aea817b17ab5226ea"></a>
-void *&#160;</td><td class="memItemRight" valign="bottom"><b>get_value_ptr</b> (const std::string &amp;name)</td></tr>
-<tr class="memitem:a2d2487fe1d67779371d96adb5075f7ea" id="r_a2d2487fe1d67779371d96adb5075f7ea"><td class="memItemLeft" align="right" valign="top"><a id="a2d2487fe1d67779371d96adb5075f7ea" name="a2d2487fe1d67779371d96adb5075f7ea"></a>
-void *&#160;</td><td class="memItemRight" valign="bottom"><b>get_value_ptr</b> (Index idx)</td></tr>
-<tr class="memitem:aab67b8e4004815e2f0ef7846933a2666" id="r_aab67b8e4004815e2f0ef7846933a2666"><td class="memItemLeft" align="right" valign="top"><a id="aab67b8e4004815e2f0ef7846933a2666" name="aab67b8e4004815e2f0ef7846933a2666"></a>
-const void *&#160;</td><td class="memItemRight" valign="bottom"><b>get_value_ptr</b> (const std::string &amp;name) const</td></tr>
-<tr class="memitem:ac745f46c800eecc9a4bcf6673025e38c" id="r_ac745f46c800eecc9a4bcf6673025e38c"><td class="memItemLeft" align="right" valign="top"><a id="ac745f46c800eecc9a4bcf6673025e38c" name="ac745f46c800eecc9a4bcf6673025e38c"></a>
-const void *&#160;</td><td class="memItemRight" valign="bottom"><b>get_value_ptr</b> (Index idx) const</td></tr>
-<tr class="memitem:a44abaac8a39f8e189f69b6af4f300a2b" id="r_a44abaac8a39f8e189f69b6af4f300a2b"><td class="memItemLeft" align="right" valign="top"><a id="a44abaac8a39f8e189f69b6af4f300a2b" name="a44abaac8a39f8e189f69b6af4f300a2b"></a>
-double *&#160;</td><td class="memItemRight" valign="bottom"><b>get_double_ptr</b> (Index idx)</td></tr>
-<tr class="memitem:a7bf8d02c80cf29c897291dafbd009ae0" id="r_a7bf8d02c80cf29c897291dafbd009ae0"><td class="memItemLeft" align="right" valign="top"><a id="a7bf8d02c80cf29c897291dafbd009ae0" name="a7bf8d02c80cf29c897291dafbd009ae0"></a>
-const double *&#160;</td><td class="memItemRight" valign="bottom"><b>get_double_ptr</b> (Index idx) const</td></tr>
-<tr class="memitem:a0e66b9a6268a3841cf9865720c143d56" id="r_a0e66b9a6268a3841cf9865720c143d56"><td class="memItemLeft" align="right" valign="top"><a id="a0e66b9a6268a3841cf9865720c143d56" name="a0e66b9a6268a3841cf9865720c143d56"></a>
-std::uint64_t&#160;</td><td class="memItemRight" valign="bottom"><b>get_memory_address</b> (const std::string &amp;name) const</td></tr>
 <tr class="memitem:a82b292c05940a3c52d4e3f01f7b7d0c1" id="r_a82b292c05940a3c52d4e3f01f7b7d0c1"><td class="memItemLeft" align="right" valign="top"><a id="a82b292c05940a3c52d4e3f01f7b7d0c1" name="a82b292c05940a3c52d4e3f01f7b7d0c1"></a>
 std::optional&lt; Index &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>get_idx</b> (const std::string &amp;name) const</td></tr>
 <tr class="memitem:a4d5eda778d37a5ddc68ff600cabb47aa" id="r_a4d5eda778d37a5ddc68ff600cabb47aa"><td class="memItemLeft" align="right" valign="top"><a id="a4d5eda778d37a5ddc68ff600cabb47aa" name="a4d5eda778d37a5ddc68ff600cabb47aa"></a>
@@ -186,9 +172,39 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>contains</b> (const s
 std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>size</b> () const noexcept</td></tr>
 <tr class="memitem:a5c2ad1b31b69d899af96d65a4ae3c92d" id="r_a5c2ad1b31b69d899af96d65a4ae3c92d"><td class="memItemLeft" align="right" valign="top"><a id="a5c2ad1b31b69d899af96d65a4ae3c92d" name="a5c2ad1b31b69d899af96d65a4ae3c92d"></a>
 const ParametersDict &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>data</b> () const</td></tr>
+<tr class="memitem:a2bd7eb06f7ab93d6d6d4ff384dfb4fd2" id="r_a2bd7eb06f7ab93d6d6d4ff384dfb4fd2"><td class="memItemLeft" align="right" valign="top"><a id="a2bd7eb06f7ab93d6d6d4ff384dfb4fd2" name="a2bd7eb06f7ab93d6d6d4ff384dfb4fd2"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>add_table</b> (std::string name, <a class="el" href="classpycanha_1_1LookupTable1D.html">LookupTable1D</a> lookup_table, std::string evaluated_at={})</td></tr>
+<tr class="memitem:af4db71ff8cbdbe2aa7c0c44619050b65" id="r_af4db71ff8cbdbe2aa7c0c44619050b65"><td class="memItemLeft" align="right" valign="top"><a id="af4db71ff8cbdbe2aa7c0c44619050b65" name="af4db71ff8cbdbe2aa7c0c44619050b65"></a>
+TableGeneration&#160;</td><td class="memItemRight" valign="bottom"><b>add_generated_table</b> (Origin origin, std::string name, <a class="el" href="classpycanha_1_1LookupTable1D.html">LookupTable1D</a> lookup_table, std::string evaluated_at={})</td></tr>
+<tr class="memitem:adeba0cd0d2120854ff87badd13cab0df" id="r_adeba0cd0d2120854ff87badd13cab0df"><td class="memItemLeft" align="right" valign="top"><a id="adeba0cd0d2120854ff87badd13cab0df" name="adeba0cd0d2120854ff87badd13cab0df"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>remove_table</b> (const std::string &amp;name)</td></tr>
+<tr class="memitem:ac37858ae4deb0166938f41b536eff9f5" id="r_ac37858ae4deb0166938f41b536eff9f5"><td class="memItemLeft" align="right" valign="top"><a id="ac37858ae4deb0166938f41b536eff9f5" name="ac37858ae4deb0166938f41b536eff9f5"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>has_table</b> (const std::string &amp;name) const</td></tr>
+<tr class="memitem:a3a2f7e5ffdba41dd57725fc2b4f34d40" id="r_a3a2f7e5ffdba41dd57725fc2b4f34d40"><td class="memItemLeft" align="right" valign="top"><a id="a3a2f7e5ffdba41dd57725fc2b4f34d40" name="a3a2f7e5ffdba41dd57725fc2b4f34d40"></a>
+const <a class="el" href="classpycanha_1_1Table.html">Table</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>find_table</b> (const std::string &amp;name) const</td></tr>
+<tr class="memitem:a4d73bf973bd57f2f269255613db3ce20" id="r_a4d73bf973bd57f2f269255613db3ce20"><td class="memItemLeft" align="right" valign="top"><a id="a4d73bf973bd57f2f269255613db3ce20" name="a4d73bf973bd57f2f269255613db3ce20"></a>
+const <a class="el" href="classpycanha_1_1Table.html">Table</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>table</b> (const std::string &amp;name) const</td></tr>
+<tr class="memitem:a99506910fff0f761f355cfed834c31f2" id="r_a99506910fff0f761f355cfed834c31f2"><td class="memItemLeft" align="right" valign="top"><a id="a99506910fff0f761f355cfed834c31f2" name="a99506910fff0f761f355cfed834c31f2"></a>
+std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>table_names</b> () const</td></tr>
+<tr class="memitem:aef4cf63f218dfd7fb3c2f59ef7c49cbf" id="r_aef4cf63f218dfd7fb3c2f59ef7c49cbf"><td class="memItemLeft" align="right" valign="top"><a id="aef4cf63f218dfd7fb3c2f59ef7c49cbf" name="aef4cf63f218dfd7fb3c2f59ef7c49cbf"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_table_values</b> (const std::string &amp;name, std::span&lt; const double &gt; values)</td></tr>
+<tr class="memitem:a840fe9de5fc8d17c57770ff8d7776b97" id="r_a840fe9de5fc8d17c57770ff8d7776b97"><td class="memItemLeft" align="right" valign="top"><a id="a840fe9de5fc8d17c57770ff8d7776b97" name="a840fe9de5fc8d17c57770ff8d7776b97"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_table_x</b> (const std::string &amp;name, std::span&lt; const double &gt; x)</td></tr>
+<tr class="memitem:a2172ae653f817f946915c1a60662f6f0" id="r_a2172ae653f817f946915c1a60662f6f0"><td class="memItemLeft" align="right" valign="top"><a id="a2172ae653f817f946915c1a60662f6f0" name="a2172ae653f817f946915c1a60662f6f0"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>update_evaluated_tables</b> ()</td></tr>
+<tr class="memitem:ae39a8197ea7a28389114e67050dce5f3" id="r_ae39a8197ea7a28389114e67050dce5f3"><td class="memItemLeft" align="right" valign="top"><a id="ae39a8197ea7a28389114e67050dce5f3" name="ae39a8197ea7a28389114e67050dce5f3"></a>
+std::vector&lt; <a class="el" href="structpycanha_1_1TableRange.html">TableRange</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>table_ranges</b> () const</td></tr>
+<tr class="memitem:a0ac72de456fd4854f9f1c20d0642400d" id="r_a0ac72de456fd4854f9f1c20d0642400d"><td class="memItemLeft" align="right" valign="top"><a id="a0ac72de456fd4854f9f1c20d0642400d" name="a0ac72de456fd4854f9f1c20d0642400d"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>reset_table_ranges</b> () const noexcept</td></tr>
+<tr class="memitem:af2a000623fa3f01ef20ac771c3c8b6a1" id="r_af2a000623fa3f01ef20ac771c3c8b6a1"><td class="memItemLeft" align="right" valign="top"><a id="af2a000623fa3f01ef20ac771c3c8b6a1" name="af2a000623fa3f01ef20ac771c3c8b6a1"></a>
+const double *&#160;</td><td class="memItemRight" valign="bottom"><b>time_ptr</b> () const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
+<tr class="memitem:a44abaac8a39f8e189f69b6af4f300a2b" id="r_a44abaac8a39f8e189f69b6af4f300a2b"><td class="memItemLeft" align="right" valign="top"><a id="a44abaac8a39f8e189f69b6af4f300a2b" name="a44abaac8a39f8e189f69b6af4f300a2b"></a>
+double *&#160;</td><td class="memItemRight" valign="bottom"><b>get_double_ptr</b> (Index idx)</td></tr>
+<tr class="memitem:a7bf8d02c80cf29c897291dafbd009ae0" id="r_a7bf8d02c80cf29c897291dafbd009ae0"><td class="memItemLeft" align="right" valign="top"><a id="a7bf8d02c80cf29c897291dafbd009ae0" name="a7bf8d02c80cf29c897291dafbd009ae0"></a>
+const double *&#160;</td><td class="memItemRight" valign="bottom"><b>get_double_ptr</b> (Index idx) const</td></tr>
 <tr class="memitem:a666e18c09fea4368f063008e7a75a527" id="r_a666e18c09fea4368f063008e7a75a527"><td class="memItemLeft" align="right" valign="top"><a id="a666e18c09fea4368f063008e7a75a527" name="a666e18c09fea4368f063008e7a75a527"></a>
 std::optional&lt; Index &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>find_idx</b> (const std::string &amp;name) const noexcept</td></tr>
 <tr class="memitem:a98b298a6f4b3e2e87e5581fdfc326f53" id="r_a98b298a6f4b3e2e87e5581fdfc326f53"><td class="memItemLeft" align="right" valign="top"><a id="a98b298a6f4b3e2e87e5581fdfc326f53" name="a98b298a6f4b3e2e87e5581fdfc326f53"></a>
@@ -201,8 +217,24 @@ const <a class="el" href="structpycanha_1_1Parameters_1_1ParameterSlot.html">Par
 const <a class="el" href="structpycanha_1_1Parameters_1_1ParameterSlot.html">ParameterSlot</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>find_slot</b> (Index idx) const noexcept</td></tr>
 <tr class="memitem:a77875f8095cabd66ad8cea00aa45ca6a" id="r_a77875f8095cabd66ad8cea00aa45ca6a"><td class="memItemLeft" align="right" valign="top"><a id="a77875f8095cabd66ad8cea00aa45ca6a" name="a77875f8095cabd66ad8cea00aa45ca6a"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>invalidate_data_cache</b> () const noexcept</td></tr>
+<tr class="memitem:a26100c1f39476f54ef7763c4d28f2292" id="r_a26100c1f39476f54ef7763c4d28f2292"><td class="memItemLeft" align="right" valign="top"><a id="a26100c1f39476f54ef7763c4d28f2292" name="a26100c1f39476f54ef7763c4d28f2292"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>note_change</b> (<a class="el" href="structpycanha_1_1Parameters_1_1ParameterSlot.html">ParameterSlot</a> &amp;slot) noexcept</td></tr>
 <tr class="memitem:a5a0b290ed0366e23fb44cf2bca4473ca" id="r_a5a0b290ed0366e23fb44cf2bca4473ca"><td class="memItemLeft" align="right" valign="top"><a id="a5a0b290ed0366e23fb44cf2bca4473ca" name="a5a0b290ed0366e23fb44cf2bca4473ca"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>mark_structural_change</b> () noexcept</td></tr>
+<tr class="memitem:aa1541055fe4e221fb48425ccf7347561" id="r_aa1541055fe4e221fb48425ccf7347561"><td class="memItemLeft" align="right" valign="top"><a id="aa1541055fe4e221fb48425ccf7347561" name="aa1541055fe4e221fb48425ccf7347561"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>insert_slot</b> (std::string name, ThermalValue value, bool is_internal)</td></tr>
+<tr class="memitem:ae6b2d1c6f0765c6244773d8c3fec82a4" id="r_ae6b2d1c6f0765c6244773d8c3fec82a4"><td class="memItemLeft" align="right" valign="top"><a id="ae6b2d1c6f0765c6244773d8c3fec82a4" name="ae6b2d1c6f0765c6244773d8c3fec82a4"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>deactivate_slot</b> (<a class="el" href="structpycanha_1_1Parameters_1_1ParameterSlot.html">ParameterSlot</a> &amp;slot)</td></tr>
+<tr class="memitem:a39ee9a6430c6183e235113f90f2b1a7f" id="r_a39ee9a6430c6183e235113f90f2b1a7f"><td class="memItemLeft" align="right" valign="top"><a id="a39ee9a6430c6183e235113f90f2b1a7f" name="a39ee9a6430c6183e235113f90f2b1a7f"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>is_table_name</b> (std::string_view name) const</td></tr>
+<tr class="memitem:aeff5f401c73978eefec7454bbe529d60" id="r_aeff5f401c73978eefec7454bbe529d60"><td class="memItemLeft" align="right" valign="top"><a id="aeff5f401c73978eefec7454bbe529d60" name="aeff5f401c73978eefec7454bbe529d60"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>check_table_change</b> (std::string_view name) const</td></tr>
+<tr class="memitem:af8affd07dfc881ebbec509f2b1476388" id="r_af8affd07dfc881ebbec509f2b1476388"><td class="memItemLeft" align="right" valign="top"><a id="af8affd07dfc881ebbec509f2b1476388" name="af8affd07dfc881ebbec509f2b1476388"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>publish_table</b> (<a class="el" href="classpycanha_1_1Table.html">Table</a> &amp;table)</td></tr>
+<tr class="memitem:a6275473a80fe0c86e9fad44b1a4c5cf9" id="r_a6275473a80fe0c86e9fad44b1a4c5cf9"><td class="memItemLeft" align="right" valign="top"><a id="a6275473a80fe0c86e9fad44b1a4c5cf9" name="a6275473a80fe0c86e9fad44b1a4c5cf9"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>unpublish_table</b> (<a class="el" href="classpycanha_1_1Table.html">Table</a> &amp;table)</td></tr>
+<tr class="memitem:abbaf866866240af6e0e0e2fb77300ed0" id="r_abbaf866866240af6e0e0e2fb77300ed0"><td class="memItemLeft" align="right" valign="top"><a id="abbaf866866240af6e0e0e2fb77300ed0" name="abbaf866866240af6e0e0e2fb77300ed0"></a>
+<a class="el" href="classpycanha_1_1Table.html">Table</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>existing_table</b> (const std::string &amp;name)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-methods" class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
@@ -213,6 +245,8 @@ static ThermalValue&#160;</td><td class="memItemRight" valign="bottom"><b>missin
 Private Attributes</h2></td></tr>
 <tr class="memitem:ab93257d53e08f69a9a2ca09d0bd5f9b0" id="r_ab93257d53e08f69a9a2ca09d0bd5f9b0"><td class="memItemLeft" align="right" valign="top"><a id="ab93257d53e08f69a9a2ca09d0bd5f9b0" name="ab93257d53e08f69a9a2ca09d0bd5f9b0"></a>
 std::unordered_map&lt; std::string, std::size_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_name_to_slot</b></td></tr>
+<tr class="memitem:af3a8e098f9a925c69f1de6e35e97b026" id="r_af3a8e098f9a925c69f1de6e35e97b026"><td class="memItemLeft" align="right" valign="top"><a id="af3a8e098f9a925c69f1de6e35e97b026" name="af3a8e098f9a925c69f1de6e35e97b026"></a>
+std::unordered_map&lt; std::string, <a class="el" href="classpycanha_1_1Table.html">Table</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_tables</b></td></tr>
 <tr class="memitem:af2ed6aaae328c5e36d4b6d5325f141bc" id="r_af2ed6aaae328c5e36d4b6d5325f141bc"><td class="memItemLeft" align="right" valign="top"><a id="af2ed6aaae328c5e36d4b6d5325f141bc" name="af2ed6aaae328c5e36d4b6d5325f141bc"></a>
 std::deque&lt; <a class="el" href="structpycanha_1_1Parameters_1_1ParameterSlot.html">ParameterSlot</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_slots</b></td></tr>
 <tr class="memitem:a345d9bc681137f7728ee89a0b3ece8bf" id="r_a345d9bc681137f7728ee89a0b3ece8bf"><td class="memItemLeft" align="right" valign="top"><a id="a345d9bc681137f7728ee89a0b3ece8bf" name="a345d9bc681137f7728ee89a0b3ece8bf"></a>
@@ -225,6 +259,13 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>_data_cache_dirty</b>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>_structure_locked</b> {false}</td></tr>
 <tr class="memitem:aa8533e5bfeb79af48df5e902b8e2f67e" id="r_aa8533e5bfeb79af48df5e902b8e2f67e"><td class="memItemLeft" align="right" valign="top"><a id="aa8533e5bfeb79af48df5e902b8e2f67e" name="aa8533e5bfeb79af48df5e902b8e2f67e"></a>
 std::uint64_t&#160;</td><td class="memItemRight" valign="bottom"><b>_structure_version</b> {0U}</td></tr>
+<tr class="memitem:a0697bc5e2dda8c389e63337446d45fe0" id="r_a0697bc5e2dda8c389e63337446d45fe0"><td class="memItemLeft" align="right" valign="top"><a id="a0697bc5e2dda8c389e63337446d45fe0" name="a0697bc5e2dda8c389e63337446d45fe0"></a>
+std::uint64_t&#160;</td><td class="memItemRight" valign="bottom"><b>_changes</b> {0U}</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-friends" class="groupheader"><a id="friends" name="friends"></a>
+Friends</h2></td></tr>
+<tr class="memitem:a23bec3837df7c9919762e9555515543f" id="r_a23bec3837df7c9919762e9555515543f"><td class="memItemLeft" align="right" valign="top"><a id="a23bec3837df7c9919762e9555515543f" name="a23bec3837df7c9919762e9555515543f"></a>
+class&#160;</td><td class="memItemRight" valign="bottom"><b>detail::ParameterAccess</b></td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
 <a id="a135fb1a6a2fbe2525175f66d6ec21de8" name="a135fb1a6a2fbe2525175f66d6ec21de8"></a>

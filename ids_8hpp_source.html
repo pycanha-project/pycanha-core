@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -113,18 +113,18 @@ $(function(){initNavTree('ids_8hpp_source.html','',''); });
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="comment">// odd values address side 2. Users never construct one; the gmm computes them.</span></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="keyword">enum class</span> FaceId : pycanha::MeshIndex {};</div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="comment">// NodeNum is the global pycanha::NodeNum (int32, see globals.hpp). The gmm</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="comment">// previously shadowed it as int64; that shadow has been removed.</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">// Sentinel NodeNum meaning &quot;no node associated&quot; (face cut away, no thermal</span></div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="comment">// mesh, or unassigned). Distinct from any real user node number (0 is a legal</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="comment">// node), and consistent with the tmm invalid-node convention (NodeNum{-1}).</span></div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="keyword">inline</span> <span class="keyword">constexpr</span> pycanha::NodeNum NO_NODE = -1;</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="comment">// Returns the next unused GeometryId from the process-wide atomic counter.</span></div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>[[nodiscard]] GeometryId next_geometry_id() noexcept;</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>}  <span class="comment">// namespace pycanha::gmm</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="comment">// NodeNum is the global pycanha::NodeNum (int64, see globals.hpp).</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="comment">// Sentinel NodeNum meaning &quot;no node associated&quot; (face cut away, no thermal</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">// mesh, or unassigned). Distinct from any real user node number (0 is a legal</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="comment">// node), and consistent with the tmm invalid-node convention (NodeNum{-1}).</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="keyword">inline</span> <span class="keyword">constexpr</span> <a class="code hl_typedef" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">pycanha::NodeNum</a> NO_NODE = -1;</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> </div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="comment">// Returns the next unused GeometryId from the process-wide atomic counter.</span></div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>[[nodiscard]] GeometryId next_geometry_id() noexcept;</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>}  <span class="comment">// namespace pycanha::gmm</span></div>
+<div class="ttc" id="anamespacepycanha_html_af36fdbe313a2aeca79390178f7c6d3be"><div class="ttname"><a href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">pycanha::NodeNum</a></div><div class="ttdeci">std::int64_t NodeNum</div><div class="ttdef"><b>Definition</b> globals.hpp:41</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

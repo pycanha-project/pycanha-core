@@ -1,0 +1,12 @@
+<map id="pycanha::DataModel::DataModel" name="pycanha::DataModel::DataModel">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,63,161,108"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1DataModel.html#a61fbd391fea4f55e67c5918e538b5056" title="The node number of each column." alt="" coords="412,34,567,79"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="113,61,156,34,208,14,251,5,286,3,364,14,418,28,413,29,364,19,286,8,252,10,209,19,159,39,116,65"/>
+<area shape="rect" id="Node000003" href="$classpycanha_1_1DataModel.html#ad64c22f6c1072e5b9a8ddb9130eb9878" title="The submodel of each column." alt="" coords="209,29,364,73"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="160,70,195,66,191,68,162,75"/>
+<area shape="rect" id="Node000004" href="$classpycanha_1_1DataModel.html#a1768dcf99d71e81a86c3fd96ce15c51f" title="Labels every column with a ROOT node number." alt="" coords="209,98,364,143"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="160,96,196,104,190,105,161,101"/>
+<area shape="rect" id="Node000005" href="$classpycanha_1_1DataModel.html#a6ca4b767df09d4ab3e24215c5c15b086" title=" " alt="" coords="209,167,364,212"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="124,106,210,153,222,160,216,160,207,157,122,111"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="359,95,404,83,399,85,360,100"/>
+</map>

@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -102,26 +102,32 @@ Inheritance diagram for pycanha::ExpressionFormula:</div>
 <div class="dynheader">
 Collaboration diagram for pycanha::ExpressionFormula:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1ExpressionFormula__coll__graph.svg" width="427" height="508"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1ExpressionFormula__coll__graph.svg" width="1410" height="222"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:SymbolBinding" id="r_SymbolBinding"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpycanha_1_1ExpressionFormula_1_1SymbolBinding.html">SymbolBinding</a></td></tr>
+<tr class="memitem:Key" id="r_Key"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1ExpressionFormula_1_1Key.html">Key</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ad35632c435efdf93a82c08b3c3a0b4a4" id="r_ad35632c435efdf93a82c08b3c3a0b4a4"><td class="memItemLeft" align="right" valign="top"><a id="ad35632c435efdf93a82c08b3c3a0b4a4" name="ad35632c435efdf93a82c08b3c3a0b4a4"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>ExpressionFormula</b> (const <a class="el" href="classpycanha_1_1Entity.html">Entity</a> &amp;entity, <a class="el" href="classpycanha_1_1Parameters.html">Parameters</a> &amp;parameters, std::string expression, <a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> *network=nullptr)</td></tr>
-<tr class="memitem:a1e360add1dc6a4c7fe1dda87a989a92e" id="r_a1e360add1dc6a4c7fe1dda87a989a92e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e360add1dc6a4c7fe1dda87a989a92e">compile_formula</a> () override</td></tr>
-<tr class="memitem:aa18692944276080d6ee751e8f2ccf1e5" id="r_aa18692944276080d6ee751e8f2ccf1e5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa18692944276080d6ee751e8f2ccf1e5">apply_formula</a> () override</td></tr>
-<tr class="memitem:a4332430cc4d3277802679886d10c5e2a" id="r_a4332430cc4d3277802679886d10c5e2a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4332430cc4d3277802679886d10c5e2a">apply_compiled_formula</a> () override</td></tr>
+<tr class="memitem:a8d528d625478346866459a1dbf3015d6" id="r_a8d528d625478346866459a1dbf3015d6"><td class="memItemLeft" align="right" valign="top"><a id="a8d528d625478346866459a1dbf3015d6" name="a8d528d625478346866459a1dbf3015d6"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>ExpressionFormula</b> (const <a class="el" href="classpycanha_1_1Entity.html">Entity</a> &amp;entity, double value)</td></tr>
+<tr class="memitem:a02f2d574823737fb8251da07564a24b7" id="r_a02f2d574823737fb8251da07564a24b7"><td class="memItemLeft" align="right" valign="top"><a id="a02f2d574823737fb8251da07564a24b7" name="a02f2d574823737fb8251da07564a24b7"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>ExpressionFormula</b> (const <a class="el" href="classpycanha_1_1Entity.html">Entity</a> &amp;entity, <a class="el" href="classpycanha_1_1Parameters.html">Parameters</a> &amp;parameters, const std::string &amp;expression, <a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> *network=nullptr)</td></tr>
+<tr class="memitem:a59ae46f2fd8719b10551ce7966681280" id="r_a59ae46f2fd8719b10551ce7966681280"><td class="memItemLeft" align="right" valign="top"><a id="a59ae46f2fd8719b10551ce7966681280" name="a59ae46f2fd8719b10551ce7966681280"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>ExpressionFormula</b> (<a class="el" href="classpycanha_1_1ExpressionFormula_1_1Key.html">Key</a>, const <a class="el" href="classpycanha_1_1Entity.html">Entity</a> &amp;entity, std::shared_ptr&lt; const <a class="el" href="structpycanha_1_1detail_1_1FormulaShape.html">detail::FormulaShape</a> &gt; shape, <a class="el" href="structpycanha_1_1detail_1_1ShapeValues.html">detail::ShapeValues</a> values, <a class="el" href="classpycanha_1_1Parameters.html">Parameters</a> *parameters, <a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> *network, Origin origin)</td></tr>
+<tr class="memitem:a6f55498dde3e8cf226fc852ecf71b491" id="r_a6f55498dde3e8cf226fc852ecf71b491"><td class="memItemLeft" align="right" valign="top">FormulaKind&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f55498dde3e8cf226fc852ecf71b491">kind</a> () const noexcept override</td></tr>
+<tr class="memitem:a69ea6888ea3403434e05e3fb4328e9ea" id="r_a69ea6888ea3403434e05e3fb4328e9ea"><td class="memItemLeft" align="right" valign="top">const DependencyList &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69ea6888ea3403434e05e3fb4328e9ea">parameter_dependencies</a> () const noexcept override</td></tr>
+<tr class="memitem:a190b2b79f66f0ac59d18984940314196" id="r_a190b2b79f66f0ac59d18984940314196"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; <a class="el" href="classpycanha_1_1Entity.html">Entity</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a190b2b79f66f0ac59d18984940314196">entity_dependencies</a> () const noexcept override</td></tr>
+<tr class="memitem:a58d663d5629a5b9c28680bb61b515e32" id="r_a58d663d5629a5b9c28680bb61b515e32"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; std::string &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a58d663d5629a5b9c28680bb61b515e32">table_dependencies</a> () const noexcept override</td></tr>
 <tr class="memitem:a22c75f7a0c77d9b280dc407468d6b7c1" id="r_a22c75f7a0c77d9b280dc407468d6b7c1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a22c75f7a0c77d9b280dc407468d6b7c1">calculate_derivatives</a> () override</td></tr>
 <tr class="memitem:aea584bf4c3ed09416d15d9f149658f98" id="r_aea584bf4c3ed09416d15d9f149658f98"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; Formula &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea584bf4c3ed09416d15d9f149658f98">clone</a> () const override</td></tr>
 <tr class="memitem:a661e234f5c1ff5511fefec8c8f20d521" id="r_a661e234f5c1ff5511fefec8c8f20d521"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a661e234f5c1ff5511fefec8c8f20d521">get_value</a> () const override</td></tr>
 <tr class="memitem:a196738a8f3416283e6ad4cd7f6fb374d" id="r_a196738a8f3416283e6ad4cd7f6fb374d"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt; *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a196738a8f3416283e6ad4cd7f6fb374d">get_derivative_values</a> () override</td></tr>
-<tr class="memitem:ad232960e407f5c06efca492c2ede350c" id="r_ad232960e407f5c06efca492c2ede350c"><td class="memItemLeft" align="right" valign="top"><a id="ad232960e407f5c06efca492c2ede350c" name="ad232960e407f5c06efca492c2ede350c"></a>
-const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>expression</b> () const noexcept</td></tr>
+<tr class="memitem:ab005ea036265ac17a8c132b772e31ecb" id="r_ab005ea036265ac17a8c132b772e31ecb"><td class="memItemLeft" align="right" valign="top"><a id="ab005ea036265ac17a8c132b772e31ecb" name="ab005ea036265ac17a8c132b772e31ecb"></a>
+const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>expression</b> () const</td></tr>
+<tr class="memitem:a24074a192b8efb75e8f121b1c91a4cf1" id="r_a24074a192b8efb75e8f121b1c91a4cf1"><td class="memItemLeft" align="right" valign="top">Origin&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a24074a192b8efb75e8f121b1c91a4cf1">origin</a> () const noexcept override</td></tr>
 <tr class="inherit_header pub_methods_classpycanha_1_1Formula"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classpycanha_1_1Formula')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classpycanha_1_1Formula.html">pycanha::Formula</a></td></tr>
 <tr class="memitem:a6ab11c03743e80b02923f630c1a49b37 inherit pub_methods_classpycanha_1_1Formula" id="r_a6ab11c03743e80b02923f630c1a49b37"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>Formula</b> (const Formula &amp;)=default</td></tr>
@@ -135,143 +141,52 @@ Formula &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b
 &#160;</td><td class="memItemRight" valign="bottom"><b>Formula</b> (<a class="el" href="classpycanha_1_1Entity.html">Entity</a> entity)</td></tr>
 <tr class="memitem:ade0ea99482054212ccffdf7b7b49e689 inherit pub_methods_classpycanha_1_1Formula" id="r_ade0ea99482054212ccffdf7b7b49e689"><td class="memItemLeft" align="right" valign="top">
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>operator==</b> (const Formula &amp;other) const</td></tr>
-<tr class="memitem:a395ee42d622fd950db859e40734b03af inherit pub_methods_classpycanha_1_1Formula" id="r_a395ee42d622fd950db859e40734b03af"><td class="memItemLeft" align="right" valign="top">
-<a class="el" href="classpycanha_1_1Entity.html">Entity</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>entity</b> () noexcept</td></tr>
 <tr class="memitem:a49e60a6f319ca4be405ab3bc5574d896 inherit pub_methods_classpycanha_1_1Formula" id="r_a49e60a6f319ca4be405ab3bc5574d896"><td class="memItemLeft" align="right" valign="top">
 const <a class="el" href="classpycanha_1_1Entity.html">Entity</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>entity</b> () const noexcept</td></tr>
-<tr class="memitem:a664dd609dd4280141e432cf56d1d9a3d inherit pub_methods_classpycanha_1_1Formula" id="r_a664dd609dd4280141e432cf56d1d9a3d"><td class="memItemLeft" align="right" valign="top">
-const DependencyList &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>parameter_dependencies</b> () const noexcept</td></tr>
-<tr class="memitem:a5fff398d441434502325dd2b8f0e1d66 inherit pub_methods_classpycanha_1_1Formula" id="r_a5fff398d441434502325dd2b8f0e1d66"><td class="memItemLeft" align="right" valign="top">
-void&#160;</td><td class="memItemRight" valign="bottom"><b>add_parameter_dependency</b> (std::string dependency)</td></tr>
-<tr class="memitem:a7e1fca8b416cd998542af80455c9ace9 inherit pub_methods_classpycanha_1_1Formula" id="r_a7e1fca8b416cd998542af80455c9ace9"><td class="memItemLeft" align="right" valign="top">
-void&#160;</td><td class="memItemRight" valign="bottom"><b>set_parameter_dependencies</b> (DependencyList dependencies)</td></tr>
-<tr class="memitem:acd5b5f42a4d046b0b91cfa7a28c78241 inherit pub_methods_classpycanha_1_1Formula" id="r_acd5b5f42a4d046b0b91cfa7a28c78241"><td class="memItemLeft" align="right" valign="top">
-void&#160;</td><td class="memItemRight" valign="bottom"><b>clear_parameter_dependencies</b> () noexcept</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pri-types" class="groupheader"><a id="pri-types" name="pri-types"></a>
-Private Types</h2></td></tr>
-<tr class="memitem:aefc2b62b481933eb5d1e4ec9c02c0fb0" id="r_aefc2b62b481933eb5d1e4ec9c02c0fb0"><td class="memItemLeft" align="right" valign="top"><a id="aefc2b62b481933eb5d1e4ec9c02c0fb0" name="aefc2b62b481933eb5d1e4ec9c02c0fb0"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><b>BindingKind</b> : std::uint8_t { <b>Parameter</b>
-, <b>Entity</b>
- }</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
-<tr class="memitem:a3dfbc8e04fcd183d63125816cfb2893c" id="r_a3dfbc8e04fcd183d63125816cfb2893c"><td class="memItemLeft" align="right" valign="top"><a id="a3dfbc8e04fcd183d63125816cfb2893c" name="a3dfbc8e04fcd183d63125816cfb2893c"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>initialize_expression</b> ()</td></tr>
-<tr class="memitem:aebe6f2a542b0e0dfb717d549be65422b" id="r_aebe6f2a542b0e0dfb717d549be65422b"><td class="memItemLeft" align="right" valign="top"><a id="aebe6f2a542b0e0dfb717d549be65422b" name="aebe6f2a542b0e0dfb717d549be65422b"></a>
-SymEngine::vec_basic&#160;</td><td class="memItemRight" valign="bottom"><b>lambda_inputs</b> () const</td></tr>
-<tr class="memitem:a00dafec54f35608bca381d4f524e5b2e" id="r_a00dafec54f35608bca381d4f524e5b2e"><td class="memItemLeft" align="right" valign="top"><a id="a00dafec54f35608bca381d4f524e5b2e" name="a00dafec54f35608bca381d4f524e5b2e"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><b>evaluate_expression</b> (const SymEngine::RCP&lt; const SymEngine::Basic &gt; &amp;expr) const</td></tr>
-<tr class="memitem:a68d5b2a5d94508d2636dfc6dda134753" id="r_a68d5b2a5d94508d2636dfc6dda134753"><td class="memItemLeft" align="right" valign="top"><a id="a68d5b2a5d94508d2636dfc6dda134753" name="a68d5b2a5d94508d2636dfc6dda134753"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><b>evaluate_symbol_value</b> (const <a class="el" href="structpycanha_1_1ExpressionFormula_1_1SymbolBinding.html">SymbolBinding</a> &amp;binding) const</td></tr>
-<tr class="memitem:aa7b2b3cde51aa93165678aa36d28d758" id="r_aa7b2b3cde51aa93165678aa36d28d758"><td class="memItemLeft" align="right" valign="top"><a id="aa7b2b3cde51aa93165678aa36d28d758" name="aa7b2b3cde51aa93165678aa36d28d758"></a>
-double *&#160;</td><td class="memItemRight" valign="bottom"><b>resolve_symbol_ptr</b> (const <a class="el" href="structpycanha_1_1ExpressionFormula_1_1SymbolBinding.html">SymbolBinding</a> &amp;binding) const</td></tr>
+<tr class="memitem:acd4a75fc169cf29b84a447959d0acbb3" id="r_acd4a75fc169cf29b84a447959d0acbb3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acd4a75fc169cf29b84a447959d0acbb3">set_origin</a> (Origin origin) noexcept override</td></tr>
+<tr class="memitem:afab3062b568f5879176835125a7b8c96" id="r_afab3062b568f5879176835125a7b8c96"><td class="memItemLeft" align="right" valign="top"><a id="afab3062b568f5879176835125a7b8c96" name="afab3062b568f5879176835125a7b8c96"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>resolve_inputs</b> ()</td></tr>
+<tr class="memitem:ac8f4c381378ab3e723e78171dd9e68f7" id="r_ac8f4c381378ab3e723e78171dd9e68f7"><td class="memItemLeft" align="right" valign="top"><a id="ac8f4c381378ab3e723e78171dd9e68f7" name="ac8f4c381378ab3e723e78171dd9e68f7"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>check_inputs</b> () const</td></tr>
+<tr class="memitem:ae8dd18df33cfe2f66374e63bd761f060" id="r_ae8dd18df33cfe2f66374e63bd761f060"><td class="memItemLeft" align="right" valign="top"><a id="ae8dd18df33cfe2f66374e63bd761f060" name="ae8dd18df33cfe2f66374e63bd761f060"></a>
+std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>input_values</b> () const</td></tr>
+<tr class="memitem:a0bae5de9e7ac7c6665c1ed61f2879f3a" id="r_a0bae5de9e7ac7c6665c1ed61f2879f3a"><td class="memItemLeft" align="right" valign="top"><a id="a0bae5de9e7ac7c6665c1ed61f2879f3a" name="a0bae5de9e7ac7c6665c1ed61f2879f3a"></a>
+std::vector&lt; <a class="el" href="structpycanha_1_1detail_1_1TableView.html">detail::TableView</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>table_views</b> (const std::vector&lt; std::string &gt; &amp;tables) const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:ad67b3f9986ae1f4973d0957576d4e9aa" id="r_ad67b3f9986ae1f4973d0957576d4e9aa"><td class="memItemLeft" align="right" valign="top"><a id="ad67b3f9986ae1f4973d0957576d4e9aa" name="ad67b3f9986ae1f4973d0957576d4e9aa"></a>
-<a class="el" href="classpycanha_1_1Parameters.html">Parameters</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>_parameters</b></td></tr>
+<a class="el" href="classpycanha_1_1Parameters.html">Parameters</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>_parameters</b> {nullptr}</td></tr>
 <tr class="memitem:a7953bcbc8c3f324b4f9d4a54bb67c71a" id="r_a7953bcbc8c3f324b4f9d4a54bb67c71a"><td class="memItemLeft" align="right" valign="top"><a id="a7953bcbc8c3f324b4f9d4a54bb67c71a" name="a7953bcbc8c3f324b4f9d4a54bb67c71a"></a>
 <a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>_network</b> {nullptr}</td></tr>
+<tr class="memitem:a5738aba35d0dbd5701345523682c26a3" id="r_a5738aba35d0dbd5701345523682c26a3"><td class="memItemLeft" align="right" valign="top"><a id="a5738aba35d0dbd5701345523682c26a3" name="a5738aba35d0dbd5701345523682c26a3"></a>
+std::shared_ptr&lt; const <a class="el" href="structpycanha_1_1detail_1_1FormulaShape.html">detail::FormulaShape</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_shape</b></td></tr>
+<tr class="memitem:a0c06c1d5505114c59b6915f9478cfa6d" id="r_a0c06c1d5505114c59b6915f9478cfa6d"><td class="memItemLeft" align="right" valign="top"><a id="a0c06c1d5505114c59b6915f9478cfa6d" name="a0c06c1d5505114c59b6915f9478cfa6d"></a>
+<a class="el" href="structpycanha_1_1detail_1_1ShapeValues.html">detail::ShapeValues</a>&#160;</td><td class="memItemRight" valign="bottom"><b>_values</b></td></tr>
+<tr class="memitem:a330fe0e35134bd7bdf9dd78e780bef90" id="r_a330fe0e35134bd7bdf9dd78e780bef90"><td class="memItemLeft" align="right" valign="top"><a id="a330fe0e35134bd7bdf9dd78e780bef90" name="a330fe0e35134bd7bdf9dd78e780bef90"></a>
+std::vector&lt; <a class="el" href="classpycanha_1_1Entity.html">Entity</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_inputs</b></td></tr>
 <tr class="memitem:a35263193e5159a32b7072f65fadaf5ec" id="r_a35263193e5159a32b7072f65fadaf5ec"><td class="memItemLeft" align="right" valign="top"><a id="a35263193e5159a32b7072f65fadaf5ec" name="a35263193e5159a32b7072f65fadaf5ec"></a>
 std::string&#160;</td><td class="memItemRight" valign="bottom"><b>_expression</b></td></tr>
-<tr class="memitem:a6c33a5c2e20dce9438159945402c222f" id="r_a6c33a5c2e20dce9438159945402c222f"><td class="memItemLeft" align="right" valign="top"><a id="a6c33a5c2e20dce9438159945402c222f" name="a6c33a5c2e20dce9438159945402c222f"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>_normalized_expression</b></td></tr>
-<tr class="memitem:a8281463770a3a7da07ced8d8f819b740" id="r_a8281463770a3a7da07ced8d8f819b740"><td class="memItemLeft" align="right" valign="top"><a id="a8281463770a3a7da07ced8d8f819b740" name="a8281463770a3a7da07ced8d8f819b740"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><b>_cached_value</b> {0.0}</td></tr>
-<tr class="memitem:a93841260d6f0364d46a55fe9b66cd25e" id="r_a93841260d6f0364d46a55fe9b66cd25e"><td class="memItemLeft" align="right" valign="top"><a id="a93841260d6f0364d46a55fe9b66cd25e" name="a93841260d6f0364d46a55fe9b66cd25e"></a>
-std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_derivatives</b></td></tr>
-<tr class="memitem:ae21d0d8f2bdb9cbab0f16d1263a448e7" id="r_ae21d0d8f2bdb9cbab0f16d1263a448e7"><td class="memItemLeft" align="right" valign="top"><a id="ae21d0d8f2bdb9cbab0f16d1263a448e7" name="ae21d0d8f2bdb9cbab0f16d1263a448e7"></a>
-std::vector&lt; <a class="el" href="structpycanha_1_1ExpressionFormula_1_1SymbolBinding.html">SymbolBinding</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_bindings</b></td></tr>
-<tr class="memitem:a2d1596e573d98ca801fd2f55bc25d84c" id="r_a2d1596e573d98ca801fd2f55bc25d84c"><td class="memItemLeft" align="right" valign="top"><a id="a2d1596e573d98ca801fd2f55bc25d84c" name="a2d1596e573d98ca801fd2f55bc25d84c"></a>
-SymEngine::RCP&lt; const SymEngine::Basic &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_parsed_expr</b></td></tr>
-<tr class="memitem:a35bffc9737ef31b675cb82fff7843816" id="r_a35bffc9737ef31b675cb82fff7843816"><td class="memItemLeft" align="right" valign="top"><a id="a35bffc9737ef31b675cb82fff7843816" name="a35bffc9737ef31b675cb82fff7843816"></a>
-std::vector&lt; SymEngine::RCP&lt; const SymEngine::Symbol &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_symbols</b></td></tr>
-<tr class="memitem:ae9467ac6b2910defdfc9b25e9e8bcfa1" id="r_ae9467ac6b2910defdfc9b25e9e8bcfa1"><td class="memItemLeft" align="right" valign="top"><a id="ae9467ac6b2910defdfc9b25e9e8bcfa1" name="ae9467ac6b2910defdfc9b25e9e8bcfa1"></a>
-std::vector&lt; SymEngine::RCP&lt; const SymEngine::Basic &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_derivative_exprs</b></td></tr>
-<tr class="memitem:a345e0bfba8e634c255e0a3de2bbeba88" id="r_a345e0bfba8e634c255e0a3de2bbeba88"><td class="memItemLeft" align="right" valign="top"><a id="a345e0bfba8e634c255e0a3de2bbeba88" name="a345e0bfba8e634c255e0a3de2bbeba88"></a>
-SymEngine::LambdaRealDoubleVisitor&#160;</td><td class="memItemRight" valign="bottom"><b>_compiled_eval</b></td></tr>
-<tr class="memitem:a397306d59f27be63bdf48715c24fbd09" id="r_a397306d59f27be63bdf48715c24fbd09"><td class="memItemLeft" align="right" valign="top"><a id="a397306d59f27be63bdf48715c24fbd09" name="a397306d59f27be63bdf48715c24fbd09"></a>
-std::vector&lt; SymEngine::LambdaRealDoubleVisitor &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_compiled_derivs</b></td></tr>
-<tr class="memitem:aef09b948c25faaa0d1e3b81ead26e56d" id="r_aef09b948c25faaa0d1e3b81ead26e56d"><td class="memItemLeft" align="right" valign="top"><a id="aef09b948c25faaa0d1e3b81ead26e56d" name="aef09b948c25faaa0d1e3b81ead26e56d"></a>
-std::vector&lt; double * &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_param_ptrs</b></td></tr>
-<tr class="memitem:afd9a8655f2d51a28109f4bf4ef8fc5b5" id="r_afd9a8655f2d51a28109f4bf4ef8fc5b5"><td class="memItemLeft" align="right" valign="top"><a id="afd9a8655f2d51a28109f4bf4ef8fc5b5" name="afd9a8655f2d51a28109f4bf4ef8fc5b5"></a>
-std::vector&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_compiled_derivs_ready</b></td></tr>
-<tr class="memitem:acd062fd2c53a9f3a6f1225bba4c174db" id="r_acd062fd2c53a9f3a6f1225bba4c174db"><td class="memItemLeft" align="right" valign="top"><a id="acd062fd2c53a9f3a6f1225bba4c174db" name="acd062fd2c53a9f3a6f1225bba4c174db"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>_has_entity_dependencies</b> {false}</td></tr>
-<tr class="memitem:aaa3548af2702f8267f34c3f0740cb3e3" id="r_aaa3548af2702f8267f34c3f0740cb3e3"><td class="memItemLeft" align="right" valign="top"><a id="aaa3548af2702f8267f34c3f0740cb3e3" name="aaa3548af2702f8267f34c3f0740cb3e3"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>_compiled</b> {false}</td></tr>
-<tr class="memitem:a600d5d48da79d9ac316fa1334ab421a0" id="r_a600d5d48da79d9ac316fa1334ab421a0"><td class="memItemLeft" align="right" valign="top"><a id="a600d5d48da79d9ac316fa1334ab421a0" name="a600d5d48da79d9ac316fa1334ab421a0"></a>
-std::uint64_t&#160;</td><td class="memItemRight" valign="bottom"><b>_compiled_structure_version</b> {0U}</td></tr>
+<tr class="memitem:a798958cf084121e99a953d6d185215e2" id="r_a798958cf084121e99a953d6d185215e2"><td class="memItemLeft" align="right" valign="top"><a id="a798958cf084121e99a953d6d185215e2" name="a798958cf084121e99a953d6d185215e2"></a>
+std::unique_ptr&lt; std::vector&lt; double &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_derivatives</b></td></tr>
+<tr class="memitem:a5c39730634a950077747eaf5c94524f0" id="r_a5c39730634a950077747eaf5c94524f0"><td class="memItemLeft" align="right" valign="top"><a id="a5c39730634a950077747eaf5c94524f0" name="a5c39730634a950077747eaf5c94524f0"></a>
+Origin&#160;</td><td class="memItemRight" valign="bottom"><b>_origin</b> {Origin::user}</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-friends" class="groupheader"><a id="friends" name="friends"></a>
+Friends</h2></td></tr>
+<tr class="memitem:aa4a49c66fb2f7e9ce16b2faf3ada4bba" id="r_aa4a49c66fb2f7e9ce16b2faf3ada4bba"><td class="memItemLeft" align="right" valign="top"><a id="aa4a49c66fb2f7e9ce16b2faf3ada4bba" name="aa4a49c66fb2f7e9ce16b2faf3ada4bba"></a>
+class&#160;</td><td class="memItemRight" valign="bottom"><b>Formulas</b></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
 <tr class="inherit_header pub_types_classpycanha_1_1Formula"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_types_classpycanha_1_1Formula')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Types inherited from <a class="el" href="classpycanha_1_1Formula.html">pycanha::Formula</a></td></tr>
 <tr class="memitem:a898642880a05a6ab1b1ee0001e3559b8 inherit pub_types_classpycanha_1_1Formula" id="r_a898642880a05a6ab1b1ee0001e3559b8"><td class="memItemLeft" align="right" valign="top">
 using&#160;</td><td class="memItemRight" valign="bottom"><b>DependencyList</b> = std::vector&lt;std::string&gt;</td></tr>
-<tr class="inherit_header pro_methods_classpycanha_1_1Formula"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classpycanha_1_1Formula')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classpycanha_1_1Formula.html">pycanha::Formula</a></td></tr>
-<tr class="memitem:ad67520c2c4e2091ce900dfe81e2d06f7 inherit pro_methods_classpycanha_1_1Formula" id="r_ad67520c2c4e2091ce900dfe81e2d06f7"><td class="memItemLeft" align="right" valign="top">
-DependencyList &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>mutable_dependencies</b> () noexcept</td></tr>
-<tr class="memitem:a7bb4edb4ce134912b97344de9868654e inherit pro_methods_classpycanha_1_1Formula" id="r_a7bb4edb4ce134912b97344de9868654e"><td class="memItemLeft" align="right" valign="top">
-double *&#160;</td><td class="memItemRight" valign="bottom"><b>entity_data_ptr</b> () noexcept</td></tr>
-<tr class="memitem:aae74d90fbb68817c08b5951732d9b8a4 inherit pro_methods_classpycanha_1_1Formula" id="r_aae74d90fbb68817c08b5951732d9b8a4"><td class="memItemLeft" align="right" valign="top">
-void&#160;</td><td class="memItemRight" valign="bottom"><b>set_entity_data_ptr</b> (double *ptr) noexcept</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a4332430cc4d3277802679886d10c5e2a" name="a4332430cc4d3277802679886d10c5e2a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4332430cc4d3277802679886d10c5e2a">&#9670;&#160;</a></span>apply_compiled_formula()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void pycanha::ExpressionFormula::apply_compiled_formula </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Implements <a class="el" href="classpycanha_1_1Formula.html">pycanha::Formula</a>.</p>
-
-</div>
-</div>
-<a id="aa18692944276080d6ee751e8f2ccf1e5" name="aa18692944276080d6ee751e8f2ccf1e5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa18692944276080d6ee751e8f2ccf1e5">&#9670;&#160;</a></span>apply_formula()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void pycanha::ExpressionFormula::apply_formula </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Implements <a class="el" href="classpycanha_1_1Formula.html">pycanha::Formula</a>.</p>
-
-</div>
-</div>
 <a id="a22c75f7a0c77d9b280dc407468d6b7c1" name="a22c75f7a0c77d9b280dc407468d6b7c1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a22c75f7a0c77d9b280dc407468d6b7c1">&#9670;&#160;</a></span>calculate_derivatives()</h2>
 
@@ -326,8 +241,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>set_entity_data_ptr</
 
 </div>
 </div>
-<a id="a1e360add1dc6a4c7fe1dda87a989a92e" name="a1e360add1dc6a4c7fe1dda87a989a92e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1e360add1dc6a4c7fe1dda87a989a92e">&#9670;&#160;</a></span>compile_formula()</h2>
+<a id="a190b2b79f66f0ac59d18984940314196" name="a190b2b79f66f0ac59d18984940314196"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a190b2b79f66f0ac59d18984940314196">&#9670;&#160;</a></span>entity_dependencies()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -336,20 +251,20 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>set_entity_data_ptr</
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void pycanha::ExpressionFormula::compile_formula </td>
+          <td class="memname">const std::vector&lt; <a class="el" href="classpycanha_1_1Entity.html">Entity</a> &gt; &amp; pycanha::ExpressionFormula::entity_dependencies </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
+          <td> const</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Implements <a class="el" href="classpycanha_1_1Formula.html">pycanha::Formula</a>.</p>
+<p>Reimplemented from <a class="el" href="classpycanha_1_1Formula.html">pycanha::Formula</a>.</p>
 
 </div>
 </div>
@@ -404,6 +319,141 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>set_entity_data_ptr</
 </div><div class="memdoc">
 
 <p>Implements <a class="el" href="classpycanha_1_1Formula.html">pycanha::Formula</a>.</p>
+
+</div>
+</div>
+<a id="a6f55498dde3e8cf226fc852ecf71b491" name="a6f55498dde3e8cf226fc852ecf71b491"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f55498dde3e8cf226fc852ecf71b491">&#9670;&#160;</a></span>kind()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">FormulaKind pycanha::ExpressionFormula::kind </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classpycanha_1_1Formula.html">pycanha::Formula</a>.</p>
+
+</div>
+</div>
+<a id="a24074a192b8efb75e8f121b1c91a4cf1" name="a24074a192b8efb75e8f121b1c91a4cf1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a24074a192b8efb75e8f121b1c91a4cf1">&#9670;&#160;</a></span>origin()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Origin pycanha::ExpressionFormula::origin </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classpycanha_1_1Formula.html">pycanha::Formula</a>.</p>
+
+</div>
+</div>
+<a id="a69ea6888ea3403434e05e3fb4328e9ea" name="a69ea6888ea3403434e05e3fb4328e9ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69ea6888ea3403434e05e3fb4328e9ea">&#9670;&#160;</a></span>parameter_dependencies()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const Formula::DependencyList &amp; pycanha::ExpressionFormula::parameter_dependencies </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classpycanha_1_1Formula.html">pycanha::Formula</a>.</p>
+
+</div>
+</div>
+<a id="acd4a75fc169cf29b84a447959d0acbb3" name="acd4a75fc169cf29b84a447959d0acbb3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acd4a75fc169cf29b84a447959d0acbb3">&#9670;&#160;</a></span>set_origin()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pycanha::ExpressionFormula::set_origin </td>
+          <td>(</td>
+          <td class="paramtype">Origin</td>          <td class="paramname"><span class="paramname"><em>origin</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel private">private</span><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Implements <a class="el" href="classpycanha_1_1Formula.html">pycanha::Formula</a>.</p>
+
+</div>
+</div>
+<a id="a58d663d5629a5b9c28680bb61b515e32" name="a58d663d5629a5b9c28680bb61b515e32"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a58d663d5629a5b9c28680bb61b515e32">&#9670;&#160;</a></span>table_dependencies()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::vector&lt; std::string &gt; &amp; pycanha::ExpressionFormula::table_dependencies </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classpycanha_1_1Formula.html">pycanha::Formula</a>.</p>
 
 </div>
 </div>

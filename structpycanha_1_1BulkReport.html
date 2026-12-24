@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -106,12 +106,19 @@ Public Member Functions</h2></td></tr>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>reject</b> (std::string description)</td></tr>
 <tr class="memdesc:ac8daaf29ae1382b4f6f2006826bcae83"><td class="mdescLeft">&#160;</td><td class="mdescRight">Counts one rejection and keeps its description while there is room. <br /></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a7ba3be6bfa107e28b0b740b5de0b72d2" id="r_a7ba3be6bfa107e28b0b740b5de0b72d2"><td class="memItemLeft" align="right" valign="top"><a id="a7ba3be6bfa107e28b0b740b5de0b72d2" name="a7ba3be6bfa107e28b0b740b5de0b72d2"></a>
+static <a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>reject_all</b> (std::size_t count, std::string reason)</td></tr>
+<tr class="memdesc:a7ba3be6bfa107e28b0b740b5de0b72d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">A report that rejects all <code class="param">count</code> entries of a call for one reason. <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a8f5be0cef698ad2f57291ffae5a581b4" id="r_a8f5be0cef698ad2f57291ffae5a581b4"><td class="memItemLeft" align="right" valign="top"><a id="a8f5be0cef698ad2f57291ffae5a581b4" name="a8f5be0cef698ad2f57291ffae5a581b4"></a>
 std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>accepted</b> = 0</td></tr>
 <tr class="memdesc:a8f5be0cef698ad2f57291ffae5a581b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Entries written into the model. <br /></td></tr>
 <tr class="memitem:a2274959faece1de3da59cf90368246da" id="r_a2274959faece1de3da59cf90368246da"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2274959faece1de3da59cf90368246da">merged</a> = 0</td></tr>
+<tr class="memitem:aa668b1d01e3260d77e3e032945c6a4cc" id="r_aa668b1d01e3260d77e3e032945c6a4cc"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa668b1d01e3260d77e3e032945c6a4cc">kept</a> = 0</td></tr>
 <tr class="memitem:ae964f8441774d1fa55bfd60e3395066a" id="r_ae964f8441774d1fa55bfd60e3395066a"><td class="memItemLeft" align="right" valign="top"><a id="ae964f8441774d1fa55bfd60e3395066a" name="ae964f8441774d1fa55bfd60e3395066a"></a>
 std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>rejected</b> = 0</td></tr>
 <tr class="memdesc:ae964f8441774d1fa55bfd60e3395066a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Entries dropped: unknown or duplicated node, bad value, ... <br /></td></tr>
@@ -128,6 +135,21 @@ static constexpr std::size_t&#160;</td><td class="memItemRight" valign="bottom">
 <div class="textblock"><p>Outcome of one bulk call on the nodes or the couplings. </p>
 <p>A bulk call never fails half-way: every entry is either taken into the model or rejected, and rejected entries leave the model untouched. The first few rejections are kept, in words, for the single WARN line the call logs. </p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="aa668b1d01e3260d77e3e032945c6a4cc" name="aa668b1d01e3260d77e3e032945c6a4cc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa668b1d01e3260d77e3e032945c6a4cc">&#9670;&#160;</a></span>kept</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t pycanha::BulkReport::kept = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Accepted entries that left the coupling as it was, because its source outranks the one of the call (a user value over a file or generated one, a file value over a generated one). Their values are dropped. </p>
+
+</div>
+</div>
 <a id="a2274959faece1de3da59cf90368246da" name="a2274959faece1de3da59cf90368246da"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2274959faece1de3da59cf90368246da">&#9670;&#160;</a></span>merged</h2>
 

@@ -1,11 +1,13 @@
 <map id="pycanha::solvers::Solver::initialize_common" name="pycanha::solvers::Solver::initialize_common">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,41,186,86"/>
-<area shape="rect" id="Node000002" href="$namespacepycanha.html#af116674b7649af0e33b3d7e78ecb1b1b" title=" " alt="" coords="476,5,629,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="174,38,233,26,351,16,463,16,458,17,352,21,234,31,176,43"/>
-<area shape="rect" id="Node000003" href="$classpycanha_1_1solvers_1_1Solver.html#a6c35ecaf5a08f16779c997f132ed012e" title="&quot;SteadyState&quot;, &quot;CrankNicolson&quot;, &quot;JacobianPropagation&quot;." alt="" coords="462,72,642,116"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="173,83,234,95,343,102,449,102,444,102,343,107,233,100,173,89"/>
-<area shape="rect" id="Node000004" href="$classpycanha_1_1solvers_1_1Solver.html#a9db32bd1e9ba06d75d7afa3a2071fbec" title="Logs a WARN prefixed with the solver name and keeps it in the report." alt="" coords="234,41,414,86"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="186,61,221,63,216,64,186,66"/>
-<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="414,43,459,37,464,36,415,48"/>
-<area shape="poly" id="edge5_Node000004_Node000003" title=" " alt="" coords="414,73,449,80,444,80,414,78"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,66,186,111"/>
+<area shape="rect" id="Node000002" href="$namespacepycanha.html#af116674b7649af0e33b3d7e78ecb1b1b" title=" " alt="" coords="476,11,629,38"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="129,63,177,37,233,17,291,7,351,3,463,10,458,12,351,9,292,12,234,22,179,42,132,68"/>
+<area shape="rect" id="Node000003" href="$classpycanha_1_1solvers_1_1Solver.html#a6c35ecaf5a08f16779c997f132ed012e" title="&quot;SteadyState&quot;, &quot;CrankNicolson&quot;, &quot;JacobianPropagation&quot;." alt="" coords="462,97,642,141"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="131,109,179,135,234,155,284,165,323,166,414,155,466,146,472,146,414,160,323,172,283,170,233,160,177,140,130,114"/>
+<area shape="rect" id="Node000004" href="$classpycanha_1_1solvers_1_1Solver.html#ae7350350b13676a6affea60dfca4c589" title="Sizes the vectors of the adaptive relaxation for relaxation_mode." alt="" coords="234,101,414,145"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="186,100,221,107,216,108,186,105"/>
+<area shape="rect" id="Node000005" href="$classpycanha_1_1solvers_1_1Solver.html#a9db32bd1e9ba06d75d7afa3a2071fbec" title="Logs a WARN prefixed with the solver name and keeps it in the report." alt="" coords="234,31,414,76"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="185,72,221,69,216,71,187,77"/>
+<area shape="poly" id="edge5_Node000005_Node000002" title=" " alt="" coords="414,40,463,36,458,37,415,45"/>
+<area shape="poly" id="edge6_Node000005_Node000003" title=" " alt="" coords="404,74,460,92,454,92,404,79"/>
 </map>

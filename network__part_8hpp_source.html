@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -141,19 +141,19 @@ $(function(){initNavTree('network__part_8hpp_source.html','',''); });
 <div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    std::span&lt;const double&gt; surviving_fraction = {},</div>
 <div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    std::span&lt;const Vector3D&gt; surviving_centroid = {});</div>
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span></div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>[[nodiscard]] <a class="code hl_struct" href="structpycanha_1_1conduction_1_1TmmBuildReport.html">TmmBuildReport</a> commit_network_parts(</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    ThermalMathematicalModel&amp; tmm, std::span&lt;const NetworkPart&gt; parts,</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    <span class="keyword">const</span> <a class="code hl_struct" href="structpycanha_1_1conduction_1_1TmmBuildOptions.html">TmmBuildOptions</a>&amp; options = {});</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span></div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>[[nodiscard]] <a class="code hl_struct" href="structpycanha_1_1conduction_1_1TmmBuildReport.html">TmmBuildReport</a> commit_network_parts(</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    ThermalMathematicalModel&amp; tmm, std::span&lt;const NetworkPart* const&gt; parts,</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    <span class="keyword">const</span> <a class="code hl_struct" href="structpycanha_1_1conduction_1_1TmmBuildOptions.html">TmmBuildOptions</a>&amp; options = {});</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span></div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>BulkReport assign_node_areas(ThermalModel&amp; model);</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span> </div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>}  <span class="comment">// namespace pycanha::conduction</span></div>
-<div class="ttc" id="aclasspycanha_1_1ThermalMathematicalModel_html"><div class="ttname"><a href="classpycanha_1_1ThermalMathematicalModel.html">pycanha::ThermalMathematicalModel</a></div><div class="ttdef"><b>Definition</b> thermalmathematicalmodel.hpp:61</div></div>
-<div class="ttc" id="aclasspycanha_1_1ThermalModel_html"><div class="ttname"><a href="classpycanha_1_1ThermalModel.html">pycanha::ThermalModel</a></div><div class="ttdef"><b>Definition</b> thermalmodel.hpp:21</div></div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>[[nodiscard]] <a class="code hl_struct" href="structpycanha_1_1conduction_1_1TmmBuildReport.html">TmmBuildReport</a> commit_network_parts(</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    ThermalMathematicalModel&amp; tmm, std::span&lt;const NetworkPart&gt; parts,</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    <span class="keyword">const</span> <a class="code hl_struct" href="structpycanha_1_1conduction_1_1TmmBuildOptions.html">TmmBuildOptions</a>&amp; options = {});</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span></div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>[[nodiscard]] <a class="code hl_struct" href="structpycanha_1_1conduction_1_1TmmBuildReport.html">TmmBuildReport</a> commit_network_parts(</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    ThermalMathematicalModel&amp; tmm, std::span&lt;const NetworkPart* const&gt; parts,</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    <span class="keyword">const</span> <a class="code hl_struct" href="structpycanha_1_1conduction_1_1TmmBuildOptions.html">TmmBuildOptions</a>&amp; options = {});</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span></div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>BulkReport assign_node_areas(ThermalModel&amp; model);</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span> </div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>}  <span class="comment">// namespace pycanha::conduction</span></div>
+<div class="ttc" id="aclasspycanha_1_1ThermalMathematicalModel_html"><div class="ttname"><a href="classpycanha_1_1ThermalMathematicalModel.html">pycanha::ThermalMathematicalModel</a></div><div class="ttdef"><b>Definition</b> thermalmathematicalmodel.hpp:85</div></div>
+<div class="ttc" id="aclasspycanha_1_1ThermalModel_html"><div class="ttname"><a href="classpycanha_1_1ThermalModel.html">pycanha::ThermalModel</a></div><div class="ttdef"><b>Definition</b> thermalmodel.hpp:26</div></div>
 <div class="ttc" id="aclasspycanha_1_1gmm_1_1CoordinateTransformation_html"><div class="ttname"><a href="classpycanha_1_1gmm_1_1CoordinateTransformation.html">pycanha::gmm::CoordinateTransformation</a></div><div class="ttdef"><b>Definition</b> coordinate_transformation.hpp:9</div></div>
 <div class="ttc" id="aclasspycanha_1_1gmm_1_1GeometryItem_html"><div class="ttname"><a href="classpycanha_1_1gmm_1_1GeometryItem.html">pycanha::gmm::GeometryItem</a></div><div class="ttdef"><b>Definition</b> geometry_item.hpp:19</div></div>
 <div class="ttc" id="anamespacepycanha_html"><div class="ttname"><a href="namespacepycanha.html">pycanha</a></div><div class="ttdoc">C++ Implementation of ThermalConductos (TCs).</div><div class="ttdef"><b>Definition</b> builder.hpp:5</div></div>
@@ -164,8 +164,8 @@ $(function(){initNavTree('network__part_8hpp_source.html','',''); });
 <div class="ttc" id="astructpycanha_1_1conduction_1_1NetworkPart_html_ad1a54e6f57bad928d06c7b0bd8b20167"><div class="ttname"><a href="structpycanha_1_1conduction_1_1NetworkPart.html#ad1a54e6f57bad928d06c7b0bd8b20167">pycanha::conduction::NetworkPart::report</a></div><div class="ttdeci">TmmBuildReport report</div><div class="ttdef"><b>Definition</b> network_part.hpp:62</div></div>
 <div class="ttc" id="astructpycanha_1_1conduction_1_1NetworkPart_html_ae63e31d5573102ee11f6d9995f974141"><div class="ttname"><a href="structpycanha_1_1conduction_1_1NetworkPart.html#ae63e31d5573102ee11f6d9995f974141">pycanha::conduction::NetworkPart::position_weight</a></div><div class="ttdeci">std::vector&lt; double &gt; position_weight</div><div class="ttdef"><b>Definition</b> network_part.hpp:47</div></div>
 <div class="ttc" id="astructpycanha_1_1conduction_1_1NetworkPart_html_aecb953e0ad8eace1e372a398312e783b"><div class="ttname"><a href="structpycanha_1_1conduction_1_1NetworkPart.html#aecb953e0ad8eace1e372a398312e783b">pycanha::conduction::NetworkPart::node_sides</a></div><div class="ttdeci">std::vector&lt; std::uint8_t &gt; node_sides</div><div class="ttdef"><b>Definition</b> network_part.hpp:57</div></div>
-<div class="ttc" id="astructpycanha_1_1conduction_1_1TmmBuildOptions_html"><div class="ttname"><a href="structpycanha_1_1conduction_1_1TmmBuildOptions.html">pycanha::conduction::TmmBuildOptions</a></div><div class="ttdoc">Knobs of the gmm -&gt; tmm conduction build.</div><div class="ttdef"><b>Definition</b> options.hpp:12</div></div>
-<div class="ttc" id="astructpycanha_1_1conduction_1_1TmmBuildReport_html"><div class="ttname"><a href="structpycanha_1_1conduction_1_1TmmBuildReport.html">pycanha::conduction::TmmBuildReport</a></div><div class="ttdef"><b>Definition</b> options.hpp:82</div></div>
+<div class="ttc" id="astructpycanha_1_1conduction_1_1TmmBuildOptions_html"><div class="ttname"><a href="structpycanha_1_1conduction_1_1TmmBuildOptions.html">pycanha::conduction::TmmBuildOptions</a></div><div class="ttdoc">Knobs of the gmm -&gt; tmm conduction build.</div><div class="ttdef"><b>Definition</b> options.hpp:14</div></div>
+<div class="ttc" id="astructpycanha_1_1conduction_1_1TmmBuildReport_html"><div class="ttname"><a href="structpycanha_1_1conduction_1_1TmmBuildReport.html">pycanha::conduction::TmmBuildReport</a></div><div class="ttdef"><b>Definition</b> options.hpp:90</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

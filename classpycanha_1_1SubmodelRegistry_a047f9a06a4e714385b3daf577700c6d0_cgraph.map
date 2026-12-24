@@ -1,0 +1,19 @@
+<map id="pycanha::SubmodelRegistry::add" name="pycanha::SubmodelRegistry::add">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,98,240,126"/>
+<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="77,97,70,89,76,79,94,73,123,71,154,74,172,82,167,83,152,79,122,76,95,78,79,83,75,89,82,97"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1SubmodelRegistry.html#a99e6d630d331a212e12798bb4445a65d" title="The id of a submodel name (any case), if it exists. &quot;root&quot; gives ROOT." alt="" coords="288,29,491,74"/>
+<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="187,95,275,77,270,79,188,100"/>
+<area shape="rect" id="Node000003" href="$classpycanha_1_1SubmodelRegistry.html#aa560669df68e15e182a26d0f231e0bf9" title=" " alt="" coords="790,84,994,129"/>
+<area shape="poly" id="edge11_Node000001_Node000003" title=" " alt="" coords="222,123,330,135,460,145,601,147,742,138,790,133,796,132,743,144,601,152,459,150,329,141,222,129"/>
+<area shape="rect" id="Node000005" href="$classpycanha_1_1SubmodelRegistry.html#ac1e1e66b9bbfde8fb1e6487eb7efcb23" title="The lower&#45;case form of name if it is a valid submodel name." alt="" coords="539,84,742,129"/>
+<area shape="poly" id="edge12_Node000001_Node000005" title=" " alt="" coords="240,108,525,105,523,110,240,113"/>
+<area shape="poly" id="edge3_Node000002_Node000002" title=" " alt="" coords="342,27,340,19,348,10,365,5,389,3,416,5,434,14,429,14,415,10,389,8,366,10,351,15,345,21,346,30"/>
+<area shape="poly" id="edge4_Node000002_Node000003" title=" " alt="" coords="491,37,612,33,678,36,743,45,790,58,835,78,829,77,788,63,742,50,678,42,612,38,492,43"/>
+<area shape="poly" id="edge8_Node000002_Node000005" title=" " alt="" coords="492,71,526,81,521,81,491,76"/>
+<area shape="poly" id="edge7_Node000003_Node000003" title=" " alt="" coords="845,82,843,74,851,65,867,59,892,57,919,60,937,69,932,68,918,65,892,63,868,65,854,69,848,75,849,85"/>
+<area shape="rect" id="Node000004" href="$classpycanha_1_1SubmodelRegistry.html#a579f13b404eff9947ceec0d571ba05f1" title="Whether id names an existing submodel (ROOT included)." alt="" coords="1042,84,1245,129"/>
+<area shape="poly" id="edge5_Node000003_Node000004" title=" " alt="" coords="994,104,1029,106,1023,106,994,109"/>
+<area shape="poly" id="edge6_Node000004_Node000004" title=" " alt="" coords="1096,82,1094,74,1102,65,1119,59,1143,57,1170,60,1188,69,1183,68,1169,65,1143,63,1120,65,1105,69,1099,75,1100,85"/>
+<area shape="poly" id="edge9_Node000005_Node000003" title=" " alt="" coords="743,104,777,106,772,106,743,109"/>
+<area shape="poly" id="edge10_Node000005_Node000005" title=" " alt="" coords="593,82,591,74,600,65,616,59,641,57,668,60,686,69,680,68,667,65,641,63,617,65,602,69,597,75,598,85"/>
+</map>

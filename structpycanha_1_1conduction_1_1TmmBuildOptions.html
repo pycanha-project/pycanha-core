@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -99,6 +99,11 @@ $(function(){initNavTree('structpycanha_1_1conduction_1_1TmmBuildOptions.html','
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="options_8hpp_source.html">options.hpp</a>&gt;</code></p>
+<div class="dynheader">
+Collaboration diagram for pycanha::conduction::TmmBuildOptions:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="structpycanha_1_1conduction_1_1TmmBuildOptions__coll__graph.svg" width="228" height="156"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -113,6 +118,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>through_thickness_con
 <tr class="memdesc:aa55eac2ba545bb0bfac766ed665b5ec4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate the side-1 &lt;-&gt; side-2 conductors of each face pair. <br /></td></tr>
 <tr class="memitem:a752bd26430152032760014f6be7a6d2d" id="r_a752bd26430152032760014f6be7a6d2d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a752bd26430152032760014f6be7a6d2d">close_full_revolution</a> = true</td></tr>
 <tr class="memitem:aae69abbc2b7eacd04ab35ee0d3e9a48d" id="r_aae69abbc2b7eacd04ab35ee0d3e9a48d"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae69abbc2b7eacd04ab35ee0d3e9a48d">min_conductance</a> = 0.0</td></tr>
+<tr class="memitem:a55da2298b3f9f4364d537d6b85712b55" id="r_a55da2298b3f9f4364d537d6b85712b55"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1ExistingDataOptions.html">ExistingDataOptions</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a55da2298b3f9f4364d537d6b85712b55">existing</a> {}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Knobs of the gmm -&gt; tmm conduction build. </p>
@@ -129,6 +135,21 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>through_thickness_con
       </table>
 </div><div class="memdoc">
 <p>Close the conductor ring between the last and the first angular face pair of a primitive that spans a full revolution. </p>
+
+</div>
+</div>
+<a id="a55da2298b3f9f4364d537d6b85712b55" name="a55da2298b3f9f4364d537d6b85712b55"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a55da2298b3f9f4364d537d6b85712b55">&#9670;&#160;</a></span>existing</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structpycanha_1_1ExistingDataOptions.html">ExistingDataOptions</a> pycanha::conduction::TmmBuildOptions::existing {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>What a build into a tmm that is not empty does with what is there: the values the user or a file gave to what the builder makes again, the items of the user or a file that use what it no longer makes, and the node numbers the user or a file also made. See build_tmm_from_gmm. </p>
 
 </div>
 </div>

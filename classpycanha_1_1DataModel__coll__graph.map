@@ -1,5 +1,5 @@
 <map id="pycanha::DataModel" name="pycanha::DataModel">
-<area shape="rect" id="Node000001" title=" " alt="" coords="410,345,565,373"/>
+<area shape="rect" id="Node000001" title="Time series of a model&#39;s attributes, one column per node." alt="" coords="410,345,565,373"/>
 <area shape="rect" id="Node000002" href="$classpycanha_1_1DenseTimeSeries.html" title=" " alt="" coords="7,237,205,265"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="220,250,304,260,346,270,387,283,412,296,436,312,474,345,469,345,433,316,410,301,385,288,345,275,303,265,221,255"/>
 <area shape="rect" id="Node000003" href="$classpycanha_1_1SparseTimeSeries.html" title=" " alt="" coords="5,313,207,341"/>

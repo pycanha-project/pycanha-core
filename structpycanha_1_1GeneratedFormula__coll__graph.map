@@ -1,0 +1,10 @@
+<map id="pycanha::GeneratedFormula" name="pycanha::GeneratedFormula">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,374,211,402"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1Entity.html" title="One value of a model that formulas read and write: a node attribute (T, C, QS, QA,..." alt="" coords="47,274,169,301"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="110,315,111,375,105,373,106,319"/>
+<area shape="rect" id="Node000003" href="$classpycanha_1_1ThermalNetwork.html" title=" " alt="" coords="11,5,205,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="105,46,102,118,101,201,109,274,104,273,96,201,97,118,104,51"/>
+<area shape="rect" id="Node000004" href="$structpycanha_1_1detail_1_1EntityOps.html" title=" " alt="" coords="178,173,371,201"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="133,42,264,172,259,174,131,47"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="238,211,132,275,129,271,241,207"/>
+</map>

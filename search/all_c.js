@@ -1,32 +1,4 @@
 var searchData=
 [
-  ['libraries_0',['Libraries',['../structpycanha_1_1solvers_1_1detail_1_1Libraries.html',1,'pycanha::solvers::detail']]],
-  ['license_1',['License',['../md_README.html#autotoc_md1',1,'']]],
-  ['linear_5ftime_2',['linear_time',['../structpycanha_1_1solvers_1_1SolverReport.html#ad4a7dcaf2f46aebd1ed96a9d362b6cac',1,'pycanha::solvers::SolverReport']]],
-  ['linearize_3',['linearize',['../classpycanha_1_1solvers_1_1detail_1_1LinearizedNetwork.html#a3ed66c48ea8358dd4991d6d429a23460',1,'pycanha::solvers::detail::LinearizedNetwork']]],
-  ['linearizednetwork_4',['LinearizedNetwork',['../classpycanha_1_1solvers_1_1detail_1_1LinearizedNetwork.html',1,'pycanha::solvers::detail']]],
-  ['links_5fremoved_5',['links_removed',['../structpycanha_1_1conduction_1_1TmmBuildReport.html#a88ac613c90a95d5d260f1a495a947238',1,'pycanha::conduction::TmmBuildReport']]],
-  ['literals_5fa_6',['literals_a',['../classpycanha_1_1Nodes.html#aa7404b1e68f2aaadb0c85ba2a3b1956a',1,'pycanha::Nodes']]],
-  ['literals_5faph_7',['literals_aph',['../classpycanha_1_1Nodes.html#a721b0a604634adf012a80ec6d6c9ce50',1,'pycanha::Nodes']]],
-  ['literals_5fc_8',['literals_C',['../classpycanha_1_1Nodes.html#aaca4a75472321d6ceec6a935c7b582eb',1,'pycanha::Nodes']]],
-  ['literals_5feps_9',['literals_eps',['../classpycanha_1_1Nodes.html#a56247333f88d75d467a4344b33179502',1,'pycanha::Nodes']]],
-  ['literals_5ffx_10',['literals_fx',['../classpycanha_1_1Nodes.html#af066bb21b9be2113e53d0b763c912d4a',1,'pycanha::Nodes']]],
-  ['literals_5ffy_11',['literals_fy',['../classpycanha_1_1Nodes.html#a9151d1cc9de2ee9b005c04286e1badf4',1,'pycanha::Nodes']]],
-  ['literals_5ffz_12',['literals_fz',['../classpycanha_1_1Nodes.html#ae906608b40404eee5aec58749b475e22',1,'pycanha::Nodes']]],
-  ['literals_5fqa_13',['literals_qa',['../classpycanha_1_1Nodes.html#aadcf0f6c6468d1b02c9f27b3134205f7',1,'pycanha::Nodes']]],
-  ['literals_5fqe_14',['literals_qe',['../classpycanha_1_1Nodes.html#a99db2edffdf879a69d2fc92be7c03e61',1,'pycanha::Nodes']]],
-  ['literals_5fqi_15',['literals_qi',['../classpycanha_1_1Nodes.html#a45bc3397d32546c2503b1201789e153b',1,'pycanha::Nodes']]],
-  ['literals_5fqr_16',['literals_qr',['../classpycanha_1_1Nodes.html#ab3e1186587d207d0783090424c422277',1,'pycanha::Nodes']]],
-  ['literals_5fqs_17',['literals_qs',['../classpycanha_1_1Nodes.html#aca0bf0cbea81dfcf3b8457099dca8860',1,'pycanha::Nodes']]],
-  ['literalstring_18',['LiteralString',['../classpycanha_1_1LiteralString.html',1,'pycanha']]],
-  ['local_5fstorage_5fdestructor_19',['local_storage_destructor',['../classpycanha_1_1Node.html#a6b3e48a500d2f713fc7ee37e26693749',1,'pycanha::Node']]],
-  ['localstorage_20',['LocalStorage',['../structpycanha_1_1Node_1_1LocalStorage.html',1,'pycanha::Node']]],
-  ['log_5fbuffer_5fcapacity_21',['log_buffer_capacity',['../namespacepycanha.html#ad0e05b63bc741d89e81adf73a7170bd1',1,'pycanha']]],
-  ['log_5fdirectory_22',['log_directory',['../namespacepycanha.html#a99d5025e530ce403f77ed3e87ed0f384',1,'pycanha']]],
-  ['log_5fnoexcept_23',['log_noexcept',['../namespacepycanha.html#abe6cb830e8474b6527b461ec6d7539f6',1,'pycanha']]],
-  ['log_5frecords_24',['log_records',['../namespacepycanha.html#a61e43b6ad435b91b84a0ecc8eae1bd5d',1,'pycanha']]],
-  ['logdrain_25',['LogDrain',['../structpycanha_1_1LogDrain.html',1,'pycanha']]],
-  ['logrecord_26',['LogRecord',['../structpycanha_1_1LogRecord.html',1,'pycanha']]],
-  ['lookuptable1d_27',['LookupTable1D',['../classpycanha_1_1LookupTable1D.html',1,'pycanha']]],
-  ['lookuptablevec1d_28',['LookupTableVec1D',['../classpycanha_1_1LookupTableVec1D.html',1,'pycanha']]]
+  ['jacobianpropagation_0',['JacobianPropagation',['../classpycanha_1_1solvers_1_1sensitivity_1_1JacobianPropagation.html',1,'pycanha::solvers::sensitivity']]]
 ];

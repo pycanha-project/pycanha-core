@@ -1,0 +1,68 @@
+<map id="pycanha::Nodes::add_node_insert_idx" name="pycanha::Nodes::add_node_insert_idx">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,437,163,482"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1Node.html#a876558b19fd24813e3ad240d7bcc6b47" title="Area [m^2] getter." alt="" coords="221,5,384,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="83,436,87,361,103,256,119,199,141,143,171,90,209,44,216,40,214,44,213,48,175,93,146,145,124,201,109,257,92,362,88,436"/>
+<area shape="rect" id="Node000004" href="$classpycanha_1_1Node.html#ad4784620cf111949d455951f408a8ff1" title="Solar absortivity getter." alt="" coords="213,57,392,85"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="84,436,91,370,110,278,126,229,147,181,175,136,209,96,217,91,214,96,213,100,179,139,152,183,131,231,115,280,96,371,89,437"/>
+<area shape="rect" id="Node000006" href="$classpycanha_1_1Node.html#aa0530593dd3c33b50051fd5630583a9a" title="Thermal capacity [J/K] getter." alt="" coords="221,109,384,137"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="85,436,95,378,117,301,133,259,153,219,178,181,209,148,217,143,215,148,212,152,183,184,158,221,138,261,122,302,100,379,90,437"/>
+<area shape="rect" id="Node000008" href="$classpycanha_1_1Node.html#a82b33ac89fa4e60186dd49bbccff62a5" title="IR emissivity getter." alt="" coords="214,161,391,189"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="87,436,100,387,124,323,159,257,182,226,209,200,219,194,216,199,212,204,186,230,164,260,129,325,105,388,92,437"/>
+<area shape="rect" id="Node000010" href="$classpycanha_1_1Node.html#af99429c4bbd433a67325730ed5517252" title="X coordinate [m] getter." alt="" coords="219,213,386,241"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="90,435,106,396,131,346,166,295,209,252,220,246,217,251,212,256,170,299,136,349,111,398,96,437"/>
+<area shape="rect" id="Node000012" href="$classpycanha_1_1Node.html#a75a1e382bb8d0fab4ffc116191f099f5" title="Y coordinate [m] getter." alt="" coords="219,265,386,293"/>
+<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="96,435,140,370,172,334,209,304,222,298,219,302,212,308,176,338,144,373,100,437"/>
+<area shape="rect" id="Node000014" href="$classpycanha_1_1Node.html#a1c12438baa7975c31b59b4b8d8cbfee9" title="Z coordinate [m] getter." alt="" coords="219,317,386,345"/>
+<area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="108,435,154,397,209,361,239,349,236,353,212,365,157,402,112,438"/>
+<area shape="rect" id="Node000016" href="$namespacepycanha.html#af116674b7649af0e33b3d7e78ecb1b1b" title=" " alt="" coords="458,395,611,422"/>
+<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="127,434,167,417,210,405,270,396,331,393,445,397,440,400,331,398,270,401,211,410,169,422,131,438"/>
+<area shape="rect" id="Node000017" href="$classpycanha_1_1Node.html#a716082814c425fc97d24196193216ab7" title="Albedo load [W] getter." alt="" coords="217,471,388,498"/>
+<area shape="poly" id="edge16_Node000001_Node000017" title=" " alt="" coords="162,466,204,471,199,474,164,471"/>
+<area shape="rect" id="Node000019" href="$classpycanha_1_1Node.html#a3f8d98cc232bfb86459eeb1e15803a29" title="Earth IR load [W] getter." alt="" coords="217,523,388,550"/>
+<area shape="poly" id="edge18_Node000001_Node000019" title=" " alt="" coords="138,479,212,507,237,517,232,519,210,512,139,485"/>
+<area shape="rect" id="Node000021" href="$classpycanha_1_1Node.html#a8eaf6624e94095586b79ce8208e21fd0" title="Internal load [W] getter." alt="" coords="219,575,386,602"/>
+<area shape="poly" id="edge20_Node000001_Node000021" title=" " alt="" coords="107,479,154,520,212,560,228,568,223,570,209,564,151,525,108,485"/>
+<area shape="rect" id="Node000023" href="$classpycanha_1_1Node.html#afd9b106f3cc7b293cb9ab474d801823c" title="Other load [W] getter." alt="" coords="219,627,386,654"/>
+<area shape="poly" id="edge22_Node000001_Node000023" title=" " alt="" coords="97,479,144,546,176,581,212,612,223,619,218,620,209,616,172,585,140,549,98,484"/>
+<area shape="rect" id="Node000025" href="$classpycanha_1_1Node.html#aab3d773b93036e4a219a72ca6b029a50" title="Solar load [W] getter." alt="" coords="218,679,387,706"/>
+<area shape="poly" id="edge24_Node000001_Node000025" title=" " alt="" coords="93,479,111,520,136,570,169,621,190,644,212,664,221,671,216,672,209,668,186,647,165,624,131,572,106,522,93,484"/>
+<area shape="rect" id="Node000027" href="$classpycanha_1_1Node.html#a341fecda21eb1508e112ecd8c693385f" title="Temperature [K] getter." alt="" coords="221,731,384,758"/>
+<area shape="poly" id="edge26_Node000001_Node000027" title=" " alt="" coords="90,479,105,530,128,594,164,659,186,690,212,716,220,723,215,723,209,720,182,693,159,662,124,596,100,532,90,485"/>
+<area shape="rect" id="Node000029" href="$classpycanha_1_1Node.html#a55a4679e85533618ff220014344cc15b" title="Type getter." alt="" coords="211,419,394,446"/>
+<area shape="poly" id="edge28_Node000001_Node000029" title=" " alt="" coords="162,447,197,444,193,447,165,452"/>
+<area shape="rect" id="Node000030" href="$classpycanha_1_1Nodes.html#aa0e2f06fa9cb58a93fae6dd4ec2acbfd" title=" " alt="" coords="217,782,388,827"/>
+<area shape="poly" id="edge30_Node000001_Node000030" title=" " alt="" coords="88,479,102,539,123,615,139,656,159,696,184,734,213,768,216,773,211,773,209,772,179,738,155,699,135,658,118,617,96,540,88,485"/>
+<area shape="rect" id="Node000031" href="$classpycanha_1_1Nodes.html#a3ffd64ed6c712b4506d7877c87108578" title=" " alt="" coords="230,852,374,896"/>
+<area shape="poly" id="edge31_Node000001_Node000031" title=" " alt="" coords="87,479,96,550,115,645,131,696,152,747,179,795,213,837,220,845,215,845,209,841,174,798,147,749,126,698,110,646,91,550,86,484"/>
+<area shape="rect" id="Node000032" href="$classpycanha_1_1Node.html#aa6ed2994d3acaf711d8f0c12145a7983" title="Set the parent instance." alt="" coords="215,921,390,966"/>
+<area shape="poly" id="edge32_Node000001_Node000032" title=" " alt="" coords="85,479,91,561,97,615,107,674,122,736,144,797,174,855,213,907,216,912,210,910,209,910,170,858,140,799,117,737,102,675,91,616,86,562,85,485"/>
+<area shape="rect" id="Node000003" href="$classpycanha_1_1Nodes.html#ab82156d7252c29b5498f99db2766d02e" title="Area [m^2] getter." alt="" coords="450,5,619,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="383,17,436,18,432,21,385,21"/>
+<area shape="rect" id="Node000005" href="$classpycanha_1_1Nodes.html#af7a7bb9b2ce3080e447b7da1bdf5356d" title="Solar absortivity getter." alt="" coords="442,57,627,85"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="390,69,429,70,424,73,393,73"/>
+<area shape="rect" id="Node000007" href="$classpycanha_1_1Nodes.html#a5e79301fe2f9a84b00b8d7e3192d0c18" title="Thermal capacity [J/K] getter." alt="" coords="450,109,620,137"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="383,121,436,122,432,125,386,125"/>
+<area shape="rect" id="Node000009" href="$classpycanha_1_1Nodes.html#a531d05e7782bb7f07e8df951346cb07d" title="IR emissivity getter." alt="" coords="442,161,627,189"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="390,173,429,174,425,177,392,177"/>
+<area shape="rect" id="Node000011" href="$classpycanha_1_1Nodes.html#ade1dbf803c8d20e1b2d9ae23ce17db55" title="X coordinate [m] getter." alt="" coords="448,213,622,241"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="385,225,434,226,430,229,388,230"/>
+<area shape="rect" id="Node000013" href="$classpycanha_1_1Nodes.html#ad9f977fc439adaee3bbb109a7aafba7c" title="Y coordinate [m] getter." alt="" coords="448,265,621,293"/>
+<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="385,277,434,278,430,281,387,282"/>
+<area shape="rect" id="Node000015" href="$classpycanha_1_1Nodes.html#a6e62ce9ae684aa26ae0af9559fd38278" title="Z coordinate [m] getter." alt="" coords="448,317,621,345"/>
+<area shape="poly" id="edge14_Node000014_Node000015" title=" " alt="" coords="385,329,434,330,430,333,387,334"/>
+<area shape="rect" id="Node000018" href="$classpycanha_1_1Nodes.html#addc9af809210100179ec50692fa9358e" title="Albedo load [W] getter." alt="" coords="446,471,623,498"/>
+<area shape="poly" id="edge17_Node000017_Node000018" title=" " alt="" coords="387,482,433,483,428,486,389,487"/>
+<area shape="rect" id="Node000020" href="$classpycanha_1_1Nodes.html#aa4f2a4ef10430906a8834730b27ae7e0" title="Earth IR load [W] getter." alt="" coords="446,523,623,550"/>
+<area shape="poly" id="edge19_Node000019_Node000020" title=" " alt="" coords="387,534,433,535,428,538,389,539"/>
+<area shape="rect" id="Node000022" href="$classpycanha_1_1Nodes.html#a97cf792bfa0bf86bdfb3260ceee6a997" title="Internal load [W] getter." alt="" coords="448,575,621,602"/>
+<area shape="poly" id="edge21_Node000021_Node000022" title=" " alt="" coords="385,586,435,587,430,590,387,591"/>
+<area shape="rect" id="Node000024" href="$classpycanha_1_1Nodes.html#a956e7683c050ed612380aa9f17824ce4" title="Other load [W] getter." alt="" coords="448,627,622,654"/>
+<area shape="poly" id="edge23_Node000023_Node000024" title=" " alt="" coords="386,638,434,639,430,642,387,643"/>
+<area shape="rect" id="Node000026" href="$classpycanha_1_1Nodes.html#a08f2c7c25b0430a8649bfd87952649cb" title="Solar load [W] getter." alt="" coords="446,679,623,706"/>
+<area shape="poly" id="edge25_Node000025_Node000026" title=" " alt="" coords="387,690,433,692,428,693,388,695"/>
+<area shape="rect" id="Node000028" href="$classpycanha_1_1Nodes.html#a10ec85737e6be55ce7a96b448bbe29f3" title="Temperature [K] getter." alt="" coords="450,731,619,758"/>
+<area shape="poly" id="edge27_Node000027_Node000028" title=" " alt="" coords="383,742,437,744,432,745,385,747"/>
+<area shape="poly" id="edge29_Node000029_Node000016" title=" " alt="" coords="393,421,445,417,440,419,396,425"/>
+<area shape="rect" id="Node000033" href="$classpycanha_1_1Node.html#a6b3e48a500d2f713fc7ee37e26693749" title=" " alt="" coords="456,921,613,966"/>
+<area shape="poly" id="edge33_Node000032_Node000033" title=" " alt="" coords="390,941,443,943,438,943,390,946"/>
+</map>

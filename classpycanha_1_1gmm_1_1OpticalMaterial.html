@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -122,8 +122,12 @@ const Properties &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>get
 double&#160;</td><td class="memItemRight" valign="bottom"><b>emissivity_ir</b> () const noexcept</td></tr>
 <tr class="memitem:ac5e4241b0eda7252305cd02f01b73b01" id="r_ac5e4241b0eda7252305cd02f01b73b01"><td class="memItemLeft" align="right" valign="top"><a id="ac5e4241b0eda7252305cd02f01b73b01" name="ac5e4241b0eda7252305cd02f01b73b01"></a>
 double&#160;</td><td class="memItemRight" valign="bottom"><b>absorptivity_solar</b> () const noexcept</td></tr>
+<tr class="memitem:a51df273a0143835f4d8c6899256eb78e" id="r_a51df273a0143835f4d8c6899256eb78e"><td class="memItemLeft" align="right" valign="top"><a id="a51df273a0143835f4d8c6899256eb78e" name="a51df273a0143835f4d8c6899256eb78e"></a>
+const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>emissivity_ir_table</b> () const noexcept</td></tr>
+<tr class="memdesc:a51df273a0143835f4d8c6899256eb78e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The table giving the IR emissivity against temperature, or empty. <br /></td></tr>
 <tr class="memitem:ad74de28a8530b402aae59b74fe5f8451" id="r_ad74de28a8530b402aae59b74fe5f8451"><td class="memItemLeft" align="right" valign="top"><a id="ad74de28a8530b402aae59b74fe5f8451" name="ad74de28a8530b402aae59b74fe5f8451"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>set_name</b> (std::string name) noexcept</td></tr>
+<tr class="memitem:aae8cbdb3b79df81685220f84650824ca" id="r_aae8cbdb3b79df81685220f84650824ca"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae8cbdb3b79df81685220f84650824ca">set_emissivity_ir_table</a> (std::string table_name) noexcept</td></tr>
 <tr class="memitem:a7be2b7af788b78432851a1346e55003a" id="r_a7be2b7af788b78432851a1346e55003a"><td class="memItemLeft" align="right" valign="top"><a id="a7be2b7af788b78432851a1346e55003a" name="a7be2b7af788b78432851a1346e55003a"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>set_th_optical_properties</b> (const Properties &amp;properties)</td></tr>
 <tr class="memitem:acb5ad729284a5859cc0d2f4e7457e855" id="r_acb5ad729284a5859cc0d2f4e7457e855"><td class="memItemLeft" align="right" valign="top"><a id="acb5ad729284a5859cc0d2f4e7457e855" name="acb5ad729284a5859cc0d2f4e7457e855"></a>
@@ -142,11 +146,14 @@ Private Attributes</h2></td></tr>
 std::string&#160;</td><td class="memItemRight" valign="bottom"><b>_name</b></td></tr>
 <tr class="memitem:a380c452fe997ec340425ea77120630e0" id="r_a380c452fe997ec340425ea77120630e0"><td class="memItemLeft" align="right" valign="top"><a id="a380c452fe997ec340425ea77120630e0" name="a380c452fe997ec340425ea77120630e0"></a>
 Properties&#160;</td><td class="memItemRight" valign="bottom"><b>_properties</b> {1.0, 0.0, 0.0, 1.0, 0.0, 0.0}</td></tr>
+<tr class="memitem:a450f90444c49845f31a51e3a63b4c2fa" id="r_a450f90444c49845f31a51e3a63b4c2fa"><td class="memItemLeft" align="right" valign="top"><a id="a450f90444c49845f31a51e3a63b4c2fa" name="a450f90444c49845f31a51e3a63b4c2fa"></a>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><b>_emissivity_ir_table</b></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Thermo-optical surface properties of a material. </p>
 <p>Restored from the legacy gmm with full fidelity: six optical degrees of freedom held as an array, ordered as [0] emissivity_ir [1] specular_reflectivity_ir [2] transmissivity_ir [3] absorptivity_solar [4] specular_reflectivity_solar [5] transmissivity_solar The default is a black body {1, 0, 0, 1, 0, 0}. Every value must lie in [0, 1]; violations throw std::invalid_argument.</p>
-<p>Named convenience accessors (emissivity_ir / absorptivity_solar) and the two-argument constructor address indices [0] and [3]; the remaining four degrees of freedom default to 0 unless set via the full array API. </p>
+<p>Named convenience accessors (emissivity_ir / absorptivity_solar) and the two-argument constructor address indices [0] and [3]; the remaining four degrees of freedom default to 0 unless set via the full array API.</p>
+<p>The IR emissivity may also name a table of the model's <a class="el" href="classpycanha_1_1Parameters.html">Parameters</a>, giving it as a function of the temperature [K] of the face's node. Only a <a class="el" href="classpycanha_1_1radiative_1_1RadiativeRetracer.html" title="IR radiative couplings that follow temperature-dependent emissivities.">radiative::RadiativeRetracer</a> reads the table; every other user of the material, the material table of a plain trace included, reads the number. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ad969082bd04bef27cb2c24cb9ad81c72" name="ad969082bd04bef27cb2c24cb9ad81c72"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad969082bd04bef27cb2c24cb9ad81c72">&#9670;&#160;</a></span>OpticalMaterial()</h2>
@@ -172,6 +179,33 @@ Properties&#160;</td><td class="memItemRight" valign="bottom"><b>_properties</b>
       </table>
 </div><div class="memdoc">
 <p>Two-property convenience: sets [0] = emissivity_ir, [3] = absorptivity_solar; all other DOF are 0. </p>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="aae8cbdb3b79df81685220f84650824ca" name="aae8cbdb3b79df81685220f84650824ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aae8cbdb3b79df81685220f84650824ca">&#9670;&#160;</a></span>set_emissivity_ir_table()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pycanha::gmm::OpticalMaterial::set_emissivity_ir_table </td>
+          <td>(</td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>table_name</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Names the table of the IR emissivity; empty removes it. The table is looked up and checked when a RadiativeRetracer is initialised. </p>
 
 </div>
 </div>

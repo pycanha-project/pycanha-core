@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -142,10 +142,20 @@ std::vector&lt; <a class="el" href="structpycanha_1_1solvers_1_1NonConvergedStep
 double&#160;</td><td class="memItemRight" valign="bottom"><b>max_dT</b> = 0.0</td></tr>
 <tr class="memdesc:adf8a25d23dea66e35fb1e3496dd342b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Largest change of the last iteration [K]. <br /></td></tr>
 <tr class="memitem:a0a31e94e7c80e0fe80ce437d14901057" id="r_a0a31e94e7c80e0fe80ce437d14901057"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a31e94e7c80e0fe80ce437d14901057">reuse_error</a> = 0.0</td></tr>
+<tr class="memitem:a999e659ee16cd80a568d95d80661857a" id="r_a999e659ee16cd80a568d95d80661857a"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a999e659ee16cd80a568d95d80661857a">min_relaxation</a> = 1.0</td></tr>
+<tr class="memitem:aed0a90910b9c1c0f88ea1459eba56049" id="r_aed0a90910b9c1c0f88ea1459eba56049"><td class="memItemLeft" align="right" valign="top"><a id="aed0a90910b9c1c0f88ea1459eba56049" name="aed0a90910b9c1c0f88ea1459eba56049"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><b>last_relaxation</b> = 1.0</td></tr>
 <tr class="memitem:a1a9f8cacbe98a0cfa73740dd97be1d3b" id="r_a1a9f8cacbe98a0cfa73740dd97be1d3b"><td class="memItemLeft" align="right" valign="top"><a id="a1a9f8cacbe98a0cfa73740dd97be1d3b" name="a1a9f8cacbe98a0cfa73740dd97be1d3b"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>factorizations</b> = 0</td></tr>
 <tr class="memdesc:a1a9f8cacbe98a0cfa73740dd97be1d3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Numerical factorizations. <br /></td></tr>
 <tr class="memitem:a5bfbabee69194eac012b8edbf0de84e0" id="r_a5bfbabee69194eac012b8edbf0de84e0"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5bfbabee69194eac012b8edbf0de84e0">solves</a> = 0</td></tr>
+<tr class="memitem:a066bf66b9b529551dd2fc2729609a2e8" id="r_a066bf66b9b529551dd2fc2729609a2e8"><td class="memItemLeft" align="right" valign="top"><a id="a066bf66b9b529551dd2fc2729609a2e8" name="a066bf66b9b529551dd2fc2729609a2e8"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>retraces</b> = 0</td></tr>
+<tr class="memdesc:a066bf66b9b529551dd2fc2729609a2e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">With a retracer: the traces it made during the solve. <br /></td></tr>
+<tr class="memitem:a2a9fa918374aef1fdbe531e516a491d4" id="r_a2a9fa918374aef1fdbe531e516a491d4"><td class="memItemLeft" align="right" valign="top">std::int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a9fa918374aef1fdbe531e516a491d4">overflow_couplings</a> = 0</td></tr>
+<tr class="memitem:a1eca91c95b8f0782198318cd3a306bc2" id="r_a1eca91c95b8f0782198318cd3a306bc2"><td class="memItemLeft" align="right" valign="top"><a id="a1eca91c95b8f0782198318cd3a306bc2" name="a1eca91c95b8f0782198318cd3a306bc2"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><b>overflow_share</b> = 0.0</td></tr>
+<tr class="memdesc:a1eca91c95b8f0782198318cd3a306bc2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Their sum over the sum of every coupling of that trace [m^2/m^2]. <br /></td></tr>
 <tr class="memitem:a24ff2702efa351163282ff90b189ffeb" id="r_a24ff2702efa351163282ff90b189ffeb"><td class="memItemLeft" align="right" valign="top"><a id="a24ff2702efa351163282ff90b189ffeb" name="a24ff2702efa351163282ff90b189ffeb"></a>
 double&#160;</td><td class="memItemRight" valign="bottom"><b>initialize_time</b> = 0.0</td></tr>
 <tr class="memdesc:a24ff2702efa351163282ff90b189ffeb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wall time of initialize() [s]. <br /></td></tr>
@@ -196,7 +206,7 @@ static constexpr std::size_t&#160;</td><td class="memItemRight" valign="bottom">
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Flat: the non-converged list as parallel lists ("nonconverged.step", "nonconverged.time", ...), memory as "memory.factors", ... </p>
+<p>Flat: the non-converged list as parallel lists ("nonconverged.step", "nonconverged.time", ..., "nonconverged.submodel" with the submodel names), memory as "memory.factors", ... </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -206,6 +216,36 @@ Here is the call graph for this function:</div>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a999e659ee16cd80a568d95d80661857a" name="a999e659ee16cd80a568d95d80661857a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a999e659ee16cd80a568d95d80661857a">&#9670;&#160;</a></span>min_relaxation</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double pycanha::solvers::SolverReport::min_relaxation = 1.0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The smallest relaxation factor an iteration used (see the setting relaxation), and the factor of the last iteration that did not take the whole change; 1 when every iteration took the whole change. A small factor means the loops needed strong damping to converge. </p>
+
+</div>
+</div>
+<a id="a2a9fa918374aef1fdbe531e516a491d4" name="a2a9fa918374aef1fdbe531e516a491d4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a9fa918374aef1fdbe531e516a491d4">&#9670;&#160;</a></span>overflow_couplings</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::int64_t pycanha::solvers::SolverReport::overflow_couplings = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>With a retracer: the couplings of its last trace that have no slot in the model's radiative matrices and were carried as an internal load. </p>
+
+</div>
+</div>
 <a id="a0a31e94e7c80e0fe80ce437d14901057" name="a0a31e94e7c80e0fe80ce437d14901057"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0a31e94e7c80e0fe80ce437d14901057">&#9670;&#160;</a></span>reuse_error</h2>
 

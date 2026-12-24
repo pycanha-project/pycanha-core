@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['sum_0',['SUM',['../namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354a6970bdc2201030b9c03fbdcf3973858a',1,'pycanha']]]
+  ['new_0',['NEW',['../namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354a24d459a81449d7210c8f9a86c2913034',1,'pycanha']]]
 ];

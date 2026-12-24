@@ -1,7 +1,9 @@
 <map id="pycanha::Nodes::get_values" name="pycanha::Nodes::get_values">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,28,160,72"/>
-<area shape="rect" id="Node000002" href="$namespacepycanha.html#af116674b7649af0e33b3d7e78ecb1b1b" title=" " alt="" coords="209,5,362,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="160,36,196,32,191,34,161,41"/>
-<area shape="rect" id="Node000003" href="$structpycanha_1_1BulkReport.html#ac8daaf29ae1382b4f6f2006826bcae83" title="Counts one rejection and keeps its description while there is room." alt="" coords="208,57,364,102"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="160,58,195,65,190,66,160,64"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,57,160,102"/>
+<area shape="rect" id="Node000002" href="$namespacepycanha.html#af116674b7649af0e33b3d7e78ecb1b1b" title=" " alt="" coords="219,5,372,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="159,55,232,36,227,39,161,60"/>
+<area shape="rect" id="Node000003" href="$classpycanha_1_1Nodes.html#a43dd8dcd46efe983344cb34235f502df" title="ROOT lookup: the number is the key." alt="" coords="208,57,384,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="159,77,194,78,189,80,160,82"/>
+<area shape="rect" id="Node000004" href="$structpycanha_1_1BulkReport.html#a7ba3be6bfa107e28b0b740b5de0b72d2" title="A report that rejects all count entries of a call for one reason." alt="" coords="218,126,374,171"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="154,99,213,120,208,121,153,105"/>
 </map>

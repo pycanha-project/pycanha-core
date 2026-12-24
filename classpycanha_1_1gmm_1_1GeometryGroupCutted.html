@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -107,14 +107,16 @@ Collaboration diagram for pycanha::gmm::GeometryGroupCutted:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a773b7f4bc1cff63b92d6d860ac09838d" id="r_a773b7f4bc1cff63b92d6d860ac09838d"><td class="memItemLeft" align="right" valign="top"><a id="a773b7f4bc1cff63b92d6d860ac09838d" name="a773b7f4bc1cff63b92d6d860ac09838d"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>GeometryGroupCutted</b> (std::string name, std::vector&lt; std::shared_ptr&lt; Geometry &gt; &gt; targets, std::vector&lt; std::shared_ptr&lt; <a class="el" href="classpycanha_1_1gmm_1_1GeometryItem.html">GeometryItem</a> &gt; &gt; cutters, <a class="el" href="classpycanha_1_1gmm_1_1CoordinateTransformation.html">CoordinateTransformation</a> transform={})</td></tr>
-<tr class="memitem:a7c0dc4e7ba22afe65df6809acb69bf70" id="r_a7c0dc4e7ba22afe65df6809acb69bf70"><td class="memItemLeft" align="right" valign="top"><a id="a7c0dc4e7ba22afe65df6809acb69bf70" name="a7c0dc4e7ba22afe65df6809acb69bf70"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>cut_with</b> (std::shared_ptr&lt; <a class="el" href="classpycanha_1_1gmm_1_1GeometryItem.html">GeometryItem</a> &gt; cutter)</td></tr>
+<tr class="memitem:a2af17264d9dace569d3c4c963297aabb" id="r_a2af17264d9dace569d3c4c963297aabb"><td class="memItemLeft" align="right" valign="top"><a id="a2af17264d9dace569d3c4c963297aabb" name="a2af17264d9dace569d3c4c963297aabb"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>GeometryGroupCutted</b> (std::string name, std::vector&lt; std::shared_ptr&lt; Geometry &gt; &gt; targets, std::vector&lt; std::shared_ptr&lt; <a class="el" href="classpycanha_1_1gmm_1_1GeometryItem.html">GeometryItem</a> &gt; &gt; cutters, <a class="el" href="classpycanha_1_1gmm_1_1CoordinateTransformation.html">CoordinateTransformation</a> transform={}, const std::vector&lt; CutSense &gt; &amp;cut_senses={})</td></tr>
+<tr class="memitem:afb68bb8698de188225f27dc9551708d4" id="r_afb68bb8698de188225f27dc9551708d4"><td class="memItemLeft" align="right" valign="top"><a id="afb68bb8698de188225f27dc9551708d4" name="afb68bb8698de188225f27dc9551708d4"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>cut_with</b> (std::shared_ptr&lt; <a class="el" href="classpycanha_1_1gmm_1_1GeometryItem.html">GeometryItem</a> &gt; cutter, CutSense sense=CutSense::KeepOutside)</td></tr>
 <tr class="memitem:afcb9fccea2a042a63927079db4d2548a" id="r_afcb9fccea2a042a63927079db4d2548a"><td class="memItemLeft" align="right" valign="top"><a id="afcb9fccea2a042a63927079db4d2548a" name="afcb9fccea2a042a63927079db4d2548a"></a>
 std::span&lt; const std::shared_ptr&lt; Geometry &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>targets</b> () const noexcept</td></tr>
 <tr class="memitem:aacb608f315892f90122c95c0a5968a02" id="r_aacb608f315892f90122c95c0a5968a02"><td class="memItemLeft" align="right" valign="top"><a id="aacb608f315892f90122c95c0a5968a02" name="aacb608f315892f90122c95c0a5968a02"></a>
 std::span&lt; const std::shared_ptr&lt; <a class="el" href="classpycanha_1_1gmm_1_1GeometryItem.html">GeometryItem</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>cutters</b> () const noexcept</td></tr>
+<tr class="memitem:aa2a8f5186f27c7e14eed5659a6e3c0cc" id="r_aa2a8f5186f27c7e14eed5659a6e3c0cc"><td class="memItemLeft" align="right" valign="top"><a id="aa2a8f5186f27c7e14eed5659a6e3c0cc" name="aa2a8f5186f27c7e14eed5659a6e3c0cc"></a>
+std::span&lt; const CutSense &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>cut_senses</b> () const noexcept</td></tr>
 <tr class="memitem:a8c6ba9798b5a9c29a31826650a9fa185" id="r_a8c6ba9798b5a9c29a31826650a9fa185"><td class="memItemLeft" align="right" valign="top">std::span&lt; const std::shared_ptr&lt; Geometry &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8c6ba9798b5a9c29a31826650a9fa185">children</a> () const noexcept override</td></tr>
 <tr class="memitem:ad9749498ca73de3bcd3223967e0a7d6f" id="r_ad9749498ca73de3bcd3223967e0a7d6f"><td class="memItemLeft" align="right" valign="top">const TriMeshD &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9749498ca73de3bcd3223967e0a7d6f">mesh</a> () const override</td></tr>
 <tr class="memitem:acb093d0a1f97b6c21251e9dda313c297" id="r_acb093d0a1f97b6c21251e9dda313c297"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb093d0a1f97b6c21251e9dda313c297">create_mesh</a> () override</td></tr>
@@ -144,6 +146,8 @@ Private Attributes</h2></td></tr>
 std::vector&lt; std::shared_ptr&lt; Geometry &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_targets</b></td></tr>
 <tr class="memitem:aa65c7195ceff4c2283615af575e4bb0f" id="r_aa65c7195ceff4c2283615af575e4bb0f"><td class="memItemLeft" align="right" valign="top"><a id="aa65c7195ceff4c2283615af575e4bb0f" name="aa65c7195ceff4c2283615af575e4bb0f"></a>
 std::vector&lt; std::shared_ptr&lt; <a class="el" href="classpycanha_1_1gmm_1_1GeometryItem.html">GeometryItem</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_cutters</b></td></tr>
+<tr class="memitem:a756109b1b33cbe503c12ef4356e4c103" id="r_a756109b1b33cbe503c12ef4356e4c103"><td class="memItemLeft" align="right" valign="top"><a id="a756109b1b33cbe503c12ef4356e4c103" name="a756109b1b33cbe503c12ef4356e4c103"></a>
+std::vector&lt; CutSense &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_cut_senses</b></td></tr>
 <tr class="memitem:adfe7f4191416777a77a62d8777bc4128" id="r_adfe7f4191416777a77a62d8777bc4128"><td class="memItemLeft" align="right" valign="top"><a id="adfe7f4191416777a77a62d8777bc4128" name="adfe7f4191416777a77a62d8777bc4128"></a>
 std::vector&lt; std::shared_ptr&lt; Geometry &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_all_children</b></td></tr>
 <tr class="memitem:a4231a9c9c82451972a62b17f9c96bb5d" id="r_a4231a9c9c82451972a62b17f9c96bb5d"><td class="memItemLeft" align="right" valign="top"><a id="a4231a9c9c82451972a62b17f9c96bb5d" name="a4231a9c9c82451972a62b17f9c96bb5d"></a>

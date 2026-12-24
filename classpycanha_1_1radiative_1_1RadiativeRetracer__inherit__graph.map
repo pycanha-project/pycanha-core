@@ -1,0 +1,5 @@
+<map id="pycanha::radiative::RadiativeRetracer" name="pycanha::radiative::RadiativeRetracer">
+<area shape="rect" id="Node000001" title="IR radiative couplings that follow temperature&#45;dependent emissivities." alt="" coords="29,81,176,126"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1solvers_1_1Retracer.html" title="Radiative couplings that are recomputed during a solve." alt="" coords="5,5,200,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,47,105,81,100,79,101,51"/>
+</map>

@@ -1,8 +1,10 @@
 <map id="pycanha::RadiativeCouplings" name="pycanha::RadiativeCouplings">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,226,216,254"/>
-<area shape="rect" id="Node000002" href="$classpycanha_1_1Couplings.html" title=" " alt="" coords="36,116,185,144"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="113,157,113,227,108,225,108,160"/>
-<area shape="poly" id="edge3_Node000002_Node000002" title=" " alt="" coords="200,119,211,130,203,139,186,143,184,138,201,134,206,130,200,124"/>
-<area shape="rect" id="Node000003" href="$classpycanha_1_1CouplingMatrices.html" title=" " alt="" coords="12,5,209,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="112,46,113,116,108,115,109,50"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,327,216,355"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1Couplings.html" title=" " alt="" coords="36,216,185,244"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="113,258,113,327,108,326,108,261"/>
+<area shape="poly" id="edge4_Node000002_Node000002" title=" " alt="" coords="200,220,211,230,203,240,186,244,184,239,201,235,206,230,200,225"/>
+<area shape="rect" id="Node000003" href="$classpycanha_1_1CouplingMatrices.html" title=" " alt="" coords="12,106,209,134"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="112,146,113,217,108,216,109,151"/>
+<area shape="rect" id="Node000004" href="$classpycanha_1_1SolveDepth.html" title=" " alt="" coords="31,5,190,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="111,46,113,106,108,105,110,51"/>
 </map>

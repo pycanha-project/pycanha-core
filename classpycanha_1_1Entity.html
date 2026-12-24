@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -94,6 +94,11 @@ $(function(){initNavTree('classpycanha_1_1Entity.html','','classpycanha_1_1Entit
   <div class="headertitle"><div class="title">pycanha::Entity Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>One value of a model that formulas read and write: a node attribute (T, C, QS, QA, QE, QI, QR) or a coupling (GL, GR).  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="entity_8hpp_source.html">entity.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for pycanha::Entity:</div>
 <div class="dyncontent">
@@ -119,9 +124,21 @@ EntityType&#160;</td><td class="memItemRight" valign="bottom"><b>type</b> () con
 <tr class="memitem:a94924d07d3c1182a00861e8649a44e60" id="r_a94924d07d3c1182a00861e8649a44e60"><td class="memItemLeft" align="right" valign="top"><a id="a94924d07d3c1182a00861e8649a44e60" name="a94924d07d3c1182a00861e8649a44e60"></a>
 std::string_view&#160;</td><td class="memItemRight" valign="bottom"><b>token</b> () const noexcept</td></tr>
 <tr class="memitem:a8dc1b19e697fd0d16100f1ad7ce60d03" id="r_a8dc1b19e697fd0d16100f1ad7ce60d03"><td class="memItemLeft" align="right" valign="top"><a id="a8dc1b19e697fd0d16100f1ad7ce60d03" name="a8dc1b19e697fd0d16100f1ad7ce60d03"></a>
-NodeNum&#160;</td><td class="memItemRight" valign="bottom"><b>node_1</b> () const noexcept</td></tr>
+<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a>&#160;</td><td class="memItemRight" valign="bottom"><b>node_1</b> () const noexcept</td></tr>
+<tr class="memdesc:a8dc1b19e697fd0d16100f1ad7ce60d03"><td class="mdescLeft">&#160;</td><td class="mdescRight">The node numbers; their submodels are submodel_1() and submodel_2(). <br /></td></tr>
 <tr class="memitem:af5f583922131e859148cd93973e699b7" id="r_af5f583922131e859148cd93973e699b7"><td class="memItemLeft" align="right" valign="top"><a id="af5f583922131e859148cd93973e699b7" name="af5f583922131e859148cd93973e699b7"></a>
-NodeNum&#160;</td><td class="memItemRight" valign="bottom"><b>node_2</b> () const noexcept</td></tr>
+<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a>&#160;</td><td class="memItemRight" valign="bottom"><b>node_2</b> () const noexcept</td></tr>
+<tr class="memitem:a2b806360faac42d756152fa6688b22b4" id="r_a2b806360faac42d756152fa6688b22b4"><td class="memItemLeft" align="right" valign="top"><a id="a2b806360faac42d756152fa6688b22b4" name="a2b806360faac42d756152fa6688b22b4"></a>
+<a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a>&#160;</td><td class="memItemRight" valign="bottom"><b>submodel_1</b> () const noexcept</td></tr>
+<tr class="memitem:a6a6c9c413f6c66cd07e4267b1471ab01" id="r_a6a6c9c413f6c66cd07e4267b1471ab01"><td class="memItemLeft" align="right" valign="top"><a id="a6a6c9c413f6c66cd07e4267b1471ab01" name="a6a6c9c413f6c66cd07e4267b1471ab01"></a>
+<a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a>&#160;</td><td class="memItemRight" valign="bottom"><b>submodel_2</b> () const noexcept</td></tr>
+<tr class="memitem:a262ffcfc21e10a522c8abb441b9dbda4" id="r_a262ffcfc21e10a522c8abb441b9dbda4"><td class="memItemLeft" align="right" valign="top"><a id="a262ffcfc21e10a522c8abb441b9dbda4" name="a262ffcfc21e10a522c8abb441b9dbda4"></a>
+<a class="el" href="namespacepycanha.html#ae8c0f40e5ead64b7bcc7598899d677fe">NodeKey</a>&#160;</td><td class="memItemRight" valign="bottom"><b>key_1</b> () const noexcept</td></tr>
+<tr class="memdesc:a262ffcfc21e10a522c8abb441b9dbda4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The node keys (see node_key); equal to the numbers for ROOT nodes. <br /></td></tr>
+<tr class="memitem:a880f01d57639ad1b30d4c5c855832771" id="r_a880f01d57639ad1b30d4c5c855832771"><td class="memItemLeft" align="right" valign="top"><a id="a880f01d57639ad1b30d4c5c855832771" name="a880f01d57639ad1b30d4c5c855832771"></a>
+<a class="el" href="namespacepycanha.html#ae8c0f40e5ead64b7bcc7598899d677fe">NodeKey</a>&#160;</td><td class="memItemRight" valign="bottom"><b>key_2</b> () const noexcept</td></tr>
+<tr class="memitem:addab640db30b5753161a3a0a85a6e325" id="r_addab640db30b5753161a3a0a85a6e325"><td class="memItemLeft" align="right" valign="top"><a id="addab640db30b5753161a3a0a85a6e325" name="addab640db30b5753161a3a0a85a6e325"></a>
+<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>network</b> () const noexcept</td></tr>
 <tr class="memitem:a691db15d98f5c64edd2b3510285971b7" id="r_a691db15d98f5c64edd2b3510285971b7"><td class="memItemLeft" align="right" valign="top"><a id="a691db15d98f5c64edd2b3510285971b7" name="a691db15d98f5c64edd2b3510285971b7"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>node_count</b> () const noexcept</td></tr>
 <tr class="memitem:a19416161706cb539ff0da372544c7adb" id="r_a19416161706cb539ff0da372544c7adb"><td class="memItemLeft" align="right" valign="top"><a id="a19416161706cb539ff0da372544c7adb" name="a19416161706cb539ff0da372544c7adb"></a>
@@ -138,60 +155,85 @@ double&#160;</td><td class="memItemRight" valign="bottom"><b>get_value</b> () co
 double *&#160;</td><td class="memItemRight" valign="bottom"><b>get_value_ref</b> () const</td></tr>
 <tr class="memitem:a2fd837a3f23afb1dcd8361a451cc43b8" id="r_a2fd837a3f23afb1dcd8361a451cc43b8"><td class="memItemLeft" align="right" valign="top"><a id="a2fd837a3f23afb1dcd8361a451cc43b8" name="a2fd837a3f23afb1dcd8361a451cc43b8"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>set_value</b> (double value) const</td></tr>
-<tr class="memitem:a197c3aabd5c40b34f1ff764a2ef68e09" id="r_a197c3aabd5c40b34f1ff764a2ef68e09"><td class="memItemLeft" align="right" valign="top"><a id="a197c3aabd5c40b34f1ff764a2ef68e09" name="a197c3aabd5c40b34f1ff764a2ef68e09"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>string_representation</b> () const</td></tr>
-<tr class="memitem:aeaa130a147268315660271f6fe1279b5" id="r_aeaa130a147268315660271f6fe1279b5"><td class="memItemLeft" align="right" valign="top"><a id="aeaa130a147268315660271f6fe1279b5" name="aeaa130a147268315660271f6fe1279b5"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>internal_symbol_name</b> () const</td></tr>
+<tr class="memitem:a197c3aabd5c40b34f1ff764a2ef68e09" id="r_a197c3aabd5c40b34f1ff764a2ef68e09"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a197c3aabd5c40b34f1ff764a2ef68e09">string_representation</a> () const</td></tr>
+<tr class="memitem:aeaa130a147268315660271f6fe1279b5" id="r_aeaa130a147268315660271f6fe1279b5"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeaa130a147268315660271f6fe1279b5">internal_symbol_name</a> () const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a11317e0e8457b6617b6be3b7bdb06119" id="r_a11317e0e8457b6617b6be3b7bdb06119"><td class="memItemLeft" align="right" valign="top"><a id="a11317e0e8457b6617b6be3b7bdb06119" name="a11317e0e8457b6617b6be3b7bdb06119"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>make</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, EntityType type, NodeNum node_1=invalid_node, NodeNum node_2=invalid_node)</td></tr>
-<tr class="memitem:a0c248dd0d69cd78a8eb5b7ab482ab2ef" id="r_a0c248dd0d69cd78a8eb5b7ab482ab2ef"><td class="memItemLeft" align="right" valign="top"><a id="a0c248dd0d69cd78a8eb5b7ab482ab2ef" name="a0c248dd0d69cd78a8eb5b7ab482ab2ef"></a>
-static std::optional&lt; Entity &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>from_string</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, std::string_view text)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>make</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, EntityType type, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> <a class="el" href="#a8dc1b19e697fd0d16100f1ad7ce60d03">node_1</a>=invalid_node, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_2=invalid_node)</td></tr>
+<tr class="memdesc:a11317e0e8457b6617b6be3b7bdb06119"><td class="mdescLeft">&#160;</td><td class="mdescRight">An entity of ROOT nodes. <br /></td></tr>
+<tr class="memitem:a58078ae6ae7142f597b7ac0a06274dab" id="r_a58078ae6ae7142f597b7ac0a06274dab"><td class="memItemLeft" align="right" valign="top">static Entity&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a58078ae6ae7142f597b7ac0a06274dab">make</a> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, EntityType type, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> <a class="el" href="#a8dc1b19e697fd0d16100f1ad7ce60d03">node_1</a>, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_2, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:ab0a42aac18f572ffd59fb9eaf8cc560b" id="r_ab0a42aac18f572ffd59fb9eaf8cc560b"><td class="memItemLeft" align="right" valign="top"><a id="ab0a42aac18f572ffd59fb9eaf8cc560b" name="ab0a42aac18f572ffd59fb9eaf8cc560b"></a>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>from_keys</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, EntityType type, <a class="el" href="namespacepycanha.html#ae8c0f40e5ead64b7bcc7598899d677fe">NodeKey</a> <a class="el" href="#a262ffcfc21e10a522c8abb441b9dbda4">key_1</a>=invalid_node, <a class="el" href="namespacepycanha.html#ae8c0f40e5ead64b7bcc7598899d677fe">NodeKey</a> key_2=invalid_node)</td></tr>
+<tr class="memdesc:ab0a42aac18f572ffd59fb9eaf8cc560b"><td class="mdescLeft">&#160;</td><td class="mdescRight">An entity of the nodes with keys <span class="tt"><a class="el" href="#a262ffcfc21e10a522c8abb441b9dbda4" title="The node keys (see node_key); equal to the numbers for ROOT nodes.">key_1</a></span> and <span class="tt">key_2</span> (see node_key). <br /></td></tr>
+<tr class="memitem:a0c248dd0d69cd78a8eb5b7ab482ab2ef" id="r_a0c248dd0d69cd78a8eb5b7ab482ab2ef"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; Entity &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c248dd0d69cd78a8eb5b7ab482ab2ef">from_string</a> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, std::string_view text)</td></tr>
 <tr class="memitem:a177d297b0ad79cc0294c0f6b73278533" id="r_a177d297b0ad79cc0294c0f6b73278533"><td class="memItemLeft" align="right" valign="top"><a id="a177d297b0ad79cc0294c0f6b73278533" name="a177d297b0ad79cc0294c0f6b73278533"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>t</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>t</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node)</td></tr>
 <tr class="memitem:af74c6e6583750d2a691b26090e647a53" id="r_af74c6e6583750d2a691b26090e647a53"><td class="memItemLeft" align="right" valign="top"><a id="af74c6e6583750d2a691b26090e647a53" name="af74c6e6583750d2a691b26090e647a53"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>c</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>c</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node)</td></tr>
 <tr class="memitem:a2de057c3750ce85fa6a7700298901420" id="r_a2de057c3750ce85fa6a7700298901420"><td class="memItemLeft" align="right" valign="top"><a id="a2de057c3750ce85fa6a7700298901420" name="a2de057c3750ce85fa6a7700298901420"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>qs</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>qs</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node)</td></tr>
 <tr class="memitem:abc4129651e03e3210cb876f6352a2775" id="r_abc4129651e03e3210cb876f6352a2775"><td class="memItemLeft" align="right" valign="top"><a id="abc4129651e03e3210cb876f6352a2775" name="abc4129651e03e3210cb876f6352a2775"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>qa</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>qa</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node)</td></tr>
 <tr class="memitem:af44de3d8032f96b8307c1366a96ab9fa" id="r_af44de3d8032f96b8307c1366a96ab9fa"><td class="memItemLeft" align="right" valign="top"><a id="af44de3d8032f96b8307c1366a96ab9fa" name="af44de3d8032f96b8307c1366a96ab9fa"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>qe</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>qe</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node)</td></tr>
 <tr class="memitem:a94e7e81a706ec33317bca5c1eb02b4d0" id="r_a94e7e81a706ec33317bca5c1eb02b4d0"><td class="memItemLeft" align="right" valign="top"><a id="a94e7e81a706ec33317bca5c1eb02b4d0" name="a94e7e81a706ec33317bca5c1eb02b4d0"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>qi</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>qi</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node)</td></tr>
 <tr class="memitem:a801ad5424bc71546ec5be8df6b01d3de" id="r_a801ad5424bc71546ec5be8df6b01d3de"><td class="memItemLeft" align="right" valign="top"><a id="a801ad5424bc71546ec5be8df6b01d3de" name="a801ad5424bc71546ec5be8df6b01d3de"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>qr</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>qr</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node)</td></tr>
 <tr class="memitem:ae012876b92fea76a96461b4c53414137" id="r_ae012876b92fea76a96461b4c53414137"><td class="memItemLeft" align="right" valign="top"><a id="ae012876b92fea76a96461b4c53414137" name="ae012876b92fea76a96461b4c53414137"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>gl</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node_1, NodeNum node_2)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>gl</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> <a class="el" href="#a8dc1b19e697fd0d16100f1ad7ce60d03">node_1</a>, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_2)</td></tr>
 <tr class="memitem:a72d96ad63fee726ba537fab6d8a4dffe" id="r_a72d96ad63fee726ba537fab6d8a4dffe"><td class="memItemLeft" align="right" valign="top"><a id="a72d96ad63fee726ba537fab6d8a4dffe" name="a72d96ad63fee726ba537fab6d8a4dffe"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>gr</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node_1, NodeNum node_2)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>gr</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> <a class="el" href="#a8dc1b19e697fd0d16100f1ad7ce60d03">node_1</a>, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_2)</td></tr>
+<tr class="memitem:ae1736fdb70d571f497b28088359dc560" id="r_ae1736fdb70d571f497b28088359dc560"><td class="memItemLeft" align="right" valign="top"><a id="ae1736fdb70d571f497b28088359dc560" name="ae1736fdb70d571f497b28088359dc560"></a>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>t</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel)</td></tr>
+<tr class="memitem:ab601f9e3858f44ccba8372dc5e19dcda" id="r_ab601f9e3858f44ccba8372dc5e19dcda"><td class="memItemLeft" align="right" valign="top"><a id="ab601f9e3858f44ccba8372dc5e19dcda" name="ab601f9e3858f44ccba8372dc5e19dcda"></a>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>c</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel)</td></tr>
+<tr class="memitem:ad75f2f4eab1240ac70662b8f38042e3a" id="r_ad75f2f4eab1240ac70662b8f38042e3a"><td class="memItemLeft" align="right" valign="top"><a id="ad75f2f4eab1240ac70662b8f38042e3a" name="ad75f2f4eab1240ac70662b8f38042e3a"></a>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>qs</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel)</td></tr>
+<tr class="memitem:a2059e25c2e7c99e7df913b6cf412089b" id="r_a2059e25c2e7c99e7df913b6cf412089b"><td class="memItemLeft" align="right" valign="top"><a id="a2059e25c2e7c99e7df913b6cf412089b" name="a2059e25c2e7c99e7df913b6cf412089b"></a>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>qa</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel)</td></tr>
+<tr class="memitem:a85a93c9bfd0474946ca14252b6c143c2" id="r_a85a93c9bfd0474946ca14252b6c143c2"><td class="memItemLeft" align="right" valign="top"><a id="a85a93c9bfd0474946ca14252b6c143c2" name="a85a93c9bfd0474946ca14252b6c143c2"></a>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>qe</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel)</td></tr>
+<tr class="memitem:a9b1debd9a2369855862b2604c37d86fb" id="r_a9b1debd9a2369855862b2604c37d86fb"><td class="memItemLeft" align="right" valign="top"><a id="a9b1debd9a2369855862b2604c37d86fb" name="a9b1debd9a2369855862b2604c37d86fb"></a>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>qi</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel)</td></tr>
+<tr class="memitem:a6d415286d6210f42ca8dbffb2f778473" id="r_a6d415286d6210f42ca8dbffb2f778473"><td class="memItemLeft" align="right" valign="top"><a id="a6d415286d6210f42ca8dbffb2f778473" name="a6d415286d6210f42ca8dbffb2f778473"></a>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>qr</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel)</td></tr>
+<tr class="memitem:a64ef2cb96379692793c4ac31151b106e" id="r_a64ef2cb96379692793c4ac31151b106e"><td class="memItemLeft" align="right" valign="top"><a id="a64ef2cb96379692793c4ac31151b106e" name="a64ef2cb96379692793c4ac31151b106e"></a>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>gl</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> <a class="el" href="#a8dc1b19e697fd0d16100f1ad7ce60d03">node_1</a>, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_2, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:a93d4b93bb94d98f1da6f69c19d0033e6" id="r_a93d4b93bb94d98f1da6f69c19d0033e6"><td class="memItemLeft" align="right" valign="top"><a id="a93d4b93bb94d98f1da6f69c19d0033e6" name="a93d4b93bb94d98f1da6f69c19d0033e6"></a>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>gr</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> <a class="el" href="#a8dc1b19e697fd0d16100f1ad7ce60d03">node_1</a>, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_2, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
 <tr class="memitem:ac150d46c52dc2d39fde7db0579caba22" id="r_ac150d46c52dc2d39fde7db0579caba22"><td class="memItemLeft" align="right" valign="top"><a id="ac150d46c52dc2d39fde7db0579caba22" name="ac150d46c52dc2d39fde7db0579caba22"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>temperature</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>temperature</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node)</td></tr>
 <tr class="memitem:a7b7c331ff3fbfdaa7560438aff6c3aad" id="r_a7b7c331ff3fbfdaa7560438aff6c3aad"><td class="memItemLeft" align="right" valign="top"><a id="a7b7c331ff3fbfdaa7560438aff6c3aad" name="a7b7c331ff3fbfdaa7560438aff6c3aad"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>capacity</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>capacity</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node)</td></tr>
 <tr class="memitem:a51a307098a3dc4f120baeabe224d5a57" id="r_a51a307098a3dc4f120baeabe224d5a57"><td class="memItemLeft" align="right" valign="top"><a id="a51a307098a3dc4f120baeabe224d5a57" name="a51a307098a3dc4f120baeabe224d5a57"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>solar_heat</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>solar_heat</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node)</td></tr>
 <tr class="memitem:a28a4ccd7d3f9260306d906d8b1fee146" id="r_a28a4ccd7d3f9260306d906d8b1fee146"><td class="memItemLeft" align="right" valign="top"><a id="a28a4ccd7d3f9260306d906d8b1fee146" name="a28a4ccd7d3f9260306d906d8b1fee146"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>albedo_heat</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>albedo_heat</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node)</td></tr>
 <tr class="memitem:aac26e3dac603893b701d943cabca0949" id="r_aac26e3dac603893b701d943cabca0949"><td class="memItemLeft" align="right" valign="top"><a id="aac26e3dac603893b701d943cabca0949" name="aac26e3dac603893b701d943cabca0949"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>earth_ir</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>earth_ir</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node)</td></tr>
 <tr class="memitem:aa389aeec4be53d5a66495d915f05711c" id="r_aa389aeec4be53d5a66495d915f05711c"><td class="memItemLeft" align="right" valign="top"><a id="aa389aeec4be53d5a66495d915f05711c" name="aa389aeec4be53d5a66495d915f05711c"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>internal_heat</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>internal_heat</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node)</td></tr>
 <tr class="memitem:a027f0919b3921a10a1d4eb1af50e63e5" id="r_a027f0919b3921a10a1d4eb1af50e63e5"><td class="memItemLeft" align="right" valign="top"><a id="a027f0919b3921a10a1d4eb1af50e63e5" name="a027f0919b3921a10a1d4eb1af50e63e5"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>other_heat</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>other_heat</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node)</td></tr>
 <tr class="memitem:ae96322764cb7e5106a04937c0642d21e" id="r_ae96322764cb7e5106a04937c0642d21e"><td class="memItemLeft" align="right" valign="top"><a id="ae96322764cb7e5106a04937c0642d21e" name="ae96322764cb7e5106a04937c0642d21e"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>conductive</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node_1, NodeNum node_2)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>conductive</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> <a class="el" href="#a8dc1b19e697fd0d16100f1ad7ce60d03">node_1</a>, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_2)</td></tr>
 <tr class="memitem:ad73c3070f1244305ba04e5b3d5cb8f67" id="r_ad73c3070f1244305ba04e5b3d5cb8f67"><td class="memItemLeft" align="right" valign="top"><a id="ad73c3070f1244305ba04e5b3d5cb8f67" name="ad73c3070f1244305ba04e5b3d5cb8f67"></a>
-static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>radiative</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, NodeNum node_1, NodeNum node_2)</td></tr>
+static Entity&#160;</td><td class="memItemRight" valign="bottom"><b>radiative</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> <a class="el" href="#a8dc1b19e697fd0d16100f1ad7ce60d03">node_1</a>, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_2)</td></tr>
 <tr class="memitem:ac8b812cbb9d715c3aaa1807827a58f08" id="r_ac8b812cbb9d715c3aaa1807827a58f08"><td class="memItemLeft" align="right" valign="top"><a id="ac8b812cbb9d715c3aaa1807827a58f08" name="ac8b812cbb9d715c3aaa1807827a58f08"></a>
 static std::optional&lt; Entity &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>from_internal_symbol</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, const std::string &amp;symbol_name)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a8f0e26f970ce9bfc8c12fc2dd4447bc2" id="r_a8f0e26f970ce9bfc8c12fc2dd4447bc2"><td class="memItemLeft" align="right" valign="top"><a id="a8f0e26f970ce9bfc8c12fc2dd4447bc2" name="a8f0e26f970ce9bfc8c12fc2dd4447bc2"></a>
-static constexpr NodeNum&#160;</td><td class="memItemRight" valign="bottom"><b>invalid_node</b> = NodeNum{-1}</td></tr>
+static constexpr <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a>&#160;</td><td class="memItemRight" valign="bottom"><b>invalid_node</b> = <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a>{-1}</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-static-methods" class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
+Static Private Member Functions</h2></td></tr>
+<tr class="memitem:a604d57a6c213a754aa22c3841115ad03" id="r_a604d57a6c213a754aa22c3841115ad03"><td class="memItemLeft" align="right" valign="top"><a id="a604d57a6c213a754aa22c3841115ad03" name="a604d57a6c213a754aa22c3841115ad03"></a>
+static std::optional&lt; Entity &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>from_internal_keys</b> (<a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;network, EntityType type, std::string_view keys)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -199,13 +241,164 @@ Private Attributes</h2></td></tr>
 <a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>_network</b> {nullptr}</td></tr>
 <tr class="memitem:a05fb630c3306b1d4f3d0f2efb1820efd" id="r_a05fb630c3306b1d4f3d0f2efb1820efd"><td class="memItemLeft" align="right" valign="top"><a id="a05fb630c3306b1d4f3d0f2efb1820efd" name="a05fb630c3306b1d4f3d0f2efb1820efd"></a>
 EntityType&#160;</td><td class="memItemRight" valign="bottom"><b>_type</b> {EntityType::t}</td></tr>
-<tr class="memitem:a1d2adf556e7da6aca12f816d10b9c0d4" id="r_a1d2adf556e7da6aca12f816d10b9c0d4"><td class="memItemLeft" align="right" valign="top"><a id="a1d2adf556e7da6aca12f816d10b9c0d4" name="a1d2adf556e7da6aca12f816d10b9c0d4"></a>
-NodeNum&#160;</td><td class="memItemRight" valign="bottom"><b>_node_1</b> {invalid_node}</td></tr>
-<tr class="memitem:aab514d2f1f17ab81220f59c8afc44a98" id="r_aab514d2f1f17ab81220f59c8afc44a98"><td class="memItemLeft" align="right" valign="top"><a id="aab514d2f1f17ab81220f59c8afc44a98" name="aab514d2f1f17ab81220f59c8afc44a98"></a>
-NodeNum&#160;</td><td class="memItemRight" valign="bottom"><b>_node_2</b> {invalid_node}</td></tr>
+<tr class="memitem:a69d5cdd62b19d157d086034512889e31" id="r_a69d5cdd62b19d157d086034512889e31"><td class="memItemLeft" align="right" valign="top"><a id="a69d5cdd62b19d157d086034512889e31" name="a69d5cdd62b19d157d086034512889e31"></a>
+<a class="el" href="namespacepycanha.html#ae8c0f40e5ead64b7bcc7598899d677fe">NodeKey</a>&#160;</td><td class="memItemRight" valign="bottom"><b>_key_1</b> {invalid_node}</td></tr>
+<tr class="memitem:a16f27af870fdd81e0fd062c5f8483cbd" id="r_a16f27af870fdd81e0fd062c5f8483cbd"><td class="memItemLeft" align="right" valign="top"><a id="a16f27af870fdd81e0fd062c5f8483cbd" name="a16f27af870fdd81e0fd062c5f8483cbd"></a>
+<a class="el" href="namespacepycanha.html#ae8c0f40e5ead64b7bcc7598899d677fe">NodeKey</a>&#160;</td><td class="memItemRight" valign="bottom"><b>_key_2</b> {invalid_node}</td></tr>
 <tr class="memitem:a6facd9373bc91c847372069d22c69893" id="r_a6facd9373bc91c847372069d22c69893"><td class="memItemLeft" align="right" valign="top"><a id="a6facd9373bc91c847372069d22c69893" name="a6facd9373bc91c847372069d22c69893"></a>
 const <a class="el" href="structpycanha_1_1detail_1_1EntityOps.html">detail::EntityOps</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>_ops</b> {nullptr}</td></tr>
 </table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>One value of a model that formulas read and write: a node attribute (T, C, QS, QA, QE, QI, QR) or a coupling (GL, GR). </p>
+<p>The nodes are held as node keys, so a node of a submodel is told apart from the ROOT node with the same number, and the entity keeps addressing the same node when its submodel is renamed. As text, a submodel node is written "name:number": T:panel:5, GL(panel:5,12). </p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a0c248dd0d69cd78a8eb5b7ab482ab2ef" name="a0c248dd0d69cd78a8eb5b7ab482ab2ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c248dd0d69cd78a8eb5b7ab482ab2ef">&#9670;&#160;</a></span>from_string()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; Entity &gt; pycanha::Entity::from_string </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>network</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>text</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Reads "T5", "T:panel:5", "GL(1,2)", "GL(panel:5,12)", any case and spacing. Nothing for a malformed text or an unknown submodel. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Entity_a0c248dd0d69cd78a8eb5b7ab482ab2ef_cgraph.svg" width="846" height="116"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="aeaa130a147268315660271f6fe1279b5" name="aeaa130a147268315660271f6fe1279b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeaa130a147268315660271f6fe1279b5">&#9670;&#160;</a></span>internal_symbol_name()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string pycanha::Entity::internal_symbol_name </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>A name the expression parser reads as one symbol: "T5" and "GL_1_2_" for ROOT nodes. A submodel node is written by its key, which holds the submodel id, so the name survives a rename and never equals the name of a ROOT entity: "T_&lt;key&gt;_", "GL_&lt;key&gt;_&lt;key&gt;_". </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Entity_aeaa130a147268315660271f6fe1279b5_cgraph.svg" width="404" height="56"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a58078ae6ae7142f597b7ac0a06274dab" name="a58078ae6ae7142f597b7ac0a06274dab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a58078ae6ae7142f597b7ac0a06274dab">&#9670;&#160;</a></span>make()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Entity pycanha::Entity::make </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpycanha_1_1ThermalNetwork.html">ThermalNetwork</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>network</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">EntityType</td>          <td class="paramname"><span class="paramname"><em>type</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a></td>          <td class="paramname"><span class="paramname"><em>node_1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a></td>          <td class="paramname"><span class="paramname"><em>node_2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a></td>          <td class="paramname"><span class="paramname"><em>submodel_1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a></td>          <td class="paramname"><span class="paramname"><em>submodel_2</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>An entity of nodes <span class="tt"><a class="el" href="#a8dc1b19e697fd0d16100f1ad7ce60d03" title="The node numbers; their submodels are submodel_1() and submodel_2().">node_1</a></span> of <span class="tt">submodel_1</span> and <span class="tt">node_2</span> of <span class="tt">submodel_2</span> (<span class="tt">node_2</span> and <span class="tt">submodel_2</span> are ignored for a one-node type). </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Entity_a58078ae6ae7142f597b7ac0a06274dab_cgraph.svg" width="638" height="91"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a197c3aabd5c40b34f1ff764a2ef68e09" name="a197c3aabd5c40b34f1ff764a2ef68e09"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a197c3aabd5c40b34f1ff764a2ef68e09">&#9670;&#160;</a></span>string_representation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string pycanha::Entity::string_representation </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>"T5", "GL(1,2)"; a submodel node with its submodel's current name: "T:panel:5", "GL(panel:5,12)". </p>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>pycanha-core/include/pycanha-core/parameters/<a class="el" href="entity_8hpp_source.html">entity.hpp</a></li>
 </ul>

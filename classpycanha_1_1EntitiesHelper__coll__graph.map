@@ -1,43 +1,47 @@
 <map id="pycanha::EntitiesHelper" name="pycanha::EntitiesHelper">
-<area shape="rect" id="Node000001" title=" " alt="" coords="371,167,547,195"/>
-<area shape="rect" id="Node000002" href="$classpycanha_1_1ThermalMathematicalModel.html" title=" " alt="" coords="697,133,925,178"/>
-<area shape="poly" id="edge21_Node000002_Node000001" title=" " alt="" coords="562,171,699,163,694,165,563,176"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="746,185,712,200,673,210,630,214,586,212,510,198,508,193,587,207,630,209,673,205,711,195,751,183"/>
-<area shape="rect" id="Node000007" href="$classpycanha_1_1solvers_1_1Solver.html" title="Base of every solver type." alt="" coords="1142,360,1323,388"/>
-<area shape="poly" id="edge7_Node000007_Node000002" title=" " alt="" coords="940,140,986,142,1032,149,1078,162,1120,183,1144,201,1164,223,1196,274,1218,323,1230,362,1225,359,1213,325,1192,276,1160,227,1140,205,1117,187,1076,167,1031,154,986,147,941,145"/>
-<area shape="rect" id="Node000003" href="$classpycanha_1_1solvers_1_1SolverRegistry.html" title=" " alt="" coords="369,75,549,119"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="564,112,699,136,694,138,565,117"/>
-<area shape="rect" id="Node000004" href="$classpycanha_1_1solvers_1_1SteadySolvers.html" title="Steady&#45;state solvers of a model, created on first use." alt="" coords="17,5,202,50"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="216,44,321,64,371,75,366,78,320,69,218,49"/>
-<area shape="rect" id="Node000005" href="$classpycanha_1_1solvers_1_1TransientSolvers.html" title="Transient solvers of a model, created on first use." alt="" coords="10,75,209,119"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="223,95,370,95,366,99,225,99"/>
-<area shape="rect" id="Node000006" href="$classpycanha_1_1solvers_1_1SensitivitySolvers.html" title="Sensitivity solvers of a model, created on first use." alt="" coords="5,144,214,189"/>
-<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="227,143,320,125,370,116,366,119,321,130,230,147"/>
-<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="1213,346,1174,293,1148,266,1117,243,1074,226,1036,222,997,221,949,213,863,181,863,176,950,207,998,216,1037,216,1075,220,1120,239,1151,262,1179,290,1218,347"/>
-<area shape="rect" id="Node000008" href="$classpycanha_1_1ThermalNetwork.html" title=" " alt="" coords="714,254,908,282"/>
-<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="923,265,1020,274,1071,284,1119,299,1174,327,1217,360,1212,359,1171,331,1117,303,1069,289,1019,280,924,270"/>
-<area shape="rect" id="Node000009" href="$classpycanha_1_1CouplingMatrices.html" title=" " alt="" coords="712,328,910,356"/>
-<area shape="poly" id="edge9_Node000007_Node000009" title=" " alt="" coords="925,348,1145,367,1139,368,925,354"/>
-<area shape="rect" id="Node000010" href="$structpycanha_1_1solvers_1_1ResolvedSettings.html" title="The effective value of every setting for one solver type." alt="" coords="712,380,911,425"/>
-<area shape="poly" id="edge10_Node000007_Node000010" title=" " alt="" coords="926,405,1020,405,1118,398,1183,388,1178,389,1119,403,1020,410,927,410"/>
-<area shape="rect" id="Node000011" href="$structpycanha_1_1solvers_1_1ResolvedPardiso.html" title="Effective PARDISO settings." alt="" coords="359,241,558,286"/>
-<area shape="poly" id="edge11_Node000010_Node000011" title=" " alt="" coords="573,278,627,296,675,324,684,335,688,346,691,356,699,366,718,380,713,379,695,370,686,359,683,348,679,338,671,328,624,301,574,283"/>
-<area shape="rect" id="Node000012" href="$structpycanha_1_1solvers_1_1ResolvedEigen.html" title="Effective Eigen settings." alt="" coords="359,311,558,355"/>
-<area shape="poly" id="edge12_Node000010_Node000012" title=" " alt="" coords="574,350,674,369,714,379,708,380,672,374,574,355"/>
-<area shape="rect" id="Node000013" href="$structpycanha_1_1solvers_1_1ResolvedAccelerate.html" title="Effective Accelerate settings." alt="" coords="359,380,558,425"/>
-<area shape="poly" id="edge13_Node000010_Node000013" title=" " alt="" coords="573,400,714,402,709,403,574,405"/>
-<area shape="rect" id="Node000014" href="$structpycanha_1_1solvers_1_1SolverReport.html" title="What the last solve() did. initialize() clears it." alt="" coords="721,449,901,494"/>
-<area shape="poly" id="edge14_Node000007_Node000014" title=" " alt="" coords="917,468,1016,458,1067,449,1117,435,1169,412,1209,390,1214,388,1171,417,1119,441,1069,454,1016,464,918,473"/>
-<area shape="rect" id="Node000015" href="$structpycanha_1_1solvers_1_1SolverMemory.html" title=" " alt="" coords="369,449,549,494"/>
-<area shape="poly" id="edge15_Node000014_Node000015" title=" " alt="" coords="564,469,723,471,718,472,565,474"/>
-<area shape="rect" id="Node000016" href="$structpycanha_1_1solvers_1_1Settings.html" title="The settings of every solver type." alt="" coords="715,527,907,555"/>
-<area shape="poly" id="edge16_Node000007_Node000016" title=" " alt="" coords="923,552,971,552,1021,548,1071,537,1117,518,1155,490,1185,453,1208,417,1223,390,1227,387,1213,419,1190,456,1159,493,1120,523,1072,542,1022,553,971,558,923,558"/>
-<area shape="rect" id="Node000017" href="$structpycanha_1_1solvers_1_1PardisoSettings.html" title="PARDISO settings, used only with Backend::PARDISO." alt="" coords="366,519,552,563"/>
-<area shape="poly" id="edge17_Node000016_Node000017" title=" " alt="" coords="567,538,717,541,712,541,568,544"/>
-<area shape="rect" id="Node000018" href="$structpycanha_1_1solvers_1_1EigenSettings.html" title="Eigen settings, used only with Backend::EIGEN." alt="" coords="345,587,573,615"/>
-<area shape="poly" id="edge18_Node000016_Node000018" title=" " alt="" coords="588,582,673,569,747,556,752,555,673,574,589,587"/>
-<area shape="rect" id="Node000019" href="$structpycanha_1_1solvers_1_1AccelerateSettings.html" title="Accelerate settings, used only with Backend::ACCELERATE." alt="" coords="355,639,563,683"/>
-<area shape="poly" id="edge19_Node000016_Node000019" title=" " alt="" coords="577,651,627,637,671,612,680,602,682,590,686,578,695,566,715,556,720,554,699,570,691,580,688,592,684,604,675,616,629,642,578,656"/>
-<area shape="rect" id="Node000020" href="$structpycanha_1_1StructureVersions.html" title=" " alt="" coords="712,579,910,607"/>
-<area shape="poly" id="edge20_Node000007_Node000020" title=" " alt="" coords="883,608,938,615,999,616,1060,607,1090,598,1117,584,1142,564,1164,540,1196,484,1216,429,1227,390,1231,387,1221,430,1201,486,1168,543,1146,568,1120,588,1092,603,1061,613,999,622,937,620,883,613"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="371,21,547,49"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1ThermalMathematicalModel.html" title=" " alt="" coords="715,74,943,119"/>
+<area shape="poly" id="edge23_Node000002_Node000001" title=" " alt="" coords="562,27,627,29,692,38,740,52,786,73,781,74,739,57,690,43,626,34,564,32"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="697,82,597,68,521,52,520,47,597,63,702,80"/>
+<area shape="rect" id="Node000007" href="$classpycanha_1_1solvers_1_1Solver.html" title="Base of every solver type." alt="" coords="1160,301,1341,329"/>
+<area shape="poly" id="edge7_Node000007_Node000002" title=" " alt="" coords="958,81,1004,83,1050,90,1096,103,1138,124,1162,142,1182,164,1214,214,1236,263,1248,302,1243,300,1231,265,1210,217,1178,168,1158,146,1135,128,1094,108,1049,95,1004,88,959,86"/>
+<area shape="rect" id="Node000003" href="$classpycanha_1_1solvers_1_1SolverRegistry.html" title=" " alt="" coords="369,98,549,143"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="563,123,691,119,717,118,712,120,691,124,565,128"/>
+<area shape="rect" id="Node000004" href="$classpycanha_1_1solvers_1_1SteadySolvers.html" title="Steady&#45;state solvers of a model, created on first use." alt="" coords="17,29,202,73"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="216,67,321,87,371,99,366,101,320,92,218,72"/>
+<area shape="rect" id="Node000005" href="$classpycanha_1_1solvers_1_1TransientSolvers.html" title="Transient solvers of a model, created on first use." alt="" coords="10,98,209,143"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="223,118,370,119,366,122,225,123"/>
+<area shape="rect" id="Node000006" href="$classpycanha_1_1solvers_1_1SensitivitySolvers.html" title="Sensitivity solvers of a model, created on first use." alt="" coords="5,167,214,212"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="227,166,320,148,370,139,366,142,321,153,230,171"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="1231,287,1192,234,1166,207,1135,184,1092,166,1054,163,1015,162,967,153,881,122,881,117,968,148,1016,157,1055,157,1093,161,1138,179,1169,203,1197,231,1236,288"/>
+<area shape="rect" id="Node000008" href="$classpycanha_1_1ThermalNetwork.html" title=" " alt="" coords="732,195,926,222"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="941,203,1038,211,1089,221,1137,235,1166,249,1193,266,1236,301,1231,300,1190,270,1164,253,1135,240,1087,226,1038,217,942,208"/>
+<area shape="rect" id="Node000009" href="$classpycanha_1_1CouplingMatrices.html" title=" " alt="" coords="730,257,928,285"/>
+<area shape="poly" id="edge9_Node000007_Node000009" title=" " alt="" coords="943,280,1163,305,1157,306,943,286"/>
+<area shape="rect" id="Node000010" href="$classpycanha_1_1SolveDepth.html" title=" " alt="" coords="379,167,538,194"/>
+<area shape="poly" id="edge10_Node000009_Node000010" title=" " alt="" coords="554,176,624,185,659,194,692,208,705,219,717,232,770,256,764,257,713,236,701,223,690,212,657,199,623,190,555,181"/>
+<area shape="rect" id="Node000011" href="$structpycanha_1_1solvers_1_1ResolvedSettings.html" title="The effective value of every setting for one solver type." alt="" coords="730,315,929,360"/>
+<area shape="poly" id="edge11_Node000007_Node000011" title=" " alt="" coords="944,343,1038,345,1136,339,1201,329,1196,330,1137,344,1038,350,945,349"/>
+<area shape="rect" id="Node000012" href="$structpycanha_1_1solvers_1_1ResolvedPardiso.html" title="Effective PARDISO settings." alt="" coords="359,357,558,401"/>
+<area shape="poly" id="edge12_Node000011_Node000012" title=" " alt="" coords="574,367,691,355,731,352,726,353,691,360,575,372"/>
+<area shape="rect" id="Node000013" href="$structpycanha_1_1solvers_1_1ResolvedEigen.html" title="Effective Eigen settings." alt="" coords="359,218,558,263"/>
+<area shape="poly" id="edge13_Node000011_Node000013" title=" " alt="" coords="574,259,692,287,770,314,765,315,690,292,574,264"/>
+<area shape="rect" id="Node000014" href="$structpycanha_1_1solvers_1_1ResolvedAccelerate.html" title="Effective Accelerate settings." alt="" coords="359,287,558,332"/>
+<area shape="poly" id="edge14_Node000011_Node000014" title=" " alt="" coords="573,316,732,329,727,331,574,321"/>
+<area shape="rect" id="Node000015" href="$structpycanha_1_1solvers_1_1SolverReport.html" title="What the last solve() did. initialize() clears it." alt="" coords="739,419,919,464"/>
+<area shape="poly" id="edge15_Node000007_Node000015" title=" " alt="" coords="934,425,1033,405,1135,375,1185,352,1225,331,1230,329,1188,357,1137,380,1034,411,935,430"/>
+<area shape="rect" id="Node000016" href="$structpycanha_1_1solvers_1_1SolverMemory.html" title=" " alt="" coords="369,426,549,471"/>
+<area shape="poly" id="edge16_Node000015_Node000016" title=" " alt="" coords="564,444,741,443,736,444,565,449"/>
+<area shape="rect" id="Node000017" href="$structpycanha_1_1solvers_1_1Settings.html" title="The settings of every solver type." alt="" coords="733,533,925,561"/>
+<area shape="poly" id="edge17_Node000007_Node000017" title=" " alt="" coords="940,537,989,528,1039,515,1089,496,1135,471,1173,437,1203,398,1226,359,1241,331,1245,328,1231,361,1208,401,1176,441,1138,475,1091,501,1041,520,990,533,941,542"/>
+<area shape="rect" id="Node000018" href="$structpycanha_1_1solvers_1_1PardisoSettings.html" title="PARDISO settings, used only with Backend::PARDISO." alt="" coords="366,615,552,660"/>
+<area shape="poly" id="edge18_Node000017_Node000018" title=" " alt="" coords="567,621,690,595,745,578,792,562,797,561,747,583,692,600,568,626"/>
+<area shape="rect" id="Node000019" href="$structpycanha_1_1solvers_1_1EigenSettings.html" title="Eigen settings, used only with Backend::EIGEN." alt="" coords="345,495,573,522"/>
+<area shape="poly" id="edge19_Node000017_Node000019" title=" " alt="" coords="589,519,735,537,730,538,589,525"/>
+<area shape="rect" id="Node000020" href="$structpycanha_1_1solvers_1_1AccelerateSettings.html" title="Accelerate settings, used only with Backend::ACCELERATE." alt="" coords="355,546,563,591"/>
+<area shape="poly" id="edge20_Node000017_Node000020" title=" " alt="" coords="578,565,691,560,735,559,730,560,691,565,579,570"/>
+<area shape="rect" id="Node000021" href="$structpycanha_1_1ModelStatus.html" title=" " alt="" coords="746,624,912,652"/>
+<area shape="poly" id="edge21_Node000007_Node000021" title=" " alt="" coords="927,634,979,627,1034,614,1087,594,1135,563,1161,537,1183,506,1202,473,1216,438,1235,374,1245,331,1249,327,1241,376,1221,440,1206,475,1188,509,1165,540,1138,568,1089,599,1035,620,980,632,927,639"/>
+<area shape="rect" id="Node000022" href="$structpycanha_1_1StructureVersions.html" title=" " alt="" coords="360,684,558,712"/>
+<area shape="poly" id="edge22_Node000021_Node000022" title=" " alt="" coords="573,700,632,698,690,690,749,672,797,653,803,652,751,677,692,695,632,703,574,706"/>
 </map>

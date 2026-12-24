@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -99,12 +99,13 @@ $(function(){initNavTree('classpycanha_1_1Couplings.html','','classpycanha_1_1Co
 <div class="dynheader">
 Collaboration diagram for pycanha::Couplings:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings__coll__graph.svg" width="343" height="159"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings__coll__graph.svg" width="343" height="260"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:CouplingArrays" id="r_CouplingArrays"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpycanha_1_1Couplings_1_1CouplingArrays.html">CouplingArrays</a></td></tr>
+<tr class="memitem:CouplingArraysSm" id="r_CouplingArraysSm"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpycanha_1_1Couplings_1_1CouplingArraysSm.html">CouplingArraysSm</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -150,39 +151,114 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>add_new_coupling</b> 
 void&#160;</td><td class="memItemRight" valign="bottom"><b>add_coupling</b> (Index node_num_1, Index node_num_2, double value)</td></tr>
 <tr class="memitem:aba8f5d334334ed26f573284348dc246f" id="r_aba8f5d334334ed26f573284348dc246f"><td class="memItemLeft" align="right" valign="top"><a id="aba8f5d334334ed26f573284348dc246f" name="aba8f5d334334ed26f573284348dc246f"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>add_coupling</b> (const <a class="el" href="classpycanha_1_1Coupling.html">Coupling</a> &amp;coupling)</td></tr>
-<tr class="memitem:aeb2a45bc8650becfa0538366c4c05f63" id="r_aeb2a45bc8650becfa0538366c4c05f63"><td class="memItemLeft" align="right" valign="top"><a id="aeb2a45bc8650becfa0538366c4c05f63" name="aeb2a45bc8650becfa0538366c4c05f63"></a>
-double *&#160;</td><td class="memItemRight" valign="bottom"><b>get_coupling_value_ref</b> (Index node_num_1, Index node_num_2)</td></tr>
+<tr class="memitem:aeb2a45bc8650becfa0538366c4c05f63" id="r_aeb2a45bc8650becfa0538366c4c05f63"><td class="memItemLeft" align="right" valign="top">double *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb2a45bc8650becfa0538366c4c05f63">get_coupling_value_ref</a> (Index node_num_1, Index node_num_2)</td></tr>
 <tr class="memitem:ae33d63b9b32951ae451dace0f3a050c6" id="r_ae33d63b9b32951ae451dace0f3a050c6"><td class="memItemLeft" align="right" valign="top"><a id="ae33d63b9b32951ae451dace0f3a050c6" name="ae33d63b9b32951ae451dace0f3a050c6"></a>
 IntAddress&#160;</td><td class="memItemRight" valign="bottom"><b>get_coupling_value_address</b> (Index node_num_1, Index node_num_2)</td></tr>
 <tr class="memitem:a2bbce5791e8591ac69d9e25b1eb30eb4" id="r_a2bbce5791e8591ac69d9e25b1eb30eb4"><td class="memItemLeft" align="right" valign="top"><a id="a2bbce5791e8591ac69d9e25b1eb30eb4" name="a2bbce5791e8591ac69d9e25b1eb30eb4"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>coupling_exists</b> (Index node_num_1, Index node_num_2)</td></tr>
-<tr class="memitem:a38b69bfc54ce233a79af66f76f306f3c" id="r_a38b69bfc54ce233a79af66f76f306f3c"><td class="memItemLeft" align="right" valign="top"><a id="a38b69bfc54ce233a79af66f76f306f3c" name="a38b69bfc54ce233a79af66f76f306f3c"></a>
-<a class="el" href="classpycanha_1_1Coupling.html">Coupling</a>&#160;</td><td class="memItemRight" valign="bottom"><b>get_coupling_from_coupling_idx</b> (Index cidx)</td></tr>
-<tr class="memitem:a16d9782810c15f42599e4244ba1ce1f4" id="r_a16d9782810c15f42599e4244ba1ce1f4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16d9782810c15f42599e4244ba1ce1f4">add_couplings</a> (std::span&lt; const NodeNum &gt; node_nums_1, std::span&lt; const NodeNum &gt; node_nums_2, std::span&lt; const double &gt; values, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge=<a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354a1038b7c5b38b3977c52e47d18cc741ee">CouplingMerge::OVERWRITE</a>)</td></tr>
-<tr class="memdesc:a16d9782810c15f42599e4244ba1ce1f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">General bulk insertion by node number.  <br /></td></tr>
-<tr class="memitem:aff82961851a566b1fba7a94a2d4c405c" id="r_aff82961851a566b1fba7a94a2d4c405c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff82961851a566b1fba7a94a2d4c405c">add_couplings</a> (std::span&lt; const std::int64_t &gt; node_nums_1, std::span&lt; const std::int64_t &gt; node_nums_2, std::span&lt; const double &gt; values, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge=<a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354a1038b7c5b38b3977c52e47d18cc741ee">CouplingMerge::OVERWRITE</a>)</td></tr>
-<tr class="memitem:a5891a2bb5e813828d13392cb662a7db2" id="r_a5891a2bb5e813828d13392cb662a7db2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5891a2bb5e813828d13392cb662a7db2">append_couplings</a> (std::span&lt; const <a class="el" href="structpycanha_1_1CouplingChunk.html">CouplingChunk</a> &gt; chunks)</td></tr>
-<tr class="memitem:a96cf619a41f0d2daa99c498920354980" id="r_a96cf619a41f0d2daa99c498920354980"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96cf619a41f0d2daa99c498920354980">get_values</a> (std::span&lt; const NodeNum &gt; node_nums_1, std::span&lt; const NodeNum &gt; node_nums_2, std::span&lt; double &gt; values)</td></tr>
-<tr class="memitem:ac62f9af153ef3bbd4240a004e923d9e5" id="r_ac62f9af153ef3bbd4240a004e923d9e5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac62f9af153ef3bbd4240a004e923d9e5">set_values</a> (std::span&lt; const NodeNum &gt; node_nums_1, std::span&lt; const NodeNum &gt; node_nums_2, std::span&lt; const double &gt; values)</td></tr>
-<tr class="memitem:a7b1ef148abd92f68da63cfa656c85271" id="r_a7b1ef148abd92f68da63cfa656c85271"><td class="memItemLeft" align="right" valign="top"><a id="a7b1ef148abd92f68da63cfa656c85271" name="a7b1ef148abd92f68da63cfa656c85271"></a>
-<a class="el" href="structpycanha_1_1Couplings_1_1CouplingArrays.html">CouplingArrays</a>&#160;</td><td class="memItemRight" valign="bottom"><b>to_arrays</b> ()</td></tr>
+<tr class="memitem:a682476c989783a81194a7158d04a06ef" id="r_a682476c989783a81194a7158d04a06ef"><td class="memItemLeft" align="right" valign="top">std::optional&lt; Origin &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a> (Index node_num_1, Index node_num_2)</td></tr>
+<tr class="memitem:aa5f2b3b0bf809dff0f05661cdb7b5e7a" id="r_aa5f2b3b0bf809dff0f05661cdb7b5e7a"><td class="memItemLeft" align="right" valign="top"><a id="aa5f2b3b0bf809dff0f05661cdb7b5e7a" name="aa5f2b3b0bf809dff0f05661cdb7b5e7a"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><b>get_coupling_value</b> (<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_1, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_2, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:a6631e7c3676ce6b4083036bac5920d61" id="r_a6631e7c3676ce6b4083036bac5920d61"><td class="memItemLeft" align="right" valign="top"><a id="a6631e7c3676ce6b4083036bac5920d61" name="a6631e7c3676ce6b4083036bac5920d61"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_coupling_value</b> (<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_1, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_2, double value, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:a085a0614610f496136387681d845e52d" id="r_a085a0614610f496136387681d845e52d"><td class="memItemLeft" align="right" valign="top"><a id="a085a0614610f496136387681d845e52d" name="a085a0614610f496136387681d845e52d"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>add_ovw_coupling</b> (<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_1, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_2, double value, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:a921e896289347d69e61800a27dcd5cc6" id="r_a921e896289347d69e61800a27dcd5cc6"><td class="memItemLeft" align="right" valign="top"><a id="a921e896289347d69e61800a27dcd5cc6" name="a921e896289347d69e61800a27dcd5cc6"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>add_ovw_coupling_verbose</b> (<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_1, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_2, double value, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:a3f0567b3ea11b53cf52b8dc943c6cd7b" id="r_a3f0567b3ea11b53cf52b8dc943c6cd7b"><td class="memItemLeft" align="right" valign="top"><a id="a3f0567b3ea11b53cf52b8dc943c6cd7b" name="a3f0567b3ea11b53cf52b8dc943c6cd7b"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>add_sum_coupling</b> (<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_1, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_2, double value, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:a196761c7b2c7209442d5413366cfce02" id="r_a196761c7b2c7209442d5413366cfce02"><td class="memItemLeft" align="right" valign="top"><a id="a196761c7b2c7209442d5413366cfce02" name="a196761c7b2c7209442d5413366cfce02"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>add_sum_coupling_verbose</b> (<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_1, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_2, double value, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:a497188c5d87c628f14da139e2d29b958" id="r_a497188c5d87c628f14da139e2d29b958"><td class="memItemLeft" align="right" valign="top"><a id="a497188c5d87c628f14da139e2d29b958" name="a497188c5d87c628f14da139e2d29b958"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>add_new_coupling</b> (<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_1, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_2, double value, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:a2afad2fa02d9b3111904aba5bd9c3574" id="r_a2afad2fa02d9b3111904aba5bd9c3574"><td class="memItemLeft" align="right" valign="top"><a id="a2afad2fa02d9b3111904aba5bd9c3574" name="a2afad2fa02d9b3111904aba5bd9c3574"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>add_coupling</b> (<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_1, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_2, double value, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:a756456ea97f5eba34d924426f5cc54fb" id="r_a756456ea97f5eba34d924426f5cc54fb"><td class="memItemLeft" align="right" valign="top"><a id="a756456ea97f5eba34d924426f5cc54fb" name="a756456ea97f5eba34d924426f5cc54fb"></a>
+double *&#160;</td><td class="memItemRight" valign="bottom"><b>get_coupling_value_ref</b> (<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_1, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_2, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:ab237b24ebde429912f99c5252bb14026" id="r_ab237b24ebde429912f99c5252bb14026"><td class="memItemLeft" align="right" valign="top"><a id="ab237b24ebde429912f99c5252bb14026" name="ab237b24ebde429912f99c5252bb14026"></a>
+IntAddress&#160;</td><td class="memItemRight" valign="bottom"><b>get_coupling_value_address</b> (<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_1, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_2, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:a40bcaf1bb82fe1c54ab1363a22a5e42c" id="r_a40bcaf1bb82fe1c54ab1363a22a5e42c"><td class="memItemLeft" align="right" valign="top"><a id="a40bcaf1bb82fe1c54ab1363a22a5e42c" name="a40bcaf1bb82fe1c54ab1363a22a5e42c"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>coupling_exists</b> (<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_1, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_2, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:a15bf1dacc11f820b568df80b6e6a8e34" id="r_a15bf1dacc11f820b568df80b6e6a8e34"><td class="memItemLeft" align="right" valign="top"><a id="a15bf1dacc11f820b568df80b6e6a8e34" name="a15bf1dacc11f820b568df80b6e6a8e34"></a>
+std::optional&lt; Origin &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>source</b> (<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_1, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_2, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:a38b69bfc54ce233a79af66f76f306f3c" id="r_a38b69bfc54ce233a79af66f76f306f3c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classpycanha_1_1Coupling.html">Coupling</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38b69bfc54ce233a79af66f76f306f3c">get_coupling_from_coupling_idx</a> (Index cidx)</td></tr>
+<tr class="memitem:a845f8cdf7722d34f187a2bedce65cafa" id="r_a845f8cdf7722d34f187a2bedce65cafa"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structpycanha_1_1CouplingSm.html">CouplingSm</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a845f8cdf7722d34f187a2bedce65cafa">get_coupling_sm_from_coupling_idx</a> (Index cidx)</td></tr>
+<tr class="memitem:a61f0bca9a87d5831a6de80a2c7cf175d" id="r_a61f0bca9a87d5831a6de80a2c7cf175d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61f0bca9a87d5831a6de80a2c7cf175d">add_couplings</a> (std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_1, std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_2, std::span&lt; const double &gt; values, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge=<a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354a1038b7c5b38b3977c52e47d18cc741ee">CouplingMerge::OVERWRITE</a>, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>=Origin::user)</td></tr>
+<tr class="memdesc:a61f0bca9a87d5831a6de80a2c7cf175d"><td class="mdescLeft">&#160;</td><td class="mdescRight">General bulk insertion by node number.  <br /></td></tr>
+<tr class="memitem:a55631c531c7b87af06c6f1c2b5536294" id="r_a55631c531c7b87af06c6f1c2b5536294"><td class="memItemLeft" align="right" valign="top"><a id="a55631c531c7b87af06c6f1c2b5536294" name="a55631c531c7b87af06c6f1c2b5536294"></a>
+<a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>add_couplings</b> (std::span&lt; const std::int32_t &gt; node_nums_1, std::span&lt; const std::int32_t &gt; node_nums_2, std::span&lt; const double &gt; values, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge=<a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354a1038b7c5b38b3977c52e47d18cc741ee">CouplingMerge::OVERWRITE</a>, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>=Origin::user)</td></tr>
+<tr class="memdesc:a55631c531c7b87af06c6f1c2b5536294"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, reading 32-bit node numbers in place. <br /></td></tr>
+<tr class="memitem:aa8bee47652239f3e2e42508c7fac973f" id="r_aa8bee47652239f3e2e42508c7fac973f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa8bee47652239f3e2e42508c7fac973f">add_couplings</a> (std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_1, std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_2, std::span&lt; const double &gt; values, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>=Origin::user)</td></tr>
+<tr class="memitem:a714a1c92bbad10901d40d2202ecba5bb" id="r_a714a1c92bbad10901d40d2202ecba5bb"><td class="memItemLeft" align="right" valign="top"><a id="a714a1c92bbad10901d40d2202ecba5bb" name="a714a1c92bbad10901d40d2202ecba5bb"></a>
+<a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>add_couplings</b> (std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_1, std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_2, std::span&lt; const double &gt; values, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge, std::span&lt; const <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt; submodels_1, std::span&lt; const <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt; submodels_2, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>=Origin::user)</td></tr>
+<tr class="memitem:a924e941aad0b0d6482197350cc2cd108" id="r_a924e941aad0b0d6482197350cc2cd108"><td class="memItemLeft" align="right" valign="top"><a id="a924e941aad0b0d6482197350cc2cd108" name="a924e941aad0b0d6482197350cc2cd108"></a>
+<a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>add_couplings</b> (std::span&lt; const std::int32_t &gt; node_nums_1, std::span&lt; const std::int32_t &gt; node_nums_2, std::span&lt; const double &gt; values, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>=Origin::user)</td></tr>
+<tr class="memitem:acfaf66910fb2cb747c78fbcb10285491" id="r_acfaf66910fb2cb747c78fbcb10285491"><td class="memItemLeft" align="right" valign="top"><a id="acfaf66910fb2cb747c78fbcb10285491" name="acfaf66910fb2cb747c78fbcb10285491"></a>
+<a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>add_couplings</b> (std::span&lt; const std::int32_t &gt; node_nums_1, std::span&lt; const std::int32_t &gt; node_nums_2, std::span&lt; const double &gt; values, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge, std::span&lt; const <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt; submodels_1, std::span&lt; const <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt; submodels_2, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>=Origin::user)</td></tr>
+<tr class="memitem:af8ec627d6b7be752dc1563dea8600eb2" id="r_af8ec627d6b7be752dc1563dea8600eb2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8ec627d6b7be752dc1563dea8600eb2">append_couplings</a> (std::span&lt; const <a class="el" href="structpycanha_1_1CouplingChunk.html">CouplingChunk</a> &gt; chunks, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>=Origin::user)</td></tr>
+<tr class="memitem:a96cf619a41f0d2daa99c498920354980" id="r_a96cf619a41f0d2daa99c498920354980"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96cf619a41f0d2daa99c498920354980">get_values</a> (std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_1, std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_2, std::span&lt; double &gt; values)</td></tr>
+<tr class="memitem:a7fd4e9bd023596bb0775acb3a2735c76" id="r_a7fd4e9bd023596bb0775acb3a2735c76"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7fd4e9bd023596bb0775acb3a2735c76">set_values</a> (std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_1, std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_2, std::span&lt; const double &gt; values, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>=Origin::user)</td></tr>
+<tr class="memitem:a04b632ff64dffc67e178e89908a6e9ac" id="r_a04b632ff64dffc67e178e89908a6e9ac"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04b632ff64dffc67e178e89908a6e9ac">get_values</a> (std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_1, std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_2, std::span&lt; double &gt; values, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:ab3a87539d998476bb99b6f4822bf3c18" id="r_ab3a87539d998476bb99b6f4822bf3c18"><td class="memItemLeft" align="right" valign="top"><a id="ab3a87539d998476bb99b6f4822bf3c18" name="ab3a87539d998476bb99b6f4822bf3c18"></a>
+<a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>get_values</b> (std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_1, std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_2, std::span&lt; double &gt; values, std::span&lt; const <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt; submodels_1, std::span&lt; const <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt; submodels_2)</td></tr>
+<tr class="memitem:a507ab6cbefebd782d4f2996ad3c218bd" id="r_a507ab6cbefebd782d4f2996ad3c218bd"><td class="memItemLeft" align="right" valign="top"><a id="a507ab6cbefebd782d4f2996ad3c218bd" name="a507ab6cbefebd782d4f2996ad3c218bd"></a>
+<a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>set_values</b> (std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_1, std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_2, std::span&lt; const double &gt; values, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>=Origin::user)</td></tr>
+<tr class="memitem:adc7d8a97ef28d069f9e7b0d636f2af9a" id="r_adc7d8a97ef28d069f9e7b0d636f2af9a"><td class="memItemLeft" align="right" valign="top"><a id="adc7d8a97ef28d069f9e7b0d636f2af9a" name="adc7d8a97ef28d069f9e7b0d636f2af9a"></a>
+<a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>set_values</b> (std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_1, std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_2, std::span&lt; const double &gt; values, std::span&lt; const <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt; submodels_1, std::span&lt; const <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt; submodels_2, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>=Origin::user)</td></tr>
+<tr class="memitem:a7b1ef148abd92f68da63cfa656c85271" id="r_a7b1ef148abd92f68da63cfa656c85271"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1Couplings_1_1CouplingArrays.html">CouplingArrays</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7b1ef148abd92f68da63cfa656c85271">to_arrays</a> ()</td></tr>
+<tr class="memitem:a0ab437089370a5c0b66ed8b8c3696708" id="r_a0ab437089370a5c0b66ed8b8c3696708"><td class="memItemLeft" align="right" valign="top"><a id="a0ab437089370a5c0b66ed8b8c3696708" name="a0ab437089370a5c0b66ed8b8c3696708"></a>
+<a class="el" href="structpycanha_1_1Couplings_1_1CouplingArraysSm.html">CouplingArraysSm</a>&#160;</td><td class="memItemRight" valign="bottom"><b>to_arrays_sm</b> ()</td></tr>
 <tr class="memitem:a40a81e3195857ff8ccd94994aaa843f2" id="r_a40a81e3195857ff8ccd94994aaa843f2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40a81e3195857ff8ccd94994aaa843f2">synchronize_structure</a> ()</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
+<tr class="memitem:aafc8f21a4457db59117eaddd65fe6eca" id="r_aafc8f21a4457db59117eaddd65fe6eca"><td class="memItemLeft" align="right" valign="top"><a id="aafc8f21a4457db59117eaddd65fe6eca" name="aafc8f21a4457db59117eaddd65fe6eca"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>link_formulas</b> (std::weak_ptr&lt; <a class="el" href="classpycanha_1_1Formulas.html">Formulas</a> &gt; formulas, EntityType target) noexcept</td></tr>
+<tr class="memitem:ab743c4be7c94d93ced30a4179e5ece0e" id="r_ab743c4be7c94d93ced30a4179e5ece0e"><td class="memItemLeft" align="right" valign="top"><a id="ab743c4be7c94d93ced30a4179e5ece0e" name="ab743c4be7c94d93ced30a4179e5ece0e"></a>
+std::shared_ptr&lt; <a class="el" href="classpycanha_1_1Formulas.html">Formulas</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>formulas_to_release</b> (Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>) const</td></tr>
+<tr class="memitem:a0e291cb70ba9e2e7853cde2a2acbb5f7" id="r_a0e291cb70ba9e2e7853cde2a2acbb5f7"><td class="memItemLeft" align="right" valign="top"><a id="a0e291cb70ba9e2e7853cde2a2acbb5f7" name="a0e291cb70ba9e2e7853cde2a2acbb5f7"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>release_formula</b> (<a class="el" href="classpycanha_1_1Formulas.html">Formulas</a> &amp;formulas, Index idx1, Index idx2, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>)</td></tr>
+<tr class="memitem:a2f5b86cbaefa7d218b4102f2e828a6b5" id="r_a2f5b86cbaefa7d218b4102f2e828a6b5"><td class="memItemLeft" align="right" valign="top"><a id="a2f5b86cbaefa7d218b4102f2e828a6b5" name="a2f5b86cbaefa7d218b4102f2e828a6b5"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>release_formulas</b> (std::size_t count, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>, const std::function&lt; std::optional&lt; Index &gt;(std::size_t, int)&gt; &amp;index_of)</td></tr>
+<tr class="memitem:aba2ed3cea431ce40240acd8d20bcc26b" id="r_aba2ed3cea431ce40240acd8d20bcc26b"><td class="memItemLeft" align="right" valign="top"><a id="aba2ed3cea431ce40240acd8d20bcc26b" name="aba2ed3cea431ce40240acd8d20bcc26b"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>after_user_write</b> (bool written, Index idx1, Index idx2)</td></tr>
+<tr class="memitem:acf3e8ee3a8e180720f6778bb8bf1feab" id="r_acf3e8ee3a8e180720f6778bb8bf1feab"><td class="memItemLeft" align="right" valign="top"><a id="acf3e8ee3a8e180720f6778bb8bf1feab" name="acf3e8ee3a8e180720f6778bb8bf1feab"></a>
+<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a>&#160;</td><td class="memItemRight" valign="bottom"><b>key_at</b> (Index idx) const</td></tr>
 <tr class="memitem:a5419e8e4983c16b4d9cf529722984845" id="r_a5419e8e4983c16b4d9cf529722984845"><td class="memItemLeft" align="right" valign="top"><a id="a5419e8e4983c16b4d9cf529722984845" name="a5419e8e4983c16b4d9cf529722984845"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>remap_nodes</b> (char type, std::span&lt; const Index &gt; old_to_new)</td></tr>
 <tr class="memitem:a53d1287391c0ea66c3679493fa2a5196" id="r_a53d1287391c0ea66c3679493fa2a5196"><td class="memItemLeft" align="right" valign="top"><a id="a53d1287391c0ea66c3679493fa2a5196" name="a53d1287391c0ea66c3679493fa2a5196"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>reorder_nodes</b> (std::span&lt; const Index &gt; old_to_new, Index old_diff_count)</td></tr>
-<tr class="memitem:a691b5f6740535fa18fe2bd1944b1e50a" id="r_a691b5f6740535fa18fe2bd1944b1e50a"><td class="memTemplParams" colspan="2"><a id="a691b5f6740535fa18fe2bd1944b1e50a" name="a691b5f6740535fa18fe2bd1944b1e50a"></a>
+<tr class="memitem:ab5ac883090344a165ee911e5cb125601" id="r_ab5ac883090344a165ee911e5cb125601"><td class="memItemLeft" align="right" valign="top"><a id="ab5ac883090344a165ee911e5cb125601" name="ab5ac883090344a165ee911e5cb125601"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>remap_both_blocks</b> (std::span&lt; const Index &gt; diff_old_to_new, std::span&lt; const Index &gt; bound_old_to_new)</td></tr>
+<tr class="memitem:a8da5a765c5b59a6a45e0e8a1e8c6acef" id="r_a8da5a765c5b59a6a45e0e8a1e8c6acef"><td class="memTemplParams" colspan="2"><a id="a8da5a765c5b59a6a45e0e8a1e8c6acef" name="a8da5a765c5b59a6a45e0e8a1e8c6acef"></a>
+template&lt;typename IndexOf, typename Describe&gt; </td></tr>
+<tr class="memitem:a8da5a765c5b59a6a45e0e8a1e8c6acef template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>add_couplings_impl</b> (std::span&lt; const double &gt; values, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>, const IndexOf &amp;index_of, const Describe &amp;describe)</td></tr>
+<tr class="memitem:a8361268a573ee8d0f0a41bc2cb505047" id="r_a8361268a573ee8d0f0a41bc2cb505047"><td class="memTemplParams" colspan="2"><a id="a8361268a573ee8d0f0a41bc2cb505047" name="a8361268a573ee8d0f0a41bc2cb505047"></a>
 template&lt;typename NodeNumber&gt; </td></tr>
-<tr class="memitem:a691b5f6740535fa18fe2bd1944b1e50a template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>add_couplings_impl</b> (std::span&lt; const NodeNumber &gt; node_nums_1, std::span&lt; const NodeNumber &gt; node_nums_2, std::span&lt; const double &gt; values, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge)</td></tr>
+<tr class="memitem:a8361268a573ee8d0f0a41bc2cb505047 template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>add_couplings_sm</b> (std::span&lt; const NodeNumber &gt; node_nums_1, std::span&lt; const NodeNumber &gt; node_nums_2, std::span&lt; const double &gt; values, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>, const <a class="el" href="structpycanha_1_1SubmodelColumn.html">SubmodelColumn</a> &amp;submodels_1, const <a class="el" href="structpycanha_1_1SubmodelColumn.html">SubmodelColumn</a> &amp;submodels_2)</td></tr>
+<tr class="memitem:a4985634ac84c0ce66561c719619c00f1" id="r_a4985634ac84c0ce66561c719619c00f1"><td class="memTemplParams" colspan="2"><a id="a4985634ac84c0ce66561c719619c00f1" name="a4985634ac84c0ce66561c719619c00f1"></a>
+template&lt;typename IndexOf, typename Describe&gt; </td></tr>
+<tr class="memitem:a4985634ac84c0ce66561c719619c00f1 template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>get_values_impl</b> (std::span&lt; double &gt; values, const IndexOf &amp;index_of, const Describe &amp;describe)</td></tr>
+<tr class="memitem:abf1aa1f09516a817468478b9bab20c35" id="r_abf1aa1f09516a817468478b9bab20c35"><td class="memTemplParams" colspan="2"><a id="abf1aa1f09516a817468478b9bab20c35" name="abf1aa1f09516a817468478b9bab20c35"></a>
+template&lt;typename IndexOf, typename Describe&gt; </td></tr>
+<tr class="memitem:abf1aa1f09516a817468478b9bab20c35 template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>set_values_impl</b> (std::span&lt; const double &gt; values, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>, const IndexOf &amp;index_of, const Describe &amp;describe)</td></tr>
+<tr class="memitem:aa30788650f6ba9b02ab375e445e734eb" id="r_aa30788650f6ba9b02ab375e445e734eb"><td class="memItemLeft" align="right" valign="top"><a id="aa30788650f6ba9b02ab375e445e734eb" name="aa30788650f6ba9b02ab375e445e734eb"></a>
+<a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>get_values_sm</b> (std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_1, std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_2, std::span&lt; double &gt; values, const <a class="el" href="structpycanha_1_1SubmodelColumn.html">SubmodelColumn</a> &amp;submodels_1, const <a class="el" href="structpycanha_1_1SubmodelColumn.html">SubmodelColumn</a> &amp;submodels_2)</td></tr>
+<tr class="memitem:ab6f38de84da3d2c7b20cd13d5eb88fa4" id="r_ab6f38de84da3d2c7b20cd13d5eb88fa4"><td class="memItemLeft" align="right" valign="top"><a id="ab6f38de84da3d2c7b20cd13d5eb88fa4" name="ab6f38de84da3d2c7b20cd13d5eb88fa4"></a>
+<a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><b>set_values_sm</b> (std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_1, std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; node_nums_2, std::span&lt; const double &gt; values, Origin <a class="el" href="#a682476c989783a81194a7158d04a06ef">source</a>, const <a class="el" href="structpycanha_1_1SubmodelColumn.html">SubmodelColumn</a> &amp;submodels_1, const <a class="el" href="structpycanha_1_1SubmodelColumn.html">SubmodelColumn</a> &amp;submodels_2)</td></tr>
 <tr class="memitem:a6d9b7d094ff0bbc39fb8926d8082bba2" id="r_a6d9b7d094ff0bbc39fb8926d8082bba2"><td class="memItemLeft" align="right" valign="top"><a id="a6d9b7d094ff0bbc39fb8926d8082bba2" name="a6d9b7d094ff0bbc39fb8926d8082bba2"></a>
 std::optional&lt; std::pair&lt; Index, Index &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>get_indices_from_node_numbers</b> (Index node_num_1, Index node_num_2)</td></tr>
-<tr class="memitem:a25d2dd8d891280b6f5f342b4d6858e70" id="r_a25d2dd8d891280b6f5f342b4d6858e70"><td class="memItemLeft" align="right" valign="top"><a id="a25d2dd8d891280b6f5f342b4d6858e70" name="a25d2dd8d891280b6f5f342b4d6858e70"></a>
-std::tuple&lt; Index, Index, Eigen::SparseMatrix&lt; double, Eigen::RowMajor &gt; * &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>get_indices_and_sparse_from_node_numbers</b> (Index node_num_1, Index node_num_2)</td></tr>
+<tr class="memitem:a3b92c92b5bba27188308b80cc2af7ba6" id="r_a3b92c92b5bba27188308b80cc2af7ba6"><td class="memItemLeft" align="right" valign="top"><a id="a3b92c92b5bba27188308b80cc2af7ba6" name="a3b92c92b5bba27188308b80cc2af7ba6"></a>
+std::optional&lt; std::pair&lt; Index, Index &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>get_indices_from_node_numbers</b> (<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_1, <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num_2, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_1, <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> submodel_2)</td></tr>
+<tr class="memitem:ab56cca26886f65db4c6f0b7eb5108f69" id="r_ab56cca26886f65db4c6f0b7eb5108f69"><td class="memItemLeft" align="right" valign="top"><a id="ab56cca26886f65db4c6f0b7eb5108f69" name="ab56cca26886f65db4c6f0b7eb5108f69"></a>
+std::tuple&lt; Index, Index, const Eigen::SparseMatrix&lt; double, Eigen::RowMajor &gt; * &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>get_indices_and_sparse_from_node_numbers</b> (Index node_num_1, Index node_num_2)</td></tr>
 <tr class="memitem:ac85553b85c83f1b0f7e050f235f5527d" id="r_ac85553b85c83f1b0f7e050f235f5527d"><td class="memItemLeft" align="right" valign="top"><a id="ac85553b85c83f1b0f7e050f235f5527d" name="ac85553b85c83f1b0f7e050f235f5527d"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>is_coupling_trivial_zero_from_node_numbers</b> (Index node_num_1, Index node_num_2)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-static-methods" class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
+Static Private Member Functions</h2></td></tr>
+<tr class="memitem:af06af97e49f89bfdfbbfa19f02559d72" id="r_af06af97e49f89bfdfbbfa19f02559d72"><td class="memItemLeft" align="right" valign="top"><a id="af06af97e49f89bfdfbbfa19f02559d72" name="af06af97e49f89bfdfbbfa19f02559d72"></a>
+static std::optional&lt; std::pair&lt; Index, Index &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>ordered_pair</b> (Index idx1, Index idx2)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -190,6 +266,10 @@ Private Attributes</h2></td></tr>
 std::shared_ptr&lt; Nodes &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_nodes</b></td></tr>
 <tr class="memitem:a90765960802c0fe234ace92e5d1af1e5" id="r_a90765960802c0fe234ace92e5d1af1e5"><td class="memItemLeft" align="right" valign="top"><a id="a90765960802c0fe234ace92e5d1af1e5" name="a90765960802c0fe234ace92e5d1af1e5"></a>
 CouplingMatrices&#160;</td><td class="memItemRight" valign="bottom"><b>_matrices</b></td></tr>
+<tr class="memitem:aa37fce05b5f9748f9d8edf9706636c42" id="r_aa37fce05b5f9748f9d8edf9706636c42"><td class="memItemLeft" align="right" valign="top"><a id="aa37fce05b5f9748f9d8edf9706636c42" name="aa37fce05b5f9748f9d8edf9706636c42"></a>
+std::weak_ptr&lt; <a class="el" href="classpycanha_1_1Formulas.html">Formulas</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_formulas</b></td></tr>
+<tr class="memitem:a87baaa571930c857027d1963df6b5fea" id="r_a87baaa571930c857027d1963df6b5fea"><td class="memItemLeft" align="right" valign="top"><a id="a87baaa571930c857027d1963df6b5fea" name="a87baaa571930c857027d1963df6b5fea"></a>
+EntityType&#160;</td><td class="memItemRight" valign="bottom"><b>_formula_target</b> {}</td></tr>
 <tr class="memitem:a90634ee911ca51e565c983bf2e68fc30" id="r_a90634ee911ca51e565c983bf2e68fc30"><td class="memItemLeft" align="right" valign="top"><a id="a90634ee911ca51e565c983bf2e68fc30" name="a90634ee911ca51e565c983bf2e68fc30"></a>
 std::uint64_t&#160;</td><td class="memItemRight" valign="bottom"><b>_synced_version</b> = std::numeric_limits&lt;std::uint64_t&gt;::max()</td></tr>
 <tr class="memitem:a3a4a4a40035d824679a672252cf0df68" id="r_a3a4a4a40035d824679a672252cf0df68"><td class="memItemLeft" align="right" valign="top"><a id="a3a4a4a40035d824679a672252cf0df68" name="a3a4a4a40035d824679a672252cf0df68"></a>
@@ -211,13 +291,15 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>RadiativeCouplings</
 class&#160;</td><td class="memItemRight" valign="bottom"><b>ThermalNetwork</b></td></tr>
 <tr class="memitem:a5244bf5604278ded8dffdab97b513e0f" id="r_a5244bf5604278ded8dffdab97b513e0f"><td class="memItemLeft" align="right" valign="top"><a id="a5244bf5604278ded8dffdab97b513e0f" name="a5244bf5604278ded8dffdab97b513e0f"></a>
 class&#160;</td><td class="memItemRight" valign="bottom"><b>SteadyStateNonSymmetricSolver</b></td></tr>
+<tr class="memitem:a4c0871ee7da56c5d3ce3cfad89424a03" id="r_a4c0871ee7da56c5d3ce3cfad89424a03"><td class="memItemLeft" align="right" valign="top"><a id="a4c0871ee7da56c5d3ce3cfad89424a03" name="a4c0871ee7da56c5d3ce3cfad89424a03"></a>
+class&#160;</td><td class="memItemRight" valign="bottom"><b>detail::NetworkMerge</b></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Aggregates the thermal coupling matrices for a network of <span class="tt"><a class="el" href="classpycanha_1_1Nodes.html">Nodes</a></span>.</p>
 <p>The class preserves the legacy public interface while delegating the actual matrix management to a composed <span class="tt"><a class="el" href="classpycanha_1_1CouplingMatrices.html">CouplingMatrices</a></span> instance. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a16d9782810c15f42599e4244ba1ce1f4" name="a16d9782810c15f42599e4244ba1ce1f4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a16d9782810c15f42599e4244ba1ce1f4">&#9670;&#160;</a></span>add_couplings() <span class="overload">[1/2]</span></h2>
+<a id="aa8bee47652239f3e2e42508c7fac973f" name="aa8bee47652239f3e2e42508c7fac973f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa8bee47652239f3e2e42508c7fac973f">&#9670;&#160;</a></span>add_couplings() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -225,12 +307,12 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>SteadyStateNonSymmet
         <tr>
           <td class="memname"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a> pycanha::Couplings::add_couplings </td>
           <td>(</td>
-          <td class="paramtype">std::span&lt; const NodeNum &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_1</em></span>, </td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_1</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::span&lt; const NodeNum &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_2</em></span>, </td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_2</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -240,7 +322,64 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>SteadyStateNonSymmet
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a></td>          <td class="paramname"><span class="paramname"><em>merge</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354a1038b7c5b38b3977c52e47d18cc741ee">CouplingMerge::OVERWRITE</a></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a></td>          <td class="paramname"><span class="paramname"><em>merge</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a></td>          <td class="paramname"><span class="paramname"><em>submodel_1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a></td>          <td class="paramname"><span class="paramname"><em>submodel_2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Origin</td>          <td class="paramname"><span class="paramname"><em>source</em></span><span class="paramdefsep"> = </span><span class="paramdefval">Origin::user</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The same for nodes of submodels: one submodel for each end of every coupling, or one per coupling and end (arrays as long as the values). </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_aa8bee47652239f3e2e42508c7fac973f_cgraph.svg" width="552" height="111"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a61f0bca9a87d5831a6de80a2c7cf175d" name="a61f0bca9a87d5831a6de80a2c7cf175d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a61f0bca9a87d5831a6de80a2c7cf175d">&#9670;&#160;</a></span>add_couplings() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a> pycanha::Couplings::add_couplings </td>
+          <td>(</td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::span&lt; const double &gt;</td>          <td class="paramname"><span class="paramname"><em>values</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a></td>          <td class="paramname"><span class="paramname"><em>merge</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354a1038b7c5b38b3977c52e47d18cc741ee">CouplingMerge::OVERWRITE</a></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Origin</td>          <td class="paramname"><span class="paramname"><em>source</em></span><span class="paramdefsep"> = </span><span class="paramdefval">Origin::user</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -249,54 +388,18 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>SteadyStateNonSymmet
 <p>The arrays are read in place, never copied, and every value is written once, into the matrix storage. Entry i couples node_nums_1[i] and node_nums_2[i], in either order. Dropped, and reported: an unknown node, the same node on both ends, a negative or non-finite value, and the whole call when the three arrays differ in length.</p>
 <p>The fastest path is taken per block (dd, db, bb) when the call's entries of that block are sorted by (lower internal index, higher internal index) and come after every coupling already stored there &ndash; for an all-diffusive model simply "sorted by (smaller node number,
 larger node number)", as a builder or a numpy grid produces them. They are then appended directly, O(k). Otherwise they are sorted (O(k) by row plus a sort inside each row) and merged into the block in place, O(stored + k). A coupling that already exists, or that the call gives more than once, is resolved by <code class="param">merge</code>.</p>
+<p><code class="param">source</code> says who writes. It may write the new couplings and those whose source does not outrank it (user over file over generated), and becomes their source; the value that was there is gone. The other couplings keep their value and are counted in <a class="el" href="structpycanha_1_1BulkReport.html#aa668b1d01e3260d77e3e032945c6a4cc">BulkReport::kept</a>. Origin::none writes nothing: every entry is rejected.</p>
 <p>Pointers into the coupling values (get_coupling_value_ref) are invalidated. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_a16d9782810c15f42599e4244ba1ce1f4_cgraph.svg" width="159" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_a61f0bca9a87d5831a6de80a2c7cf175d_cgraph.svg" width="356" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="aff82961851a566b1fba7a94a2d4c405c" name="aff82961851a566b1fba7a94a2d4c405c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aff82961851a566b1fba7a94a2d4c405c">&#9670;&#160;</a></span>add_couplings() <span class="overload">[2/2]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a> pycanha::Couplings::add_couplings </td>
-          <td>(</td>
-          <td class="paramtype">std::span&lt; const std::int64_t &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_1</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">std::span&lt; const std::int64_t &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_2</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">std::span&lt; const double &gt;</td>          <td class="paramname"><span class="paramname"><em>values</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a></td>          <td class="paramname"><span class="paramname"><em>merge</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354a1038b7c5b38b3977c52e47d18cc741ee">CouplingMerge::OVERWRITE</a></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>The same, reading 64-bit node numbers in place. A number outside the NodeNum range is rejected, never wrapped. </p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_aff82961851a566b1fba7a94a2d4c405c_cgraph.svg" width="356" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="a5891a2bb5e813828d13392cb662a7db2" name="a5891a2bb5e813828d13392cb662a7db2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5891a2bb5e813828d13392cb662a7db2">&#9670;&#160;</a></span>append_couplings()</h2>
+<a id="af8ec627d6b7be752dc1563dea8600eb2" name="af8ec627d6b7be752dc1563dea8600eb2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af8ec627d6b7be752dc1563dea8600eb2">&#9670;&#160;</a></span>append_couplings()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -304,22 +407,123 @@ Here is the call graph for this function:</div>
         <tr>
           <td class="memname"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a> pycanha::Couplings::append_couplings </td>
           <td>(</td>
-          <td class="paramtype">std::span&lt; const <a class="el" href="structpycanha_1_1CouplingChunk.html">CouplingChunk</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>chunks</em></span></td><td>)</td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="structpycanha_1_1CouplingChunk.html">CouplingChunk</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>chunks</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">Origin</td>          <td class="paramname"><span class="paramname"><em>source</em></span><span class="paramdefsep"> = </span><span class="paramdefval">Origin::user</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Specific bulk insertion by internal node index, see <a class="el" href="classpycanha_1_1CouplingMatrices.html#a5e0843d5845763f4bfaab45b5bee3a6e" title="Specific bulk insertion by internal node index.">CouplingMatrices::append_couplings</a>. The matrices are first sized to the current nodes. </p>
+<p>Specific bulk insertion by internal node index, see <a class="el" href="classpycanha_1_1CouplingMatrices.html#a79bb8c1a2e0495ae411007f5aa8064d6" title="Specific bulk insertion by internal node index.">CouplingMatrices::append_couplings</a>. The matrices are first sized to the current nodes. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_a5891a2bb5e813828d13392cb662a7db2_cgraph.svg" width="380" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_af8ec627d6b7be752dc1563dea8600eb2_cgraph.svg" width="380" height="174"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a38b69bfc54ce233a79af66f76f306f3c" name="a38b69bfc54ce233a79af66f76f306f3c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a38b69bfc54ce233a79af66f76f306f3c">&#9670;&#160;</a></span>get_coupling_from_coupling_idx()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpycanha_1_1Coupling.html">Coupling</a> pycanha::Couplings::get_coupling_from_coupling_idx </td>
+          <td>(</td>
+          <td class="paramtype">Index</td>          <td class="paramname"><span class="paramname"><em>cidx</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The coupling stored at position <code class="param">cidx</code>. Throws std::logic_error when one of its nodes belongs to a submodel: use get_coupling_sm_from_coupling_idx. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_a38b69bfc54ce233a79af66f76f306f3c_cgraph.svg" width="162" height="96"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a845f8cdf7722d34f187a2bedce65cafa" name="a845f8cdf7722d34f187a2bedce65cafa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a845f8cdf7722d34f187a2bedce65cafa">&#9670;&#160;</a></span>get_coupling_sm_from_coupling_idx()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; <a class="el" href="structpycanha_1_1CouplingSm.html">CouplingSm</a> &gt; pycanha::Couplings::get_coupling_sm_from_coupling_idx </td>
+          <td>(</td>
+          <td class="paramtype">Index</td>          <td class="paramname"><span class="paramname"><em>cidx</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The coupling stored at position <code class="param">cidx</code>, with the submodels of its nodes; nullopt for a bad position. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_a845f8cdf7722d34f187a2bedce65cafa_cgraph.svg" width="188" height="96"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="aeb2a45bc8650becfa0538366c4c05f63" name="aeb2a45bc8650becfa0538366c4c05f63"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeb2a45bc8650becfa0538366c4c05f63">&#9670;&#160;</a></span>get_coupling_value_ref()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">double * pycanha::Couplings::get_coupling_value_ref </td>
+          <td>(</td>
+          <td class="paramtype">Index</td>          <td class="paramname"><span class="paramname"><em>node_num_1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Index</td>          <td class="paramname"><span class="paramname"><em>node_num_2</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The address of the stored value of a coupling; nullptr when it is not stored. For the library and for advanced users: nothing checks what is done with it. It stays valid from the solver's initialize(), which puts the couplings in compressed storage, until a coupling is inserted or removed or the nodes change, which also makes the solver need initialize() again. Before initialize(), any call that compresses the couplings may move the value it points to: an insertion, compress(), a bulk call, <a class="el" href="#a682476c989783a81194a7158d04a06ef">source()</a>, or generated formulas added on couplings. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_aeb2a45bc8650becfa0538366c4c05f63_cgraph.svg" width="191" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
 <a id="a96cf619a41f0d2daa99c498920354980" name="a96cf619a41f0d2daa99c498920354980"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a96cf619a41f0d2daa99c498920354980">&#9670;&#160;</a></span>get_values()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a96cf619a41f0d2daa99c498920354980">&#9670;&#160;</a></span>get_values() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -327,12 +531,12 @@ Here is the call graph for this function:</div>
         <tr>
           <td class="memname"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a> pycanha::Couplings::get_values </td>
           <td>(</td>
-          <td class="paramtype">std::span&lt; const NodeNum &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_1</em></span>, </td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_1</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::span&lt; const NodeNum &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_2</em></span>, </td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_2</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -345,13 +549,55 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_a96cf619a41f0d2daa99c498920354980_cgraph.svg" width="380" height="200"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_a96cf619a41f0d2daa99c498920354980_cgraph.svg" width="159" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="ac62f9af153ef3bbd4240a004e923d9e5" name="ac62f9af153ef3bbd4240a004e923d9e5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac62f9af153ef3bbd4240a004e923d9e5">&#9670;&#160;</a></span>set_values()</h2>
+<a id="a04b632ff64dffc67e178e89908a6e9ac" name="a04b632ff64dffc67e178e89908a6e9ac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a04b632ff64dffc67e178e89908a6e9ac">&#9670;&#160;</a></span>get_values() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a> pycanha::Couplings::get_values </td>
+          <td>(</td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::span&lt; double &gt;</td>          <td class="paramname"><span class="paramname"><em>values</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a></td>          <td class="paramname"><span class="paramname"><em>submodel_1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a></td>          <td class="paramname"><span class="paramname"><em>submodel_2</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>get_values and set_values for nodes of submodels, with submodels as in add_couplings. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_a04b632ff64dffc67e178e89908a6e9ac_cgraph.svg" width="356" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a7fd4e9bd023596bb0775acb3a2735c76" name="a7fd4e9bd023596bb0775acb3a2735c76"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7fd4e9bd023596bb0775acb3a2735c76">&#9670;&#160;</a></span>set_values()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -359,25 +605,65 @@ Here is the call graph for this function:</div>
         <tr>
           <td class="memname"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a> pycanha::Couplings::set_values </td>
           <td>(</td>
-          <td class="paramtype">std::span&lt; const NodeNum &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_1</em></span>, </td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_1</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::span&lt; const NodeNum &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_2</em></span>, </td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>node_nums_2</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::span&lt; const double &gt;</td>          <td class="paramname"><span class="paramname"><em>values</em></span>&#160;)</td>
+          <td class="paramtype">std::span&lt; const double &gt;</td>          <td class="paramname"><span class="paramname"><em>values</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Origin</td>          <td class="paramname"><span class="paramname"><em>source</em></span><span class="paramdefsep"> = </span><span class="paramdefval">Origin::user</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Changes the values of existing couplings, as set_coupling_value does; a missing coupling or node, or a negative value, is skipped and reported. </p>
+<p>Changes the values of existing couplings, as set_coupling_value does; a missing coupling or node, or a negative value, is skipped and reported. <code class="param">source</code> as in add_couplings. Outside a solve it compresses the matrices first, which moves the values when couplings were inserted one at a time before. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_ac62f9af153ef3bbd4240a004e923d9e5_cgraph.svg" width="380" height="200"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_a7fd4e9bd023596bb0775acb3a2735c76_cgraph.svg" width="356" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a682476c989783a81194a7158d04a06ef" name="a682476c989783a81194a7158d04a06ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a682476c989783a81194a7158d04a06ef">&#9670;&#160;</a></span>source()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; Origin &gt; pycanha::Couplings::source </td>
+          <td>(</td>
+          <td class="paramtype">Index</td>          <td class="paramname"><span class="paramname"><em>node_num_1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Index</td>          <td class="paramname"><span class="paramname"><em>node_num_2</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Who made the coupling between two nodes; nullopt when it is not stored or a node is unknown. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_a682476c989783a81194a7158d04a06ef_cgraph.svg" width="159" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -401,6 +687,37 @@ Here is the call graph for this function:</div>
 Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_a40a81e3195857ff8ccd94994aaa843f2_cgraph.svg" width="183" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a7b1ef148abd92f68da63cfa656c85271" name="a7b1ef148abd92f68da63cfa656c85271"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b1ef148abd92f68da63cfa656c85271">&#9670;&#160;</a></span>to_arrays()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structpycanha_1_1Couplings_1_1CouplingArrays.html">Couplings::CouplingArrays</a> pycanha::Couplings::to_arrays </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Throws std::logic_error when a node belongs to a submodel: the numbers alone do not tell those nodes apart; use to_arrays_sm. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1Couplings_a7b1ef148abd92f68da63cfa656c85271_cgraph.svg" width="380" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>

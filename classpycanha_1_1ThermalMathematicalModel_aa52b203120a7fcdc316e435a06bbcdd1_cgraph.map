@@ -1,0 +1,6 @@
+<map id="pycanha::ThermalMathematicalModel::flatten" name="pycanha::ThermalMathematicalModel::flatten">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,29,234,74"/>
+<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="68,28,66,19,75,10,93,5,120,3,149,5,168,14,163,14,147,10,119,8,94,10,78,15,71,21,73,30"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1Nodes.html#a4a1eb2be008e6cdae86f69ff913852b8" title="Every existing submodel, ROOT first, then by id." alt="" coords="282,38,505,66"/>
+<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="234,49,269,52,264,52,234,54"/>
+</map>

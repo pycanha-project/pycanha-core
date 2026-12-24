@@ -8,5 +8,7 @@ var dir_915e0741d88c1430465147ef51525514 =
     [ "parallel_for.hpp", "parallel__for_8hpp_source.html", null ],
     [ "profiling.hpp", "profiling_8hpp_source.html", null ],
     [ "RandomGenerators.hpp", "RandomGenerators_8hpp_source.html", null ],
-    [ "SparseUtils.hpp", "SparseUtils_8hpp_source.html", null ]
+    [ "SparseUtils.hpp", "SparseUtils_8hpp_source.html", null ],
+    [ "thread_pool.hpp", "thread__pool_8hpp_source.html", null ],
+    [ "threads.hpp", "threads_8hpp_source.html", null ]
 ];

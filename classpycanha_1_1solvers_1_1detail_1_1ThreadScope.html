@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -112,13 +112,15 @@ ThreadScope &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
+<tr class="memitem:a29ad2e378b01e59d2fd958e87a9720c1" id="r_a29ad2e378b01e59d2fd958e87a9720c1"><td class="memItemLeft" align="right" valign="top"><a id="a29ad2e378b01e59d2fd958e87a9720c1" name="a29ad2e378b01e59d2fd958e87a9720c1"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>_count</b></td></tr>
 <tr class="memitem:a4042a99abffeac4d33114cfdb1f6e933" id="r_a4042a99abffeac4d33114cfdb1f6e933"><td class="memItemLeft" align="right" valign="top"><a id="a4042a99abffeac4d33114cfdb1f6e933" name="a4042a99abffeac4d33114cfdb1f6e933"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>_previous_mkl</b></td></tr>
 <tr class="memitem:afffe1e24869104b59cda9ac18584aaac" id="r_afffe1e24869104b59cda9ac18584aaac"><td class="memItemLeft" align="right" valign="top"><a id="afffe1e24869104b59cda9ac18584aaac" name="afffe1e24869104b59cda9ac18584aaac"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><b>_previous_openmp</b></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Sets the threads of the calling thread for one MKL call and restores the previous setting afterwards. MKL's LAPACK follows MKL's setting, but the two-level PARDISO factorization follows OpenMP's, which defaults to every logical CPU: both are set. 0 keeps MKL's setting (MKL_NUM_THREADS, or the physical cores) and applies it to OpenMP too. </p>
+<div class="textblock"><p>Sets the threads of the calling thread for one MKL call and restores the previous setting afterwards. MKL's LAPACK follows MKL's setting, but the two-level PARDISO factorization follows OpenMP's, which defaults to every logical CPU: both are set. 0 uses pycanha::solver_threads(). </p>
 </div><hr/>The documentation for this class was generated from the following file:<ul>
 <li>pycanha-core/src/solvers/<a class="el" href="thread__scope_8hpp_source.html">thread_scope.hpp</a></li>
 </ul>

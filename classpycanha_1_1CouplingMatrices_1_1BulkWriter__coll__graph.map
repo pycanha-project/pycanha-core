@@ -1,5 +1,9 @@
 <map id="pycanha::CouplingMatrices::BulkWriter" name="pycanha::CouplingMatrices::BulkWriter">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,106,203,151"/>
-<area shape="rect" id="Node000002" href="$classpycanha_1_1CouplingMatrices.html" title=" " alt="" coords="5,5,203,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="106,47,107,106,101,105,102,51"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="171,224,368,268"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1CouplingMatrices.html" title=" " alt="" coords="5,114,203,142"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="136,149,241,222,236,224,134,154"/>
+<area shape="rect" id="Node000003" href="$classpycanha_1_1SolveDepth.html" title=" " alt="" coords="24,5,184,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="105,46,107,114,101,113,103,51"/>
+<area shape="rect" id="Node000004" href="$structpycanha_1_1CouplingMatrices_1_1EntryOrigins.html" title=" " alt="" coords="227,106,424,151"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="310,164,282,225,278,221,306,166"/>
 </map>

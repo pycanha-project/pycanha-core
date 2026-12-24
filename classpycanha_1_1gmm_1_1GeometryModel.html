@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -159,7 +159,7 @@ const TriMeshD &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>root_
 <tr class="memitem:a4bf80da2c18472b7c9bc0faf99a72878" id="r_a4bf80da2c18472b7c9bc0faf99a72878"><td class="memItemLeft" align="right" valign="top"><a id="a4bf80da2c18472b7c9bc0faf99a72878" name="a4bf80da2c18472b7c9bc0faf99a72878"></a>
 const std::shared_ptr&lt; <a class="el" href="classpycanha_1_1gmm_1_1GeometryGroup.html">GeometryGroup</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>root_group</b> () const noexcept</td></tr>
 <tr class="memitem:a0288d06c31a02d07f7541833286993f0" id="r_a0288d06c31a02d07f7541833286993f0"><td class="memItemLeft" align="right" valign="top"><a id="a0288d06c31a02d07f7541833286993f0" name="a0288d06c31a02d07f7541833286993f0"></a>
-std::span&lt; const FaceId &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>faces_of_node</b> (NodeNum node_num) const</td></tr>
+std::span&lt; const FaceId &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>faces_of_node</b> (<a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> node_num) const</td></tr>
 <tr class="memitem:a82bb0323c384c4fb83710bd9c98f503b" id="r_a82bb0323c384c4fb83710bd9c98f503b"><td class="memItemLeft" align="right" valign="top"><a id="a82bb0323c384c4fb83710bd9c98f503b" name="a82bb0323c384c4fb83710bd9c98f503b"></a>
 std::vector&lt; <a class="el" href="structpycanha_1_1radiative_1_1ScenePart.html">radiative::ScenePart</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>mesh_parts</b> (std::span&lt; const std::string &gt; split={}) const</td></tr>
 <tr class="memitem:a46042b8d5f05415be8bee4732e79e7c6" id="r_a46042b8d5f05415be8bee4732e79e7c6"><td class="memItemLeft" align="right" valign="top"><a id="a46042b8d5f05415be8bee4732e79e7c6" name="a46042b8d5f05415be8bee4732e79e7c6"></a>
@@ -167,6 +167,8 @@ std::vector&lt; <a class="el" href="structpycanha_1_1radiative_1_1ScenePart.html
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
+<tr class="memitem:ad8daa07fcdbdd304441f2cb44c754436" id="r_ad8daa07fcdbdd304441f2cb44c754436"><td class="memItemLeft" align="right" valign="top"><a id="ad8daa07fcdbdd304441f2cb44c754436" name="ad8daa07fcdbdd304441f2cb44c754436"></a>
+std::shared_ptr&lt; GeometryModel &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>copy</b> (std::string new_name) const</td></tr>
 <tr class="memitem:aade7ac9f13aedb69bd9356ff61d509de" id="r_aade7ac9f13aedb69bd9356ff61d509de"><td class="memItemLeft" align="right" valign="top"><a id="aade7ac9f13aedb69bd9356ff61d509de" name="aade7ac9f13aedb69bd9356ff61d509de"></a>
 std::shared_ptr&lt; <a class="el" href="classpycanha_1_1gmm_1_1Geometry.html">Geometry</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>find</b> (const std::string &amp;name) const</td></tr>
 <tr class="memitem:a921b7e04799d65a891a915634db847f4" id="r_a921b7e04799d65a891a915634db847f4"><td class="memItemLeft" align="right" valign="top"><a id="a921b7e04799d65a891a915634db847f4" name="a921b7e04799d65a891a915634db847f4"></a>
@@ -214,7 +216,12 @@ TriMeshF&#160;</td><td class="memItemRight" valign="bottom"><b>_cached_mesh</b><
 <tr class="memitem:a3c1bb5305bcbf14c778ad32a43efcf40" id="r_a3c1bb5305bcbf14c778ad32a43efcf40"><td class="memItemLeft" align="right" valign="top"><a id="a3c1bb5305bcbf14c778ad32a43efcf40" name="a3c1bb5305bcbf14c778ad32a43efcf40"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>_faces_of_node_dirty</b> = true</td></tr>
 <tr class="memitem:aa6ce018b215277600cd222edab164058" id="r_aa6ce018b215277600cd222edab164058"><td class="memItemLeft" align="right" valign="top"><a id="aa6ce018b215277600cd222edab164058" name="aa6ce018b215277600cd222edab164058"></a>
-std::unordered_map&lt; NodeNum, std::vector&lt; FaceId &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_cached_faces_of_node</b></td></tr>
+std::unordered_map&lt; <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a>, std::vector&lt; FaceId &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_cached_faces_of_node</b></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-friends" class="groupheader"><a id="friends" name="friends"></a>
+Friends</h2></td></tr>
+<tr class="memitem:a425faf7f3d82389e644b312b5571d5e3" id="r_a425faf7f3d82389e644b312b5571d5e3"><td class="memItemLeft" align="right" valign="top"><a id="a425faf7f3d82389e644b312b5571d5e3" name="a425faf7f3d82389e644b312b5571d5e3"></a>
+class&#160;</td><td class="memItemRight" valign="bottom"><b>pycanha::ThermalModel</b></td></tr>
 </table>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>pycanha-core/include/pycanha-core/gmm/<a class="el" href="geometrymodel_8hpp_source.html">geometrymodel.hpp</a></li>

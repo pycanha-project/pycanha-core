@@ -1,0 +1,7 @@
+<map id="pycanha::detail::ShapeText" name="pycanha::detail::ShapeText">
+<area shape="rect" id="Node000001" title=" " alt="" coords="14,229,210,257"/>
+<area shape="rect" id="Node000002" href="$structpycanha_1_1detail_1_1EntityPattern.html" title=" " alt="" coords="5,128,219,156"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="114,170,115,229,109,228,110,173"/>
+<area shape="rect" id="Node000003" href="$structpycanha_1_1detail_1_1NodeRef.html" title=" " alt="" coords="19,5,205,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="113,46,115,128,109,127,111,51"/>
+</map>

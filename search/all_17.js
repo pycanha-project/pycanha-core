@@ -1,9 +1,12 @@
 var searchData=
 [
-  ['warn_0',['warn',['../classpycanha_1_1solvers_1_1Solver.html#a9db32bd1e9ba06d75d7afa3a2071fbec',1,'pycanha::solvers::Solver']]],
-  ['warnings_1',['warnings',['../structpycanha_1_1solvers_1_1SolverReport.html#a6fb19c6e5af34415ab8248bbdfedfaf9',1,'pycanha::solvers::SolverReport::warnings'],['../structpycanha_1_1solvers_1_1ResolvedSettings.html#a58be483f78a4f3e665455e780e65f981',1,'pycanha::solvers::ResolvedSettings::warnings']]],
-  ['weighting_2',['Weighting',['../classpycanha_1_1radiative_1_1detail_1_1Weighting.html',1,'pycanha::radiative::detail']]],
-  ['weighttable_3',['WeightTable',['../classpycanha_1_1radiative_1_1detail_1_1WeightTable.html',1,'pycanha::radiative::detail']]],
-  ['workflow_4',['Development workflow',['../md_docs_2workflow.html',1,'']]],
-  ['works_5',['How it works',['../index.html#autotoc_md4',1,'']]]
+  ['unflatten_0',['unflatten',['../classpycanha_1_1ThermalMathematicalModel.html#a074652a0b40d4eb5dea46c32b2a2c1f7',1,'pycanha::ThermalMathematicalModel']]],
+  ['unset_1',['unset',['../classpycanha_1_1solvers_1_1Solver.html#a21ac6268fe4c46e2b2635e73cba2aff5',1,'pycanha::solvers::Solver']]],
+  ['update_2',['update',['../classpycanha_1_1radiative_1_1RadiativeRetracer.html#a19606704d0eb61dcea0fcdf512836ff4',1,'pycanha::radiative::RadiativeRetracer::update()'],['../classpycanha_1_1solvers_1_1Retracer.html#a4ab304aedcfc7565b4b3da2413453e54',1,'pycanha::solvers::Retracer::update()']]],
+  ['usage_3',['Current repository usage',['../md_docs_2tools.html#autotoc_md71',1,'']]],
+  ['user_4',['user',['../structpycanha_1_1NodeOwners.html#a47d361f3b7bd0aa55077edf8a569555d',1,'pycanha::NodeOwners']]],
+  ['user_5fvalues_5fkept_5',['user_values_kept',['../structpycanha_1_1ExistingDataReport.html#a25831ef9fdc37de2dddd2bebbbd92b57',1,'pycanha::ExistingDataReport::user_values_kept'],['../structpycanha_1_1ExistingCouplingReport.html#a7fd2af5cda8b9901701aed228adca0b4',1,'pycanha::ExistingCouplingReport::user_values_kept']]],
+  ['uses_5fcholesky_6',['uses_cholesky',['../classpycanha_1_1solvers_1_1steady_1_1SteadyState.html#a1920276a10758fc0e7c0971ffbb9e83f',1,'pycanha::solvers::steady::SteadyState']]],
+  ['using_20the_20tools_7',['Using the tools',['../md_docs_2tools.html',1,'']]],
+  ['uvmesher_8',['UvMesher',['../classpycanha_1_1gmm_1_1UvMesher.html',1,'pycanha::gmm']]]
 ];

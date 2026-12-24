@@ -1,7 +1,5 @@
 var searchData=
 [
-  ['implementation_20status_0',['Current implementation status',['../index.html#autotoc_md3',1,'']]],
-  ['index_1',['Index',['../md_docs_2index.html',1,'']]],
-  ['install_2',['Eigen3 not found after conan install',['../md_docs_2faq.html#autotoc_md38',1,'']]],
-  ['it_20works_3',['How it works',['../index.html#autotoc_md4',1,'']]]
+  ['generated_20formulas_0',['Origins and generated formulas',['../md_docs_2formulas.html#autotoc_md18',1,'']]],
+  ['graphviz_20doxygen_20awesome_20css_1',['Doxygen + graphviz + Doxygen Awesome CSS',['../md_docs_2tools.html#autotoc_md67',1,'']]]
 ];

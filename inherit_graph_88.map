@@ -1,3 +1,7 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$structpycanha_1_1Parameters_1_1ParameterSlot.html" title=" " alt="" coords="5,5,164,50"/>
+<area shape="rect" id="Node000000" href="$classpycanha_1_1Formula.html" title=" " alt="" coords="5,32,143,60"/>
+<area shape="rect" id="Node000001" href="$classpycanha_1_1CallableFormula.html" title=" " alt="" coords="200,5,390,33"/>
+<area shape="poly" id="edge1_Node000000_Node000001" title=" " alt="" coords="158,33,202,30,197,31,159,38"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1ExpressionFormula.html" title=" " alt="" coords="191,57,399,85"/>
+<area shape="poly" id="edge2_Node000000_Node000002" title=" " alt="" coords="158,53,193,59,187,59,158,58"/>
 </map>

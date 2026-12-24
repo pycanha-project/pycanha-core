@@ -2,7 +2,7 @@ var classpycanha_1_1Node =
 [
     [ "LocalStorage", "structpycanha_1_1Node_1_1LocalStorage.html", null ],
     [ "Node", "classpycanha_1_1Node.html#a1a03ae20add186d6c3641a6f3bc74a87", null ],
-    [ "Node", "classpycanha_1_1Node.html#a00dbc2185ad3bc9c730c6b6a08b1433b", null ],
+    [ "Node", "classpycanha_1_1Node.html#a322002961953c2d415b0e210b868ad00", null ],
     [ "get_a", "classpycanha_1_1Node.html#a876558b19fd24813e3ad240d7bcc6b47", null ],
     [ "get_aph", "classpycanha_1_1Node.html#ad4784620cf111949d455951f408a8ff1", null ],
     [ "get_C", "classpycanha_1_1Node.html#aa0530593dd3c33b50051fd5630583a9a", null ],
@@ -12,7 +12,6 @@ var classpycanha_1_1Node =
     [ "get_fz", "classpycanha_1_1Node.html#a1c12438baa7975c31b59b4b8d8cbfee9", null ],
     [ "get_int_node_num", "classpycanha_1_1Node.html#a2ba9443724bd6d3664937490c8b8bda2", null ],
     [ "get_int_parent_pointer", "classpycanha_1_1Node.html#a6b43e83d081fa3b957079ba891cdd732", null ],
-    [ "get_literal_C", "classpycanha_1_1Node.html#ab89ccfc78d445a591c07697ac038e0fc", null ],
     [ "get_node_num", "classpycanha_1_1Node.html#ab36caedf2446704d68357c396cf5da9c", null ],
     [ "get_parent_pointer", "classpycanha_1_1Node.html#aa16e42de556d0a7e6831850b1aa441d0", null ],
     [ "get_qa", "classpycanha_1_1Node.html#a716082814c425fc97d24196193216ab7", null ],
@@ -20,6 +19,7 @@ var classpycanha_1_1Node =
     [ "get_qi", "classpycanha_1_1Node.html#a8eaf6624e94095586b79ce8208e21fd0", null ],
     [ "get_qr", "classpycanha_1_1Node.html#afd9b106f3cc7b293cb9ab474d801823c", null ],
     [ "get_qs", "classpycanha_1_1Node.html#aab3d773b93036e4a219a72ca6b029a50", null ],
+    [ "get_submodel", "classpycanha_1_1Node.html#a6fc2fc91c06c8e8454cbdb6b35a06766", null ],
     [ "get_T", "classpycanha_1_1Node.html#a341fecda21eb1508e112ecd8c693385f", null ],
     [ "get_type", "classpycanha_1_1Node.html#a55a4679e85533618ff220014344cc15b", null ],
     [ "local_storage_destructor", "classpycanha_1_1Node.html#a6b3e48a500d2f713fc7ee37e26693749", null ],
@@ -30,7 +30,6 @@ var classpycanha_1_1Node =
     [ "set_fx", "classpycanha_1_1Node.html#af7d9289f631b00c00ba30770f773e810", null ],
     [ "set_fy", "classpycanha_1_1Node.html#a83600da5a12417b58740998f640a06d1", null ],
     [ "set_fz", "classpycanha_1_1Node.html#a182e9ddadc89409b61045db38a45e7ad", null ],
-    [ "set_literal_C", "classpycanha_1_1Node.html#a338614f932dfc2da03556418983d537b", null ],
     [ "set_node_num", "classpycanha_1_1Node.html#a51fd35ae29d5bceab2547f81a8075282", null ],
     [ "set_qa", "classpycanha_1_1Node.html#a1259de95545d29ea866e10b45469607c", null ],
     [ "set_qe", "classpycanha_1_1Node.html#ab25463b4dc1be843362646e6e1dcd2b1", null ],
@@ -42,5 +41,6 @@ var classpycanha_1_1Node =
     [ "set_type", "classpycanha_1_1Node.html#ae63b3c12229048934496f9d19a058aab", null ],
     [ "_local_storage_ptr", "classpycanha_1_1Node.html#a52a2ac4bdf42a762f9ea1aaaa7a16bc3", null ],
     [ "_node_num", "classpycanha_1_1Node.html#addc61da57356e26468dfc61a43a7e4b0", null ],
-    [ "_parent_pointer", "classpycanha_1_1Node.html#a553a88c3902616e1845ca3cd17fda6cd", null ]
+    [ "_parent_pointer", "classpycanha_1_1Node.html#a553a88c3902616e1845ca3cd17fda6cd", null ],
+    [ "_submodel", "classpycanha_1_1Node.html#a9d353422656473e7e6edd9369914a98b", null ]
 ];

@@ -4,9 +4,18 @@ var searchData=
   ['facepairgeometryevaluator_1',['FacePairGeometryEvaluator',['../classpycanha_1_1gmm_1_1FacePairGeometryEvaluator.html',1,'pycanha::gmm']]],
   ['facepairlink_2',['FacePairLink',['../structpycanha_1_1conduction_1_1FacePairLink.html',1,'pycanha::conduction']]],
   ['factorizer_3',['Factorizer',['../classpycanha_1_1solvers_1_1detail_1_1Factorizer.html',1,'pycanha::solvers::detail']]],
-  ['fieldexplanation_4',['FieldExplanation',['../structpycanha_1_1solvers_1_1FieldExplanation.html',1,'pycanha::solvers']]],
-  ['fieldstate_5',['FieldState',['../structpycanha_1_1solvers_1_1ResolvedSettings_1_1FieldState.html',1,'pycanha::solvers::ResolvedSettings']]],
-  ['formula_6',['Formula',['../classpycanha_1_1Formula.html',1,'pycanha']]],
-  ['formulaexecutionguard_7',['FormulaExecutionGuard',['../classpycanha_1_1solvers_1_1Solver_1_1FormulaExecutionGuard.html',1,'pycanha::solvers::Solver']]],
-  ['formulas_8',['Formulas',['../classpycanha_1_1Formulas.html',1,'pycanha']]]
+  ['failedformula_4',['FailedFormula',['../structpycanha_1_1FailedFormula.html',1,'pycanha']]],
+  ['fieldexplanation_5',['FieldExplanation',['../structpycanha_1_1solvers_1_1FieldExplanation.html',1,'pycanha::solvers']]],
+  ['fieldstate_6',['FieldState',['../structpycanha_1_1solvers_1_1ResolvedSettings_1_1FieldState.html',1,'pycanha::solvers::ResolvedSettings']]],
+  ['flattenmapping_7',['FlattenMapping',['../structpycanha_1_1FlattenMapping.html',1,'pycanha']]],
+  ['formula_8',['Formula',['../classpycanha_1_1Formula.html',1,'pycanha']]],
+  ['formuladependencies_9',['FormulaDependencies',['../structpycanha_1_1FormulaDependencies.html',1,'pycanha']]],
+  ['formulaexecutionguard_10',['FormulaExecutionGuard',['../classpycanha_1_1solvers_1_1Solver_1_1FormulaExecutionGuard.html',1,'pycanha::solvers::Solver']]],
+  ['formulamarker_11',['FormulaMarker',['../classpycanha_1_1CouplingMatrices_1_1FormulaMarker.html',1,'pycanha::CouplingMatrices']]],
+  ['formulapointers_12',['FormulaPointers',['../structpycanha_1_1detail_1_1FormulaPointers.html',1,'pycanha::detail']]],
+  ['formulaprogram_13',['FormulaProgram',['../classpycanha_1_1detail_1_1FormulaProgram.html',1,'pycanha::detail']]],
+  ['formularef_14',['FormulaRef',['../structpycanha_1_1detail_1_1FormulaRef.html',1,'pycanha::detail']]],
+  ['formulas_15',['Formulas',['../classpycanha_1_1Formulas.html',1,'pycanha']]],
+  ['formulashape_16',['FormulaShape',['../structpycanha_1_1detail_1_1FormulaShape.html',1,'pycanha::detail']]],
+  ['formulatemplate_17',['FormulaTemplate',['../structpycanha_1_1FormulaTemplate.html',1,'pycanha']]]
 ];

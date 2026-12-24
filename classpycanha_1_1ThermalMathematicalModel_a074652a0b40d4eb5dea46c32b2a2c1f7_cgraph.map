@@ -1,0 +1,9 @@
+<map id="pycanha::ThermalMathematicalModel::unflatten" name="pycanha::ThermalMathematicalModel::unflatten">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,60,234,105"/>
+<area shape="poly" id="edge4_Node000001_Node000001" title=" " alt="" coords="69,59,68,50,76,41,94,35,120,33,148,36,166,44,161,45,147,41,119,39,95,41,79,45,73,51,75,60"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1SubmodelRegistry.html#a579f13b404eff9947ceec0d571ba05f1" title="Whether id names an existing submodel (ROOT included)." alt="" coords="282,29,485,74"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="234,66,268,65,263,66,235,72"/>
+<area shape="rect" id="Node000003" href="$namespacepycanha.html#af116674b7649af0e33b3d7e78ecb1b1b" title=" " alt="" coords="307,98,460,126"/>
+<area shape="poly" id="edge3_Node000001_Node000003" title=" " alt="" coords="234,92,294,101,289,102,234,98"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="334,27,332,19,340,10,358,5,383,3,412,5,430,14,425,14,411,10,383,8,359,10,343,15,337,21,338,30"/>
+</map>

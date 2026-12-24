@@ -1,0 +1,29 @@
+<map id="pycanha::radiative::RadiativeRetracer" name="pycanha::radiative::RadiativeRetracer">
+<area shape="rect" id="Node000001" title="IR radiative couplings that follow temperature&#45;dependent emissivities." alt="" coords="950,224,1097,269"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1solvers_1_1Retracer.html" title="Radiative couplings that are recomputed during a solve." alt="" coords="612,56,806,84"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="821,85,876,102,928,128,954,149,978,175,1012,224,1007,223,974,178,951,153,925,133,874,107,821,90"/>
+<area shape="rect" id="Node000003" href="$structpycanha_1_1radiative_1_1RetracerOptions.html" title="Knobs of a RadiativeRetracer, fixed when it is made." alt="" coords="638,108,780,153"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="795,148,861,167,927,191,988,224,983,223,925,195,859,172,795,153"/>
+<area shape="rect" id="Node000004" href="$structpycanha_1_1radiative_1_1TraceSettings.html" title=" " alt="" coords="324,5,466,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="481,43,536,59,589,79,613,93,642,107,636,108,611,98,587,83,534,64,482,49"/>
+<area shape="rect" id="Node000005" href="$structpycanha_1_1radiative_1_1AccumConfig.html" title=" " alt="" coords="324,75,466,119"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="481,103,640,122,635,124,482,109"/>
+<area shape="rect" id="Node000006" href="$structpycanha_1_1radiative_1_1TriangulationConfig.html" title=" " alt="" coords="5,75,160,119"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="174,94,326,95,322,99,176,100"/>
+<area shape="rect" id="Node000007" href="$structpycanha_1_1ExistingCouplingOptions.html" title=" " alt="" coords="299,144,492,189"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="507,154,588,145,640,140,635,142,588,150,509,159"/>
+<area shape="rect" id="Node000008" href="$structpycanha_1_1radiative_1_1RadiativeRetracer_1_1Geometry.html" title=" " alt="" coords="636,177,782,238"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="798,216,952,237,947,238,798,221"/>
+<area shape="rect" id="Node000009" href="$structpycanha_1_1radiative_1_1MaterialTable.html" title=" " alt="" coords="324,213,466,258"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="482,227,588,218,638,215,633,217,588,223,483,232"/>
+<area shape="rect" id="Node000010" href="$classpycanha_1_1radiative_1_1RadiativeScene.html" title=" " alt="" coords="638,263,780,307"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="795,276,926,262,953,260,947,261,927,267,796,281"/>
+<area shape="rect" id="Node000011" href="$classpycanha_1_1radiative_1_1ExchangeAccumulator.html" title=" " alt="" coords="622,332,796,377"/>
+<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="811,336,868,323,925,304,959,286,989,270,994,268,962,291,927,308,870,328,812,342"/>
+<area shape="rect" id="Node000012" href="$structpycanha_1_1radiative_1_1RetracerStatistics.html" title="What a RadiativeRetracer has done since its last initialize()." alt="" coords="637,401,781,446"/>
+<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="796,410,862,393,894,379,925,362,951,341,974,316,1007,270,1012,268,978,319,955,345,928,367,897,384,863,398,797,415"/>
+<area shape="rect" id="Node000013" href="$structpycanha_1_1ExistingCouplingReport.html" title=" " alt="" coords="299,367,492,411"/>
+<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="508,399,639,416,634,416,507,404"/>
+<area shape="rect" id="Node000014" href="$structpycanha_1_1radiative_1_1TraceStats.html" title=" " alt="" coords="324,436,466,481"/>
+<area shape="poly" id="edge13_Node000012_Node000014" title=" " alt="" coords="482,448,588,437,634,434,640,433,588,442,483,453"/>
+</map>

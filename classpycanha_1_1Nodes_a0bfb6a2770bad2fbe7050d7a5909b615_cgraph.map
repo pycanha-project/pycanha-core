@@ -1,0 +1,9 @@
+<map id="pycanha::Nodes::node_label_from_idx" name="pycanha::Nodes::node_label_from_idx">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,57,171,102"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1Nodes.html#a1b7e7e148215eca1be18a3487d59f8a6" title="Key of the node at a valid internal index." alt="" coords="219,5,395,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="170,54,242,36,237,39,172,59"/>
+<area shape="rect" id="Node000003" href="$classpycanha_1_1Nodes.html#a97aa47f9b82474f0d11b2077e2ab3b88" title="&quot;12&quot; for a ROOT key, &quot;panel:12&quot; for a key of submodel &quot;panel&quot;." alt="" coords="229,57,385,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="171,77,216,78,211,80,172,82"/>
+<area shape="rect" id="Node000004" href="$classpycanha_1_1Nodes.html#a9cd78e014d17ef07b1246bb52fafb593" title="Number of nodes of the model." alt="" coords="226,126,388,171"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="161,99,222,120,217,121,160,105"/>
+</map>

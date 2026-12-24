@@ -8,6 +8,7 @@ var dir_b8db710d5dc12a2d2572476c8141f174 =
     [ "memory.hpp", "include_2pycanha-core_2radiative_2memory_8hpp_source.html", null ],
     [ "radiative.hpp", "radiative_8hpp_source.html", null ],
     [ "results.hpp", "results_8hpp_source.html", null ],
+    [ "retracer.hpp", "radiative_2retracer_8hpp_source.html", null ],
     [ "scene.hpp", "scene_8hpp_source.html", null ],
     [ "scene_part.hpp", "scene__part_8hpp_source.html", null ],
     [ "settings.hpp", "radiative_2settings_8hpp_source.html", null ]

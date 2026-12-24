@@ -1,9 +1,7 @@
 <map id="pycanha::Formula" name="pycanha::Formula">
-<area shape="rect" id="Node000001" title=" " alt="" coords="272,5,409,33"/>
-<area shape="rect" id="Node000002" href="$classpycanha_1_1ExpressionFormula.html" title=" " alt="" coords="5,81,214,109"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="287,39,152,83,150,78,282,37"/>
-<area shape="rect" id="Node000003" href="$classpycanha_1_1ParameterFormula.html" title=" " alt="" coords="238,81,442,109"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="342,47,342,82,338,79,338,51"/>
-<area shape="rect" id="Node000004" href="$classpycanha_1_1ValueFormula.html" title=" " alt="" coords="467,81,640,109"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="393,36,518,80,513,81,392,41"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="144,5,281,33"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1CallableFormula.html" title=" " alt="" coords="5,81,196,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="183,41,122,83,119,78,177,42"/>
+<area shape="rect" id="Node000003" href="$classpycanha_1_1ExpressionFormula.html" title=" " alt="" coords="220,81,429,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="246,39,307,81,302,81,244,44"/>
 </map>

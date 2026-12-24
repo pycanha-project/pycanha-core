@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -94,16 +94,33 @@ $(function(){initNavTree('classpycanha_1_1CouplingMatrices.html','','classpycanh
   <div class="headertitle"><div class="title">pycanha::CouplingMatrices Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+<div class="dynheader">
+Collaboration diagram for pycanha::CouplingMatrices:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1CouplingMatrices__coll__graph.svg" width="208" height="139"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:BlockStorage" id="r_BlockStorage"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpycanha_1_1CouplingMatrices_1_1BlockStorage.html">BlockStorage</a></td></tr>
+<tr class="memitem:RowGuard" id="r_RowGuard"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1CouplingMatrices_1_1RowGuard.html">RowGuard</a></td></tr>
+<tr class="memitem:FormulaMarker" id="r_FormulaMarker"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1CouplingMatrices_1_1FormulaMarker.html">FormulaMarker</a></td></tr>
 <tr class="memitem:BlockPosition" id="r_BlockPosition"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpycanha_1_1CouplingMatrices_1_1BlockPosition.html">BlockPosition</a></td></tr>
 <tr class="memitem:Resolved" id="r_Resolved"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpycanha_1_1CouplingMatrices_1_1Resolved.html">Resolved</a></td></tr>
 <tr class="memitem:BlockEntry" id="r_BlockEntry"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpycanha_1_1CouplingMatrices_1_1BlockEntry.html">BlockEntry</a></td></tr>
+<tr class="memitem:EntryOrigins" id="r_EntryOrigins"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpycanha_1_1CouplingMatrices_1_1EntryOrigins.html">EntryOrigins</a></td></tr>
+<tr class="memitem:MergeRule" id="r_MergeRule"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpycanha_1_1CouplingMatrices_1_1MergeRule.html">MergeRule</a></td></tr>
 <tr class="memitem:RowGrowth" id="r_RowGrowth"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpycanha_1_1CouplingMatrices_1_1RowGrowth.html">RowGrowth</a></td></tr>
 <tr class="memitem:Appender" id="r_Appender"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1CouplingMatrices_1_1Appender.html">Appender</a></td></tr>
 <tr class="memitem:BlockAppenders" id="r_BlockAppenders"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1CouplingMatrices_1_1BlockAppenders.html">BlockAppenders</a></td></tr>
 <tr class="memitem:BulkWriter" id="r_BulkWriter"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpycanha_1_1CouplingMatrices_1_1BulkWriter.html">BulkWriter</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:a7f6524ae543a6f9fa471c4cf0d7eb396" id="r_a7f6524ae543a6f9fa471c4cf0d7eb396"><td class="memItemLeft" align="right" valign="top"><a id="a7f6524ae543a6f9fa471c4cf0d7eb396" name="a7f6524ae543a6f9fa471c4cf0d7eb396"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>SparseRowMatrix</b> = Eigen::SparseMatrix&lt;double, Eigen::RowMajor&gt;</td></tr>
+<tr class="memitem:afc55dd53652b1f20d6f3d6196cdf4867" id="r_afc55dd53652b1f20d6f3d6196cdf4867"><td class="memItemLeft" align="right" valign="top"><a id="afc55dd53652b1f20d6f3d6196cdf4867" name="afc55dd53652b1f20d6f3d6196cdf4867"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>StorageIndex</b> = SparseRowMatrix::StorageIndex</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -113,21 +130,40 @@ Index&#160;</td><td class="memItemRight" valign="bottom"><b>get_num_diff_nodes</
 Index&#160;</td><td class="memItemRight" valign="bottom"><b>get_num_bound_nodes</b> () const</td></tr>
 <tr class="memitem:acda7f66e8505609c969b2300ac2aaef3" id="r_acda7f66e8505609c969b2300ac2aaef3"><td class="memItemLeft" align="right" valign="top"><a id="acda7f66e8505609c969b2300ac2aaef3" name="acda7f66e8505609c969b2300ac2aaef3"></a>
 Index&#160;</td><td class="memItemRight" valign="bottom"><b>get_num_nodes</b> () const</td></tr>
-<tr class="memitem:a7b5423e4eace6582373db707c482d529" id="r_a7b5423e4eace6582373db707c482d529"><td class="memItemLeft" align="right" valign="top"><a id="a7b5423e4eace6582373db707c482d529" name="a7b5423e4eace6582373db707c482d529"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>add_ovw_coupling_from_node_idxs</b> (Index idx1, Index idx2, double val)</td></tr>
-<tr class="memdesc:a7b5423e4eace6582373db707c482d529"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add coupling, overwriting if already exists. <br /></td></tr>
-<tr class="memitem:ae969e5c4a6ec2b4c1ee1cc55e973a46d" id="r_ae969e5c4a6ec2b4c1ee1cc55e973a46d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae969e5c4a6ec2b4c1ee1cc55e973a46d">add_ovw_coupling_from_node_idxs_verbose</a> (Index idx1, Index idx2, double val)</td></tr>
-<tr class="memitem:a3e82c3b07c76240c4df9fa7a43ca44e1" id="r_a3e82c3b07c76240c4df9fa7a43ca44e1"><td class="memItemLeft" align="right" valign="top"><a id="a3e82c3b07c76240c4df9fa7a43ca44e1" name="a3e82c3b07c76240c4df9fa7a43ca44e1"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>add_sum_coupling_from_node_idxs</b> (Index idx1, Index idx2, double val)</td></tr>
-<tr class="memdesc:a3e82c3b07c76240c4df9fa7a43ca44e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add coupling, sum the values if already exists. <br /></td></tr>
-<tr class="memitem:af34b080ded161758f3233564ddd1e04a" id="r_af34b080ded161758f3233564ddd1e04a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af34b080ded161758f3233564ddd1e04a">add_sum_coupling_from_node_idxs_verbose</a> (Index idx1, Index idx2, double val)</td></tr>
-<tr class="memitem:abc36eec3fc74fc93c009d5e2a3993b00" id="r_abc36eec3fc74fc93c009d5e2a3993b00"><td class="memItemLeft" align="right" valign="top"><a id="abc36eec3fc74fc93c009d5e2a3993b00" name="abc36eec3fc74fc93c009d5e2a3993b00"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>add_new_coupling_from_node_idxs</b> (Index idx1, Index idx2, double val)</td></tr>
-<tr class="memdesc:abc36eec3fc74fc93c009d5e2a3993b00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add coupling, only if wasn't there already. <br /></td></tr>
+<tr class="memitem:a1d1c24d80bb39cefa22c7e21eb8f4693" id="r_a1d1c24d80bb39cefa22c7e21eb8f4693"><td class="memItemLeft" align="right" valign="top">const SparseRowMatrix &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d1c24d80bb39cefa22c7e21eb8f4693">sparse_dd</a> () const noexcept</td></tr>
+<tr class="memitem:a7c975d2008b79a455f58e276a28f4a2e" id="r_a7c975d2008b79a455f58e276a28f4a2e"><td class="memItemLeft" align="right" valign="top"><a id="a7c975d2008b79a455f58e276a28f4a2e" name="a7c975d2008b79a455f58e276a28f4a2e"></a>
+const SparseRowMatrix &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>sparse_db</b> () const noexcept</td></tr>
+<tr class="memitem:aa36123463d38564f38387e6613e6d8c5" id="r_aa36123463d38564f38387e6613e6d8c5"><td class="memItemLeft" align="right" valign="top"><a id="aa36123463d38564f38387e6613e6d8c5" name="aa36123463d38564f38387e6613e6d8c5"></a>
+const SparseRowMatrix &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>sparse_bb</b> () const noexcept</td></tr>
+<tr class="memitem:a1323aff8ae449cbfd80f9ce8560ed72d" id="r_a1323aff8ae449cbfd80f9ce8560ed72d"><td class="memItemLeft" align="right" valign="top"><a id="a1323aff8ae449cbfd80f9ce8560ed72d" name="a1323aff8ae449cbfd80f9ce8560ed72d"></a>
+const SparseRowMatrix &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>sparse</b> (<a class="el" href="namespacepycanha.html#adb8a149bb206c0f857060b0c3a59d1f3">CouplingBlock</a> block) const noexcept</td></tr>
+<tr class="memitem:a8d7053d0965399f4f8fa366e332fe8da" id="r_a8d7053d0965399f4f8fa366e332fe8da"><td class="memItemLeft" align="right" valign="top"><a id="a8d7053d0965399f4f8fa366e332fe8da" name="a8d7053d0965399f4f8fa366e332fe8da"></a>
+const <a class="el" href="classpycanha_1_1CouplingSources.html">CouplingSources</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>sources</b> (<a class="el" href="namespacepycanha.html#adb8a149bb206c0f857060b0c3a59d1f3">CouplingBlock</a> block) const noexcept</td></tr>
+<tr class="memdesc:a8d7053d0965399f4f8fa366e332fe8da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Who made each stored coupling of a block, see <a class="el" href="classpycanha_1_1CouplingSources.html">CouplingSources</a>. <br /></td></tr>
+<tr class="memitem:a146f88fc26df2497cfb28ca2cc2d15a2" id="r_a146f88fc26df2497cfb28ca2cc2d15a2"><td class="memItemLeft" align="right" valign="top"><a id="a146f88fc26df2497cfb28ca2cc2d15a2" name="a146f88fc26df2497cfb28ca2cc2d15a2"></a>
+<a class="el" href="structpycanha_1_1CouplingMatrices_1_1BlockStorage.html">BlockStorage</a>&#160;</td><td class="memItemRight" valign="bottom"><b>value_storage</b> (<a class="el" href="namespacepycanha.html#adb8a149bb206c0f857060b0c3a59d1f3">CouplingBlock</a> block)</td></tr>
+<tr class="memdesc:a146f88fc26df2497cfb28ca2cc2d15a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compresses the block first (see <a class="el" href="#a6d88d349f263b4db0b478ed52fef92b2">compress()</a>). <br /></td></tr>
+<tr class="memitem:a7e08a159eba71e03bb0f88dd10de865b" id="r_a7e08a159eba71e03bb0f88dd10de865b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7e08a159eba71e03bb0f88dd10de865b">enter_solve</a> () noexcept</td></tr>
+<tr class="memitem:aa230d6a9c5dd445d6931e464850f250a" id="r_aa230d6a9c5dd445d6931e464850f250a"><td class="memItemLeft" align="right" valign="top"><a id="aa230d6a9c5dd445d6931e464850f250a" name="aa230d6a9c5dd445d6931e464850f250a"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>leave_solve</b> () noexcept</td></tr>
+<tr class="memitem:ae5919d5eb086b4cca271d384a3bea8a8" id="r_ae5919d5eb086b4cca271d384a3bea8a8"><td class="memItemLeft" align="right" valign="top"><a id="ae5919d5eb086b4cca271d384a3bea8a8" name="ae5919d5eb086b4cca271d384a3bea8a8"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>solving</b> () const noexcept</td></tr>
+<tr class="memitem:af17e80321e03de9bbcde4d4727e6979f" id="r_af17e80321e03de9bbcde4d4727e6979f"><td class="memItemLeft" align="right" valign="top"><a id="af17e80321e03de9bbcde4d4727e6979f" name="af17e80321e03de9bbcde4d4727e6979f"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>add_ovw_coupling_from_node_idxs</b> (Index idx1, Index idx2, double val)</td></tr>
+<tr class="memdesc:af17e80321e03de9bbcde4d4727e6979f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add coupling, overwriting if already exists. <br /></td></tr>
+<tr class="memitem:a21c0b4486576b38d9d23daaefa4f5f6d" id="r_a21c0b4486576b38d9d23daaefa4f5f6d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a21c0b4486576b38d9d23daaefa4f5f6d">add_ovw_coupling_from_node_idxs_verbose</a> (Index idx1, Index idx2, double val)</td></tr>
+<tr class="memitem:ad6215b9d213a53f4786062bfa1ca4c12" id="r_ad6215b9d213a53f4786062bfa1ca4c12"><td class="memItemLeft" align="right" valign="top"><a id="ad6215b9d213a53f4786062bfa1ca4c12" name="ad6215b9d213a53f4786062bfa1ca4c12"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>add_sum_coupling_from_node_idxs</b> (Index idx1, Index idx2, double val)</td></tr>
+<tr class="memdesc:ad6215b9d213a53f4786062bfa1ca4c12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add coupling, sum the values if already exists. <br /></td></tr>
+<tr class="memitem:a394ed4ac61a547ab45e9b458f9c5d768" id="r_a394ed4ac61a547ab45e9b458f9c5d768"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a394ed4ac61a547ab45e9b458f9c5d768">add_sum_coupling_from_node_idxs_verbose</a> (Index idx1, Index idx2, double val)</td></tr>
+<tr class="memitem:ab86253f753549ecb8bef30d1cac74ac8" id="r_ab86253f753549ecb8bef30d1cac74ac8"><td class="memItemLeft" align="right" valign="top"><a id="ab86253f753549ecb8bef30d1cac74ac8" name="ab86253f753549ecb8bef30d1cac74ac8"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>add_new_coupling_from_node_idxs</b> (Index idx1, Index idx2, double val)</td></tr>
+<tr class="memdesc:ab86253f753549ecb8bef30d1cac74ac8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add coupling, only if wasn't there already. <br /></td></tr>
 <tr class="memitem:abab010c137d0db2c3b514af0052c59ff" id="r_abab010c137d0db2c3b514af0052c59ff"><td class="memItemLeft" align="right" valign="top"><a id="abab010c137d0db2c3b514af0052c59ff" name="abab010c137d0db2c3b514af0052c59ff"></a>
 double&#160;</td><td class="memItemRight" valign="bottom"><b>get_conductor_value_from_idx</b> (Index idx1, Index idx2)</td></tr>
-<tr class="memitem:ae6453047f970e08eed1b8cae90cae796" id="r_ae6453047f970e08eed1b8cae90cae796"><td class="memItemLeft" align="right" valign="top"><a id="ae6453047f970e08eed1b8cae90cae796" name="ae6453047f970e08eed1b8cae90cae796"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>set_conductor_value_from_idx</b> (Index idx1, Index idx2, double val)</td></tr>
+<tr class="memitem:ad4af525767050bc10c9347f130369342" id="r_ad4af525767050bc10c9347f130369342"><td class="memItemLeft" align="right" valign="top">std::optional&lt; Origin &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad4af525767050bc10c9347f130369342">get_source_from_idx</a> (Index idx1, Index idx2)</td></tr>
+<tr class="memitem:a5d9f1e2286b3802b8e06ccef018c9378" id="r_a5d9f1e2286b3802b8e06ccef018c9378"><td class="memItemLeft" align="right" valign="top"><a id="a5d9f1e2286b3802b8e06ccef018c9378" name="a5d9f1e2286b3802b8e06ccef018c9378"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>set_conductor_value_from_idx</b> (Index idx1, Index idx2, double val)</td></tr>
 <tr class="memitem:a6122e9f213d5b38bb157fdeb8978e169" id="r_a6122e9f213d5b38bb157fdeb8978e169"><td class="memItemLeft" align="right" valign="top"><a id="a6122e9f213d5b38bb157fdeb8978e169" name="a6122e9f213d5b38bb157fdeb8978e169"></a>
 double *&#160;</td><td class="memItemRight" valign="bottom"><b>get_conductor_value_ref_from_idx</b> (Index idx1, Index idx2)</td></tr>
 <tr class="memitem:a2a9704dcdcd56b28bfa32679db279270" id="r_a2a9704dcdcd56b28bfa32679db279270"><td class="memItemLeft" align="right" valign="top"><a id="a2a9704dcdcd56b28bfa32679db279270" name="a2a9704dcdcd56b28bfa32679db279270"></a>
@@ -142,6 +178,7 @@ Eigen::SparseMatrix&lt; double, Eigen::RowMajor &gt;&#160;</td><td class="memIte
 Eigen::SparseMatrix&lt; double, Eigen::RowMajor &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>sparse_db_copy</b> ()</td></tr>
 <tr class="memitem:a56a3d557ceb0a0dee906a9be197d4c20" id="r_a56a3d557ceb0a0dee906a9be197d4c20"><td class="memItemLeft" align="right" valign="top"><a id="a56a3d557ceb0a0dee906a9be197d4c20" name="a56a3d557ceb0a0dee906a9be197d4c20"></a>
 Eigen::SparseMatrix&lt; double, Eigen::RowMajor &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>sparse_bb_copy</b> ()</td></tr>
+<tr class="memitem:a6d88d349f263b4db0b478ed52fef92b2" id="r_a6d88d349f263b4db0b478ed52fef92b2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d88d349f263b4db0b478ed52fef92b2">compress</a> ()</td></tr>
 <tr class="memitem:a3687232fe6cd2da687c8428e53febb2e" id="r_a3687232fe6cd2da687c8428e53febb2e"><td class="memItemLeft" align="right" valign="top">std::uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3687232fe6cd2da687c8428e53febb2e">structure_version</a> () const noexcept</td></tr>
 <tr class="memitem:ab8511c8347ed9d73e7199d5e04bcde2a" id="r_ab8511c8347ed9d73e7199d5e04bcde2a"><td class="memItemLeft" align="right" valign="top"><a id="ab8511c8347ed9d73e7199d5e04bcde2a" name="ab8511c8347ed9d73e7199d5e04bcde2a"></a>
 Index&#160;</td><td class="memItemRight" valign="bottom"><b>get_num_diff_diff_couplings</b> () const</td></tr>
@@ -157,38 +194,60 @@ std::tuple&lt; Index, Index, double &gt;&#160;</td><td class="memItemRight" vali
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>coupling_exists_from_idxs</b> (Index idx1, Index idx2)</td></tr>
 <tr class="memitem:a613f2662d3bfa0f4eb51134662167e55" id="r_a613f2662d3bfa0f4eb51134662167e55"><td class="memItemLeft" align="right" valign="top"><a id="a613f2662d3bfa0f4eb51134662167e55" name="a613f2662d3bfa0f4eb51134662167e55"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>print_sparse</b> () const</td></tr>
-<tr class="memitem:a5e0843d5845763f4bfaab45b5bee3a6e" id="r_a5e0843d5845763f4bfaab45b5bee3a6e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e0843d5845763f4bfaab45b5bee3a6e">append_couplings</a> (std::span&lt; const <a class="el" href="structpycanha_1_1CouplingChunk.html">CouplingChunk</a> &gt; chunks)</td></tr>
-<tr class="memdesc:a5e0843d5845763f4bfaab45b5bee3a6e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Specific bulk insertion by internal node index.  <br /></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
-Public Attributes</h2></td></tr>
-<tr class="memitem:ae0dfa32eb05d1a5b319f2c66bf6a253a" id="r_ae0dfa32eb05d1a5b319f2c66bf6a253a"><td class="memItemLeft" align="right" valign="top"><a id="ae0dfa32eb05d1a5b319f2c66bf6a253a" name="ae0dfa32eb05d1a5b319f2c66bf6a253a"></a>
-Eigen::SparseMatrix&lt; double, Eigen::RowMajor &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>sparse_dd</b></td></tr>
-<tr class="memitem:aee44c8eb88e778fcd0efd1878ac74631" id="r_aee44c8eb88e778fcd0efd1878ac74631"><td class="memItemLeft" align="right" valign="top"><a id="aee44c8eb88e778fcd0efd1878ac74631" name="aee44c8eb88e778fcd0efd1878ac74631"></a>
-Eigen::SparseMatrix&lt; double, Eigen::RowMajor &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>sparse_db</b></td></tr>
-<tr class="memitem:a9a9136f534c780feb00f2d6a7d03405a" id="r_a9a9136f534c780feb00f2d6a7d03405a"><td class="memItemLeft" align="right" valign="top"><a id="a9a9136f534c780feb00f2d6a7d03405a" name="a9a9136f534c780feb00f2d6a7d03405a"></a>
-Eigen::SparseMatrix&lt; double, Eigen::RowMajor &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>sparse_bb</b></td></tr>
+<tr class="memitem:a79bb8c1a2e0495ae411007f5aa8064d6" id="r_a79bb8c1a2e0495ae411007f5aa8064d6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a79bb8c1a2e0495ae411007f5aa8064d6">append_couplings</a> (std::span&lt; const <a class="el" href="structpycanha_1_1CouplingChunk.html">CouplingChunk</a> &gt; chunks, Origin source=Origin::user)</td></tr>
+<tr class="memdesc:a79bb8c1a2e0495ae411007f5aa8064d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Specific bulk insertion by internal node index.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-types" class="groupheader"><a id="pri-types" name="pri-types"></a>
 Private Types</h2></td></tr>
-<tr class="memitem:a7f6524ae543a6f9fa471c4cf0d7eb396" id="r_a7f6524ae543a6f9fa471c4cf0d7eb396"><td class="memItemLeft" align="right" valign="top"><a id="a7f6524ae543a6f9fa471c4cf0d7eb396" name="a7f6524ae543a6f9fa471c4cf0d7eb396"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>SparseRowMatrix</b> = Eigen::SparseMatrix&lt;double, Eigen::RowMajor&gt;</td></tr>
-<tr class="memitem:afc55dd53652b1f20d6f3d6196cdf4867" id="r_afc55dd53652b1f20d6f3d6196cdf4867"><td class="memItemLeft" align="right" valign="top"><a id="afc55dd53652b1f20d6f3d6196cdf4867" name="afc55dd53652b1f20d6f3d6196cdf4867"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>StorageIndex</b> = SparseRowMatrix::StorageIndex</td></tr>
-<tr class="memitem:a62e261bd8b3d88d7d5f12d348590dbf5" id="r_a62e261bd8b3d88d7d5f12d348590dbf5"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62e261bd8b3d88d7d5f12d348590dbf5">AddCouplingGeneric</a></td></tr>
+<tr class="memitem:ae260b72bfbbbc0e70d4fe27162c03cdf" id="r_ae260b72bfbbbc0e70d4fe27162c03cdf"><td class="memItemLeft" align="right" valign="top"><a id="ae260b72bfbbbc0e70d4fe27162c03cdf" name="ae260b72bfbbbc0e70d4fe27162c03cdf"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><b>ValueWrite</b> : std::uint8_t { <b>missing</b>
+, <b>written</b>
+, <b>kept</b>
+ }</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
 <tr class="memitem:aeda889efdab0ec358fd86a7886d18a0d" id="r_aeda889efdab0ec358fd86a7886d18a0d"><td class="memItemLeft" align="right" valign="top"><a id="aeda889efdab0ec358fd86a7886d18a0d" name="aeda889efdab0ec358fd86a7886d18a0d"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>note_structure_change</b> () noexcept</td></tr>
+<tr class="memitem:a3c9fc3cbd40ad4a1415e5cb3926f7145" id="r_a3c9fc3cbd40ad4a1415e5cb3926f7145"><td class="memItemLeft" align="right" valign="top"><a id="a3c9fc3cbd40ad4a1415e5cb3926f7145" name="a3c9fc3cbd40ad4a1415e5cb3926f7145"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>formula_marks_complete</b> () const noexcept</td></tr>
+<tr class="memitem:aa9921ec5bf28b8f85bf85d819e8ebcce" id="r_aa9921ec5bf28b8f85bf85d819e8ebcce"><td class="memItemLeft" align="right" valign="top"><a id="aa9921ec5bf28b8f85bf85d819e8ebcce" name="aa9921ec5bf28b8f85bf85d819e8ebcce"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>complete_formula_marks</b> (bool any_marked) noexcept</td></tr>
+<tr class="memitem:a25844eeda3d626f3260cd410733b0bba" id="r_a25844eeda3d626f3260cd410733b0bba"><td class="memItemLeft" align="right" valign="top"><a id="a25844eeda3d626f3260cd410733b0bba" name="a25844eeda3d626f3260cd410733b0bba"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>forget_formula_marks</b> () const noexcept</td></tr>
+<tr class="memitem:a2eadec2754adc2252f7081a07dd0ef04" id="r_a2eadec2754adc2252f7081a07dd0ef04"><td class="memItemLeft" align="right" valign="top"><a id="a2eadec2754adc2252f7081a07dd0ef04" name="a2eadec2754adc2252f7081a07dd0ef04"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_formula_mark</b> (const double *value, bool marked) noexcept</td></tr>
+<tr class="memitem:a63226453705a51e2e7a1b5ac197b86b0" id="r_a63226453705a51e2e7a1b5ac197b86b0"><td class="memItemLeft" align="right" valign="top"><a id="a63226453705a51e2e7a1b5ac197b86b0" name="a63226453705a51e2e7a1b5ac197b86b0"></a>
+<a class="el" href="classpycanha_1_1CouplingMatrices_1_1FormulaMarker.html">FormulaMarker</a>&#160;</td><td class="memItemRight" valign="bottom"><b>formula_marker</b> () noexcept</td></tr>
+<tr class="memitem:a8a89b7db45b59daa0e538370ce09a9e7" id="r_a8a89b7db45b59daa0e538370ce09a9e7"><td class="memItemLeft" align="right" valign="top"><a id="a8a89b7db45b59daa0e538370ce09a9e7" name="a8a89b7db45b59daa0e538370ce09a9e7"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>clear_formula_mark</b> (Index idx1, Index idx2)</td></tr>
+<tr class="memitem:a8baf0fe88542624aa20de510033b7921" id="r_a8baf0fe88542624aa20de510033b7921"><td class="memItemLeft" align="right" valign="top"><a id="a8baf0fe88542624aa20de510033b7921" name="a8baf0fe88542624aa20de510033b7921"></a>
+std::optional&lt; Origin &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>stored_source_from_idx</b> (Index idx1, Index idx2)</td></tr>
 <tr class="memitem:a19ac9457c35abf7f61db54db95353fa2" id="r_a19ac9457c35abf7f61db54db95353fa2"><td class="memItemLeft" align="right" valign="top"><a id="a19ac9457c35abf7f61db54db95353fa2" name="a19ac9457c35abf7f61db54db95353fa2"></a>
 SparseRowMatrix &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>block</b> (int block_id) noexcept</td></tr>
+<tr class="memitem:a89fcad75dbaabe74052a8f5b9444247a" id="r_a89fcad75dbaabe74052a8f5b9444247a"><td class="memItemLeft" align="right" valign="top"><a id="a89fcad75dbaabe74052a8f5b9444247a" name="a89fcad75dbaabe74052a8f5b9444247a"></a>
+<a class="el" href="classpycanha_1_1CouplingSources.html">CouplingSources</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>sources_of</b> (int block_id) noexcept</td></tr>
+<tr class="memitem:a75b6edb25a4239f77be2c73965928fec" id="r_a75b6edb25a4239f77be2c73965928fec"><td class="memItemLeft" align="right" valign="top"><a id="a75b6edb25a4239f77be2c73965928fec" name="a75b6edb25a4239f77be2c73965928fec"></a>
+Origin &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>source_of</b> (int block_id, const double *value)</td></tr>
+<tr class="memitem:a5cb5901bc9488f0ad7fe3aeac73347cd" id="r_a5cb5901bc9488f0ad7fe3aeac73347cd"><td class="memItemLeft" align="right" valign="top"><a id="a5cb5901bc9488f0ad7fe3aeac73347cd" name="a5cb5901bc9488f0ad7fe3aeac73347cd"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>write_user_value</b> (SparseRowMatrix &amp;matrix, Index row, Index col, double &amp;stored, double value, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge)</td></tr>
+<tr class="memitem:aff694a4dd10fb797f2773a513abdef57" id="r_aff694a4dd10fb797f2773a513abdef57"><td class="memItemLeft" align="right" valign="top"><a id="aff694a4dd10fb797f2773a513abdef57" name="aff694a4dd10fb797f2773a513abdef57"></a>
+ValueWrite&#160;</td><td class="memItemRight" valign="bottom"><b>write_value</b> (Index idx1, Index idx2, double value, Origin producer)</td></tr>
+<tr class="memitem:adee7e2129a5637624c2a37ff9450d9b4" id="r_adee7e2129a5637624c2a37ff9450d9b4"><td class="memItemLeft" align="right" valign="top"><a id="adee7e2129a5637624c2a37ff9450d9b4" name="adee7e2129a5637624c2a37ff9450d9b4"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>block_id_of</b> (const SparseRowMatrix *matrix) const noexcept</td></tr>
+<tr class="memitem:acdec23d575c1d70a15414561422f0c73" id="r_acdec23d575c1d70a15414561422f0c73"><td class="memItemLeft" align="right" valign="top"><a id="acdec23d575c1d70a15414561422f0c73" name="acdec23d575c1d70a15414561422f0c73"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>compress_block</b> (int block_id)</td></tr>
 <tr class="memitem:a5c2c134840e6fe05acaa226ccf609fe4" id="r_a5c2c134840e6fe05acaa226ccf609fe4"><td class="memItemLeft" align="right" valign="top"><a id="a5c2c134840e6fe05acaa226ccf609fe4" name="a5c2c134840e6fe05acaa226ccf609fe4"></a>
 <a class="el" href="structpycanha_1_1CouplingMatrices_1_1Resolved.html">Resolved</a>&#160;</td><td class="memItemRight" valign="bottom"><b>resolve</b> (Index first, Index second) const</td></tr>
 <tr class="memitem:aa8cba3cacf534ce04c837e386e035531" id="r_aa8cba3cacf534ce04c837e386e035531"><td class="memItemLeft" align="right" valign="top"><a id="aa8cba3cacf534ce04c837e386e035531" name="aa8cba3cacf534ce04c837e386e035531"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>check_chunk</b> (const <a class="el" href="structpycanha_1_1CouplingChunk.html">CouplingChunk</a> &amp;chunk, std::size_t chunk_id, std::array&lt; <a class="el" href="structpycanha_1_1CouplingMatrices_1_1BlockPosition.html">BlockPosition</a>, 3 &gt; &amp;last, std::array&lt; Index, 3 &gt; &amp;counts, <a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a> &amp;report) const</td></tr>
 <tr class="memitem:a80ad5e7bf8fd62705f1e8bcfa8517f35" id="r_a80ad5e7bf8fd62705f1e8bcfa8517f35"><td class="memItemLeft" align="right" valign="top"><a id="a80ad5e7bf8fd62705f1e8bcfa8517f35" name="a80ad5e7bf8fd62705f1e8bcfa8517f35"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>reorder</b> (std::span&lt; const Index &gt; old_to_new, Index old_diff_count, Index diff_count, Index bound_count)</td></tr>
+<tr class="memitem:a4000bbe692098a7e74facdd4bc116822" id="r_a4000bbe692098a7e74facdd4bc116822"><td class="memItemLeft" align="right" valign="top"><a id="a4000bbe692098a7e74facdd4bc116822" name="a4000bbe692098a7e74facdd4bc116822"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>remap_block</b> (int block_id, std::span&lt; const Index &gt; row_map, std::span&lt; const Index &gt; col_map, Index rows, Index cols)</td></tr>
+<tr class="memitem:a29def5107719a629228e14d741e221c2" id="r_a29def5107719a629228e14d741e221c2"><td class="memItemLeft" align="right" valign="top"><a id="a29def5107719a629228e14d741e221c2" name="a29def5107719a629228e14d741e221c2"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>resize_block</b> (int block_id, Index rows, Index cols)</td></tr>
+<tr class="memitem:aa36adb29c34fbdb5bd8e8e39da925c71" id="r_aa36adb29c34fbdb5bd8e8e39da925c71"><td class="memItemLeft" align="right" valign="top"><a id="aa36adb29c34fbdb5bd8e8e39da925c71" name="aa36adb29c34fbdb5bd8e8e39da925c71"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>resize_blocks</b> (Index diff_count, Index bound_count)</td></tr>
 <tr class="memitem:aa25c5669ffd451c17a4866557231cc5b" id="r_aa25c5669ffd451c17a4866557231cc5b"><td class="memItemLeft" align="right" valign="top"><a id="aa25c5669ffd451c17a4866557231cc5b" name="aa25c5669ffd451c17a4866557231cc5b"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>_is_thermal_nodes_valid</b> ()</td></tr>
 <tr class="memitem:a2889e4629a758e8fdf4446058ede586c" id="r_a2889e4629a758e8fdf4446058ede586c"><td class="memItemLeft" align="right" valign="top"><a id="a2889e4629a758e8fdf4446058ede586c" name="a2889e4629a758e8fdf4446058ede586c"></a>
@@ -199,44 +258,55 @@ std::tuple&lt; Eigen::SparseMatrix&lt; double, Eigen::RowMajor &gt; *, Index, In
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>_validate_idxs</b> (Index &amp;idx1, Index &amp;idx2) const</td></tr>
 <tr class="memitem:a03f947cc15eafd28b20b6c33be182fc1" id="r_a03f947cc15eafd28b20b6c33be182fc1"><td class="memItemLeft" align="right" valign="top"><a id="a03f947cc15eafd28b20b6c33be182fc1" name="a03f947cc15eafd28b20b6c33be182fc1"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>_validate_idx</b> (Index idx) const</td></tr>
-<tr class="memitem:aeb0dfce7b06cb343659b9e2a24dd10c9" id="r_aeb0dfce7b06cb343659b9e2a24dd10c9"><td class="memItemLeft" align="right" valign="top"><a id="aeb0dfce7b06cb343659b9e2a24dd10c9" name="aeb0dfce7b06cb343659b9e2a24dd10c9"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>_validate_coupling_call_add_generic</b> (Index idx1, Index idx2, double val, AddCouplingGeneric add_coupling_fun)</td></tr>
+<tr class="memitem:af51b0e9b95831eb9f93e5661eb84aff3" id="r_af51b0e9b95831eb9f93e5661eb84aff3"><td class="memItemLeft" align="right" valign="top"><a id="af51b0e9b95831eb9f93e5661eb84aff3" name="af51b0e9b95831eb9f93e5661eb84aff3"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>add_single</b> (Index idx1, Index idx2, double val, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge, bool verbose)</td></tr>
 <tr class="memitem:a2bf7aba464a5979021b2f59c1ec35d47" id="r_a2bf7aba464a5979021b2f59c1ec35d47"><td class="memItemLeft" align="right" valign="top"><a id="a2bf7aba464a5979021b2f59c1ec35d47" name="a2bf7aba464a5979021b2f59c1ec35d47"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>_diff_to_bound</b> (Index insert_position, Index int_bound_num)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-methods" class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
+<tr class="memitem:a91b145df77dcec6b8669fcc1f9c401c3" id="r_a91b145df77dcec6b8669fcc1f9c401c3"><td class="memItemLeft" align="right" valign="top"><a id="a91b145df77dcec6b8669fcc1f9c401c3" name="a91b145df77dcec6b8669fcc1f9c401c3"></a>
+static double *&#160;</td><td class="memItemRight" valign="bottom"><b>find_value</b> (SparseRowMatrix &amp;matrix, Index row, Index col)</td></tr>
 <tr class="memitem:ae170e08c9d8b1f6e88c4dde9cfa7c644" id="r_ae170e08c9d8b1f6e88c4dde9cfa7c644"><td class="memItemLeft" align="right" valign="top"><a id="ae170e08c9d8b1f6e88c4dde9cfa7c644" name="ae170e08c9d8b1f6e88c4dde9cfa7c644"></a>
 static <a class="el" href="structpycanha_1_1CouplingMatrices_1_1BlockPosition.html">BlockPosition</a>&#160;</td><td class="memItemRight" valign="bottom"><b>last_stored</b> (const SparseRowMatrix &amp;matrix)</td></tr>
-<tr class="memitem:a22d8146f9cb6d46583e574cae0f0cd81" id="r_a22d8146f9cb6d46583e574cae0f0cd81"><td class="memItemLeft" align="right" valign="top"><a id="a22d8146f9cb6d46583e574cae0f0cd81" name="a22d8146f9cb6d46583e574cae0f0cd81"></a>
-static Index&#160;</td><td class="memItemRight" valign="bottom"><b>merge_entries</b> (SparseRowMatrix &amp;matrix, std::vector&lt; <a class="el" href="structpycanha_1_1CouplingMatrices_1_1BlockEntry.html">BlockEntry</a> &gt; &amp;entries, std::span&lt; const double &gt; values, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge, <a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a> &amp;report)</td></tr>
+<tr class="memitem:a87959e0f102f2f9beb84cb462b2f4715" id="r_a87959e0f102f2f9beb84cb462b2f4715"><td class="memItemLeft" align="right" valign="top"><a id="a87959e0f102f2f9beb84cb462b2f4715" name="a87959e0f102f2f9beb84cb462b2f4715"></a>
+static Index&#160;</td><td class="memItemRight" valign="bottom"><b>merge_entries</b> (SparseRowMatrix &amp;matrix, <a class="el" href="classpycanha_1_1CouplingSources.html">CouplingSources</a> &amp;<a class="el" href="#a8d7053d0965399f4f8fa366e332fe8da">sources</a>, std::vector&lt; <a class="el" href="structpycanha_1_1CouplingMatrices_1_1BlockEntry.html">BlockEntry</a> &gt; &amp;entries, std::span&lt; const double &gt; values, const <a class="el" href="structpycanha_1_1CouplingMatrices_1_1MergeRule.html">MergeRule</a> &amp;rule, <a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a> &amp;report)</td></tr>
 <tr class="memitem:a3f90774b9bff85ef1ea71ee8806c2280" id="r_a3f90774b9bff85ef1ea71ee8806c2280"><td class="memItemLeft" align="right" valign="top"><a id="a3f90774b9bff85ef1ea71ee8806c2280" name="a3f90774b9bff85ef1ea71ee8806c2280"></a>
 static void&#160;</td><td class="memItemRight" valign="bottom"><b>sort_entries</b> (std::vector&lt; <a class="el" href="structpycanha_1_1CouplingMatrices_1_1BlockEntry.html">BlockEntry</a> &gt; &amp;entries, Index rows)</td></tr>
 <tr class="memitem:a3f1cc505bd4605313ca718b6bf554dca" id="r_a3f1cc505bd4605313ca718b6bf554dca"><td class="memItemLeft" align="right" valign="top"><a id="a3f1cc505bd4605313ca718b6bf554dca" name="a3f1cc505bd4605313ca718b6bf554dca"></a>
 static std::vector&lt; <a class="el" href="structpycanha_1_1CouplingMatrices_1_1RowGrowth.html">RowGrowth</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>count_growth</b> (SparseRowMatrix &amp;matrix, std::span&lt; const <a class="el" href="structpycanha_1_1CouplingMatrices_1_1BlockEntry.html">BlockEntry</a> &gt; entries, <a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a> &amp;report)</td></tr>
-<tr class="memitem:aa4ca8987f183b6dda7b6d8a2fbcd3a7f" id="r_aa4ca8987f183b6dda7b6d8a2fbcd3a7f"><td class="memItemLeft" align="right" valign="top"><a id="aa4ca8987f183b6dda7b6d8a2fbcd3a7f" name="aa4ca8987f183b6dda7b6d8a2fbcd3a7f"></a>
-static Index&#160;</td><td class="memItemRight" valign="bottom"><b>merge_row</b> (SparseRowMatrix &amp;matrix, std::span&lt; const <a class="el" href="structpycanha_1_1CouplingMatrices_1_1BlockEntry.html">BlockEntry</a> &gt; row_entries, std::span&lt; const double &gt; values, <a class="el" href="namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354">CouplingMerge</a> merge, Index old_begin, Index old_end, Index write)</td></tr>
-<tr class="memitem:a41da343129c027e4207403597792f955" id="r_a41da343129c027e4207403597792f955"><td class="memItemLeft" align="right" valign="top"><a id="a41da343129c027e4207403597792f955" name="a41da343129c027e4207403597792f955"></a>
-static void&#160;</td><td class="memItemRight" valign="bottom"><b>remap</b> (SparseRowMatrix &amp;matrix, std::span&lt; const Index &gt; row_map, std::span&lt; const Index &gt; col_map, Index rows, Index cols)</td></tr>
+<tr class="memitem:a875866773c6e7ace0bc1810366e1e569" id="r_a875866773c6e7ace0bc1810366e1e569"><td class="memItemLeft" align="right" valign="top"><a id="a875866773c6e7ace0bc1810366e1e569" name="a875866773c6e7ace0bc1810366e1e569"></a>
+static Index&#160;</td><td class="memItemRight" valign="bottom"><b>merge_row</b> (SparseRowMatrix &amp;matrix, <a class="el" href="classpycanha_1_1CouplingSources.html">CouplingSources</a> &amp;<a class="el" href="#a8d7053d0965399f4f8fa366e332fe8da">sources</a>, std::span&lt; const <a class="el" href="structpycanha_1_1CouplingMatrices_1_1BlockEntry.html">BlockEntry</a> &gt; row_entries, std::span&lt; const double &gt; values, const <a class="el" href="structpycanha_1_1CouplingMatrices_1_1MergeRule.html">MergeRule</a> &amp;rule, Index old_begin, Index old_end, Index write, <a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a> &amp;report)</td></tr>
 <tr class="memitem:ac239c76d39e51079b048a14b69d71aeb" id="r_ac239c76d39e51079b048a14b69d71aeb"><td class="memItemLeft" align="right" valign="top"><a id="ac239c76d39e51079b048a14b69d71aeb" name="ac239c76d39e51079b048a14b69d71aeb"></a>
 static void&#160;</td><td class="memItemRight" valign="bottom"><b>_move_node</b> (Index to_idx, Index from_idx)</td></tr>
-<tr class="memitem:a2a22f20984d9193ea91d855d5ee8cf7a" id="r_a2a22f20984d9193ea91d855d5ee8cf7a"><td class="memItemLeft" align="right" valign="top"><a id="a2a22f20984d9193ea91d855d5ee8cf7a" name="a2a22f20984d9193ea91d855d5ee8cf7a"></a>
-static bool&#160;</td><td class="memItemRight" valign="bottom"><b>_add_ovw_coupling_sparse</b> (Eigen::SparseMatrix&lt; double, Eigen::RowMajor &gt; &amp;sparse, Index sp_idx1, Index sp_idx2, double val)</td></tr>
-<tr class="memitem:a2d9264f1b783df9edce29c02026a8f93" id="r_a2d9264f1b783df9edce29c02026a8f93"><td class="memItemLeft" align="right" valign="top"><a id="a2d9264f1b783df9edce29c02026a8f93" name="a2d9264f1b783df9edce29c02026a8f93"></a>
-static bool&#160;</td><td class="memItemRight" valign="bottom"><b>_add_sum_coupling_sparse</b> (Eigen::SparseMatrix&lt; double, Eigen::RowMajor &gt; &amp;sparse, Index sp_idx1, Index sp_idx2, double val)</td></tr>
-<tr class="memitem:abc8ccb0795634787523aa26bcdbd98a5" id="r_abc8ccb0795634787523aa26bcdbd98a5"><td class="memItemLeft" align="right" valign="top"><a id="abc8ccb0795634787523aa26bcdbd98a5" name="abc8ccb0795634787523aa26bcdbd98a5"></a>
-static bool&#160;</td><td class="memItemRight" valign="bottom"><b>_add_ovw_coupling_sparse_verbose</b> (Eigen::SparseMatrix&lt; double, Eigen::RowMajor &gt; &amp;sparse, Index sp_idx1, Index sp_idx2, double val)</td></tr>
-<tr class="memitem:a78899cb401f9e4ae4c35181f6a72f665" id="r_a78899cb401f9e4ae4c35181f6a72f665"><td class="memItemLeft" align="right" valign="top"><a id="a78899cb401f9e4ae4c35181f6a72f665" name="a78899cb401f9e4ae4c35181f6a72f665"></a>
-static bool&#160;</td><td class="memItemRight" valign="bottom"><b>_add_sum_coupling_sparse_verbose</b> (Eigen::SparseMatrix&lt; double, Eigen::RowMajor &gt; &amp;sparse, Index sp_idx1, Index sp_idx2, double val)</td></tr>
-<tr class="memitem:a64bd940fb9f3c4328209f9674f94542f" id="r_a64bd940fb9f3c4328209f9674f94542f"><td class="memItemLeft" align="right" valign="top"><a id="a64bd940fb9f3c4328209f9674f94542f" name="a64bd940fb9f3c4328209f9674f94542f"></a>
-static bool&#160;</td><td class="memItemRight" valign="bottom"><b>_add_new_coupling_sparse</b> (Eigen::SparseMatrix&lt; double, Eigen::RowMajor &gt; &amp;, Index, Index, double)</td></tr>
 <tr class="memitem:a3f47cc089d276580366b52b29ec54af2" id="r_a3f47cc089d276580366b52b29ec54af2"><td class="memItemLeft" align="right" valign="top"><a id="a3f47cc089d276580366b52b29ec54af2" name="a3f47cc089d276580366b52b29ec54af2"></a>
 static bool&#160;</td><td class="memItemRight" valign="bottom"><b>_validate_conductor_value</b> (double value)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
+<tr class="memitem:a0a32c8ba4c9dcdd81399e2c92b3465c9" id="r_a0a32c8ba4c9dcdd81399e2c92b3465c9"><td class="memItemLeft" align="right" valign="top"><a id="a0a32c8ba4c9dcdd81399e2c92b3465c9" name="a0a32c8ba4c9dcdd81399e2c92b3465c9"></a>
+SparseRowMatrix&#160;</td><td class="memItemRight" valign="bottom"><b>_sparse_dd</b></td></tr>
+<tr class="memitem:afff7967a777eb2cb935b4be0a5d80cb5" id="r_afff7967a777eb2cb935b4be0a5d80cb5"><td class="memItemLeft" align="right" valign="top"><a id="afff7967a777eb2cb935b4be0a5d80cb5" name="afff7967a777eb2cb935b4be0a5d80cb5"></a>
+SparseRowMatrix&#160;</td><td class="memItemRight" valign="bottom"><b>_sparse_db</b></td></tr>
+<tr class="memitem:a572cfea09af6c71933425d4e41ea302f" id="r_a572cfea09af6c71933425d4e41ea302f"><td class="memItemLeft" align="right" valign="top"><a id="a572cfea09af6c71933425d4e41ea302f" name="a572cfea09af6c71933425d4e41ea302f"></a>
+SparseRowMatrix&#160;</td><td class="memItemRight" valign="bottom"><b>_sparse_bb</b></td></tr>
+<tr class="memitem:a34fa45d11a067577790a666bcf25eeb2" id="r_a34fa45d11a067577790a666bcf25eeb2"><td class="memItemLeft" align="right" valign="top"><a id="a34fa45d11a067577790a666bcf25eeb2" name="a34fa45d11a067577790a666bcf25eeb2"></a>
+std::array&lt; <a class="el" href="classpycanha_1_1CouplingSources.html">CouplingSources</a>, 3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>_sources</b></td></tr>
+<tr class="memitem:a372efc6591481c41623da92167bbd942" id="r_a372efc6591481c41623da92167bbd942"><td class="memItemLeft" align="right" valign="top"><a id="a372efc6591481c41623da92167bbd942" name="a372efc6591481c41623da92167bbd942"></a>
+<a class="el" href="classpycanha_1_1SolveDepth.html">SolveDepth</a>&#160;</td><td class="memItemRight" valign="bottom"><b>_solve_depth</b></td></tr>
 <tr class="memitem:a6f0225014ebaa05dc9e286dbc9f9d6d3" id="r_a6f0225014ebaa05dc9e286dbc9f9d6d3"><td class="memItemLeft" align="right" valign="top"><a id="a6f0225014ebaa05dc9e286dbc9f9d6d3" name="a6f0225014ebaa05dc9e286dbc9f9d6d3"></a>
 std::uint64_t&#160;</td><td class="memItemRight" valign="bottom"><b>_structure_version</b> = 0</td></tr>
+<tr class="memitem:a119b423b6b4468a7c0fb4f2ce9b3ed3f" id="r_a119b423b6b4468a7c0fb4f2ce9b3ed3f"><td class="memItemLeft" align="right" valign="top"><a id="a119b423b6b4468a7c0fb4f2ce9b3ed3f" name="a119b423b6b4468a7c0fb4f2ce9b3ed3f"></a>
+std::uint64_t&#160;</td><td class="memItemRight" valign="bottom"><b>_formula_marks_at</b> = no_marks</td></tr>
+<tr class="memitem:a8579aca4000d51bc06959dafaf9668c5" id="r_a8579aca4000d51bc06959dafaf9668c5"><td class="memItemLeft" align="right" valign="top"><a id="a8579aca4000d51bc06959dafaf9668c5" name="a8579aca4000d51bc06959dafaf9668c5"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>_write_marked</b> = false</td></tr>
+<tr class="memitem:a5a42e076a7b3cad1f32002bb85ce230d" id="r_a5a42e076a7b3cad1f32002bb85ce230d"><td class="memItemLeft" align="right" valign="top"><a id="a5a42e076a7b3cad1f32002bb85ce230d" name="a5a42e076a7b3cad1f32002bb85ce230d"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>_marks_in_use</b> = false</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-static-attribs" class="groupheader"><a id="pri-static-attribs" name="pri-static-attribs"></a>
+Static Private Attributes</h2></td></tr>
+<tr class="memitem:ae27bf3009310c5280169a868ec69dc7c" id="r_ae27bf3009310c5280169a868ec69dc7c"><td class="memItemLeft" align="right" valign="top"><a id="ae27bf3009310c5280169a868ec69dc7c" name="ae27bf3009310c5280169a868ec69dc7c"></a>
+static constexpr std::uint64_t&#160;</td><td class="memItemRight" valign="bottom"><b>no_marks</b> = ~std::uint64_t{0}</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-friends" class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
@@ -244,43 +314,26 @@ Friends</h2></td></tr>
 class&#160;</td><td class="memItemRight" valign="bottom"><b>Nodes</b></td></tr>
 <tr class="memitem:a6d6afcd1cd003f6ddf7b818c4a86381d" id="r_a6d6afcd1cd003f6ddf7b818c4a86381d"><td class="memItemLeft" align="right" valign="top"><a id="a6d6afcd1cd003f6ddf7b818c4a86381d" name="a6d6afcd1cd003f6ddf7b818c4a86381d"></a>
 class&#160;</td><td class="memItemRight" valign="bottom"><b>Couplings</b></td></tr>
+<tr class="memitem:aa4a49c66fb2f7e9ce16b2faf3ada4bba" id="r_aa4a49c66fb2f7e9ce16b2faf3ada4bba"><td class="memItemLeft" align="right" valign="top"><a id="aa4a49c66fb2f7e9ce16b2faf3ada4bba" name="aa4a49c66fb2f7e9ce16b2faf3ada4bba"></a>
+class&#160;</td><td class="memItemRight" valign="bottom"><b>Formulas</b></td></tr>
 <tr class="memitem:ac067fa61e6d308a18d90713c2ee51431" id="r_ac067fa61e6d308a18d90713c2ee51431"><td class="memItemLeft" align="right" valign="top"><a id="ac067fa61e6d308a18d90713c2ee51431" name="ac067fa61e6d308a18d90713c2ee51431"></a>
 class&#160;</td><td class="memItemRight" valign="bottom"><b>ThermalNetwork</b></td></tr>
+<tr class="memitem:a677b16a5c24999f93dd38c50cf60eeb3" id="r_a677b16a5c24999f93dd38c50cf60eeb3"><td class="memItemLeft" align="right" valign="top"><a id="a677b16a5c24999f93dd38c50cf60eeb3" name="a677b16a5c24999f93dd38c50cf60eeb3"></a>
+struct&#160;</td><td class="memItemRight" valign="bottom"><b>CouplingMatricesTestAccess</b></td></tr>
+<tr class="memitem:a2c49d4ba358e2c3ff6647b947338f353" id="r_a2c49d4ba358e2c3ff6647b947338f353"><td class="memItemLeft" align="right" valign="top"><a id="a2c49d4ba358e2c3ff6647b947338f353" name="a2c49d4ba358e2c3ff6647b947338f353"></a>
+class&#160;</td><td class="memItemRight" valign="bottom"><b>detail::CouplingClaim</b></td></tr>
+<tr class="memitem:a4c0871ee7da56c5d3ce3cfad89424a03" id="r_a4c0871ee7da56c5d3ce3cfad89424a03"><td class="memItemLeft" align="right" valign="top"><a id="a4c0871ee7da56c5d3ce3cfad89424a03" name="a4c0871ee7da56c5d3ce3cfad89424a03"></a>
+class&#160;</td><td class="memItemRight" valign="bottom"><b>detail::NetworkMerge</b></td></tr>
 </table>
-<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
-<a id="a62e261bd8b3d88d7d5f12d348590dbf5" name="a62e261bd8b3d88d7d5f12d348590dbf5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a62e261bd8b3d88d7d5f12d348590dbf5">&#9670;&#160;</a></span>AddCouplingGeneric</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">using pycanha::CouplingMatrices::AddCouplingGeneric</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line"> bool (*)(</div>
-<div class="line">        Eigen::SparseMatrix&lt;double, Eigen::RowMajor&gt;&amp;, Index, Index, double)</div>
-</div><!-- fragment -->
-</div>
-</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="ae969e5c4a6ec2b4c1ee1cc55e973a46d" name="ae969e5c4a6ec2b4c1ee1cc55e973a46d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae969e5c4a6ec2b4c1ee1cc55e973a46d">&#9670;&#160;</a></span>add_ovw_coupling_from_node_idxs_verbose()</h2>
+<a id="a21c0b4486576b38d9d23daaefa4f5f6d" name="a21c0b4486576b38d9d23daaefa4f5f6d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21c0b4486576b38d9d23daaefa4f5f6d">&#9670;&#160;</a></span>add_ovw_coupling_from_node_idxs_verbose()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void CouplingMatrices::add_ovw_coupling_from_node_idxs_verbose </td>
+          <td class="memname">bool CouplingMatrices::add_ovw_coupling_from_node_idxs_verbose </td>
           <td>(</td>
           <td class="paramtype">Index</td>          <td class="paramname"><span class="paramname"><em>idx1</em></span>, </td>
         </tr>
@@ -300,14 +353,14 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>ThermalNetwork</b></
 
 </div>
 </div>
-<a id="af34b080ded161758f3233564ddd1e04a" name="af34b080ded161758f3233564ddd1e04a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af34b080ded161758f3233564ddd1e04a">&#9670;&#160;</a></span>add_sum_coupling_from_node_idxs_verbose()</h2>
+<a id="a394ed4ac61a547ab45e9b458f9c5d768" name="a394ed4ac61a547ab45e9b458f9c5d768"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a394ed4ac61a547ab45e9b458f9c5d768">&#9670;&#160;</a></span>add_sum_coupling_from_node_idxs_verbose()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void CouplingMatrices::add_sum_coupling_from_node_idxs_verbose </td>
+          <td class="memname">bool CouplingMatrices::add_sum_coupling_from_node_idxs_verbose </td>
           <td>(</td>
           <td class="paramtype">Index</td>          <td class="paramname"><span class="paramname"><em>idx1</em></span>, </td>
         </tr>
@@ -327,8 +380,8 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>ThermalNetwork</b></
 
 </div>
 </div>
-<a id="a5e0843d5845763f4bfaab45b5bee3a6e" name="a5e0843d5845763f4bfaab45b5bee3a6e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5e0843d5845763f4bfaab45b5bee3a6e">&#9670;&#160;</a></span>append_couplings()</h2>
+<a id="a79bb8c1a2e0495ae411007f5aa8064d6" name="a79bb8c1a2e0495ae411007f5aa8064d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a79bb8c1a2e0495ae411007f5aa8064d6">&#9670;&#160;</a></span>append_couplings()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -336,20 +389,124 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>ThermalNetwork</b></
         <tr>
           <td class="memname"><a class="el" href="structpycanha_1_1BulkReport.html">BulkReport</a> CouplingMatrices::append_couplings </td>
           <td>(</td>
-          <td class="paramtype">std::span&lt; const <a class="el" href="structpycanha_1_1CouplingChunk.html">CouplingChunk</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>chunks</em></span></td><td>)</td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="structpycanha_1_1CouplingChunk.html">CouplingChunk</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>chunks</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">Origin</td>          <td class="paramname"><span class="paramname"><em>source</em></span><span class="paramdefsep"> = </span><span class="paramdefval">Origin::user</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>Specific bulk insertion by internal node index. </p>
 <p>Writes the chunks straight into the compressed storage, in one pass and without any temporary: no node-number lookup, no sorting, no merging. The caller is in charge of the order. Within each block (dd, db, bb) the entries of all the chunks, taken in turn, must be strictly increasing in (lower index, higher index) and come after every coupling already stored in that block; the row pointers are finalised once, after the last chunk.</p>
-<p>That order is checked, O(k): a chunk that breaks it, or that holds an index out of range, the same node twice or a negative or non-finite value, is rejected whole and reported, never written. The matrices must already have the size of the nodes (<a class="el" href="classpycanha_1_1Couplings.html#a5891a2bb5e813828d13392cb662a7db2">Couplings::append_couplings</a> sees to it). </p>
+<p>That order is checked, O(k): a chunk that breaks it, or that holds an index out of range, the same node twice or a negative or non-finite value, is rejected whole and reported, never written. The matrices must already have the size of the nodes (<a class="el" href="classpycanha_1_1Couplings.html#af8ec627d6b7be752dc1563dea8600eb2">Couplings::append_couplings</a> sees to it). The couplings take <code class="param">source</code> as their source. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1CouplingMatrices_a5e0843d5845763f4bfaab45b5bee3a6e_cgraph.svg" width="410" height="56"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1CouplingMatrices_a79bb8c1a2e0495ae411007f5aa8064d6_cgraph.svg" width="410" height="56"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
+
+</div>
+</div>
+<a id="a6d88d349f263b4db0b478ed52fef92b2" name="a6d88d349f263b4db0b478ed52fef92b2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6d88d349f263b4db0b478ed52fef92b2">&#9670;&#160;</a></span>compress()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void CouplingMatrices::compress </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Puts the three blocks in compressed storage. Compressing moves the stored values, so a value pointer taken before it is lost, while one taken after it stays valid until <a class="el" href="#a3687232fe6cd2da687c8428e53febb2e">structure_version()</a> changes: only an insertion leaves a block uncompressed again. The sources of couplings inserted one at a time are laid into place at the same time. Does nothing to a block already compressed whose sources are laid out. </p>
+
+</div>
+</div>
+<a id="a7e08a159eba71e03bb0f88dd10de865b" name="a7e08a159eba71e03bb0f88dd10de865b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e08a159eba71e03bb0f88dd10de865b">&#9670;&#160;</a></span>enter_solve()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pycanha::CouplingMatrices::enter_solve </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Between <a class="el" href="#a7e08a159eba71e03bb0f88dd10de865b">enter_solve()</a> and leave_solve(), which a solver calls once per solve, a write changes values only, never a source. A coupling inserted then still gets the source of its writer. Solves may nest. </p>
+
+</div>
+</div>
+<a id="ad4af525767050bc10c9347f130369342" name="ad4af525767050bc10c9347f130369342"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad4af525767050bc10c9347f130369342">&#9670;&#160;</a></span>get_source_from_idx()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; Origin &gt; CouplingMatrices::get_source_from_idx </td>
+          <td>(</td>
+          <td class="paramtype">Index</td>          <td class="paramname"><span class="paramname"><em>idx1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Index</td>          <td class="paramname"><span class="paramname"><em>idx2</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Who made the coupling between internal nodes idx1 and idx2; nullopt when it is not stored or an index is invalid. Lays out the sources of couplings inserted one at a time first, which compresses the block. </p>
+
+</div>
+</div>
+<a id="a1d1c24d80bb39cefa22c7e21eb8f4693" name="a1d1c24d80bb39cefa22c7e21eb8f4693"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d1c24d80bb39cefa22c7e21eb8f4693">&#9670;&#160;</a></span>sparse_dd()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const SparseRowMatrix &amp; pycanha::CouplingMatrices::sparse_dd </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The blocks, read only. Only <a class="el" href="classpycanha_1_1CouplingMatrices.html">CouplingMatrices</a> and <a class="el" href="classpycanha_1_1Couplings.html">Couplings</a> change which couplings they store, so that the source of every stored coupling moves with it. </p>
 
 </div>
 </div>

@@ -1,9 +1,26 @@
 var searchData=
 [
-  ['qa_5fvector_0',['qa_vector',['../classpycanha_1_1Nodes.html#a466e776b262f4bb1e8f7bc6f34df27a0',1,'pycanha::Nodes']]],
-  ['qe_5fvector_1',['qe_vector',['../classpycanha_1_1Nodes.html#ab57d8aab00c45369f356d6c5807385a4',1,'pycanha::Nodes']]],
-  ['qi_5fvector_2',['qi_vector',['../classpycanha_1_1Nodes.html#a9bb7d595e8083804ea2f27f24c19d80e',1,'pycanha::Nodes']]],
-  ['qr_5fvector_3',['qr_vector',['../classpycanha_1_1Nodes.html#a8ac3e23668604c12945a21eb6b081b02',1,'pycanha::Nodes']]],
-  ['qs_5fvector_4',['qs_vector',['../classpycanha_1_1Nodes.html#af28cf045462f0f1c4e9c176701392bd9',1,'pycanha::Nodes']]],
-  ['quadrilateral_5',['Quadrilateral',['../classpycanha_1_1gmm_1_1Quadrilateral.html',1,'pycanha::gmm']]]
+  ['of_20range_0',['Out of range',['../md_docs_2formulas.html#autotoc_md15',1,'']]],
+  ['on_20main_20and_20pull_20requests_1',['Continuous validation on &lt;span class=&quot;tt&quot;&gt;main&lt;/span&gt; and pull requests',['../md_docs_2cicd.html#autotoc_md76',1,'']]],
+  ['on_5faxis_2',['on_axis',['../classpycanha_1_1conduction_1_1MeridianProfile.html#ac279ed69d46c03a6ab25d91fa6d0b2ea',1,'pycanha::conduction::MeridianProfile']]],
+  ['only_20consumes_20mkl_5fdir_3',['2. CMake only consumes &lt;span class=&quot;tt&quot;&gt;MKL_DIR&lt;/span&gt;',['../md_docs_2mkl-configuration.html#autotoc_md48',1,'']]],
+  ['op_4',['Op',['../structpycanha_1_1detail_1_1Op.html',1,'pycanha::detail']]],
+  ['operator_28_29_5',['operator()',['../classpycanha_1_1gmm_1_1FacePairGeometryEvaluator.html#a0521991dc777abcfd62e936d5f827235',1,'pycanha::gmm::FacePairGeometryEvaluator']]],
+  ['opticalmaterial_6',['OpticalMaterial',['../classpycanha_1_1gmm_1_1OpticalMaterial.html',1,'pycanha::gmm::OpticalMaterial'],['../classpycanha_1_1gmm_1_1OpticalMaterial.html#abc52e5d07c586e1b1e6c47b3695f2076',1,'pycanha::gmm::OpticalMaterial::OpticalMaterial()=default'],['../classpycanha_1_1gmm_1_1OpticalMaterial.html#ad969082bd04bef27cb2c24cb9ad81c72',1,'pycanha::gmm::OpticalMaterial::OpticalMaterial(std::string name, double emissivity_ir, double absorptivity_solar)'],['../classpycanha_1_1gmm_1_1OpticalMaterial.html#ad41ba878179d1f6495903e17b768a8ad',1,'pycanha::gmm::OpticalMaterial::OpticalMaterial(std::string name, const Properties &amp;properties)']]],
+  ['options_7',['Build Options',['../md_docs_2mkl-configuration.html#autotoc_md45',1,'']]],
+  ['order_8',['Evaluation order',['../md_docs_2formulas.html#autotoc_md9',1,'']]],
+  ['origin_9',['origin',['../structpycanha_1_1solvers_1_1FieldExplanation.html#abe9dae55816f2a5685f9ec843341ebc2',1,'pycanha::solvers::FieldExplanation::origin'],['../structpycanha_1_1LogRecord.html#aad90886f24f5e459d85a71d66885cfeb',1,'pycanha::LogRecord::origin'],['../classpycanha_1_1solvers_1_1Solver.html#a13c781bc4d6bead43b415bb1a3d371a6',1,'pycanha::solvers::Solver::origin()'],['../classpycanha_1_1NodeSources.html#a55708db10543505578f9b3f45c7418cf',1,'pycanha::NodeSources::origin()']]],
+  ['origins_20and_20generated_20formulas_10',['Origins and generated formulas',['../md_docs_2formulas.html#autotoc_md18',1,'']]],
+  ['othercouplings_11',['OtherCouplings',['../structpycanha_1_1detail_1_1NetworkMerge_1_1OtherCouplings.html',1,'pycanha::detail::NetworkMerge']]],
+  ['out_20of_20range_12',['Out of range',['../md_docs_2formulas.html#autotoc_md15',1,'']]],
+  ['output_13',['output',['../structpycanha_1_1solvers_1_1SolverMemory.html#a28bab76b95e6ca338535c12d01f2cd2e',1,'pycanha::solvers::SolverMemory']]],
+  ['output_20format_14',['Output format',['../md_docs_2logging.html#autotoc_md34',1,'']]],
+  ['output_5fmodel_15',['output_model',['../classpycanha_1_1solvers_1_1transient_1_1CrankNicolson.html#aefe265ac2ef5e2204f606f23411223a1',1,'pycanha::solvers::transient::CrankNicolson']]],
+  ['overflow_16',['overflow',['../classpycanha_1_1radiative_1_1RadiativeRetracer.html#a12fec82e2acaa580c6bf56432d58536c',1,'pycanha::radiative::RadiativeRetracer::overflow()'],['../classpycanha_1_1solvers_1_1Retracer.html#a0d498b14cc0de492bec72d24972578ee',1,'pycanha::solvers::Retracer::overflow()'],['../md_docs_2retracer.html#autotoc_md28',1,'Pattern and overflow']]],
+  ['overflow_5fcouplings_17',['overflow_couplings',['../structpycanha_1_1radiative_1_1RetracerStatistics.html#ad3bf007fade561195bbd14091df0563e',1,'pycanha::radiative::RetracerStatistics::overflow_couplings'],['../structpycanha_1_1solvers_1_1SolverReport.html#a2a9fa918374aef1fdbe531e516a491d4',1,'pycanha::solvers::SolverReport::overflow_couplings'],['../structpycanha_1_1solvers_1_1RetracerCounters.html#aecee1ca726dc275431a1b4479cd9fd3c',1,'pycanha::solvers::RetracerCounters::overflow_couplings']]],
+  ['overflow_5fshare_18',['overflow_share',['../structpycanha_1_1solvers_1_1SolverReport.html#a1eca91c95b8f0782198318cd3a306bc2',1,'pycanha::solvers::SolverReport::overflow_share'],['../structpycanha_1_1solvers_1_1RetracerCounters.html#a395cf39fa4584d157aea946c0b67d1c2',1,'pycanha::solvers::RetracerCounters::overflow_share']]],
+  ['overview_19',['Overview',['../md_docs_2mkl-configuration.html#autotoc_md44',1,'']]],
+  ['overwrite_20',['OVERWRITE',['../namespacepycanha.html#a22dc61f520c4990847af9ef4cc49d354a1038b7c5b38b3977c52e47d18cc741ee',1,'pycanha']]],
+  ['owners_21',['owners',['../classpycanha_1_1Nodes.html#a0a1c213cee8781136549c5e593f75d4e',1,'pycanha::Nodes::owners()'],['../classpycanha_1_1NodeSources.html#ae5fe5b9c445877248d082492489e5e25',1,'pycanha::NodeSources::owners()']]],
+  ['owns_22',['What it owns',['../md_docs_2retracer.html#autotoc_md25',1,'']]]
 ];

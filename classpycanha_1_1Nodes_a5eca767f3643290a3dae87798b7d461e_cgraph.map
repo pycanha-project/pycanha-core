@@ -1,0 +1,20 @@
+<map id="pycanha::Nodes::add_nodes" name="pycanha::Nodes::add_nodes">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,237,163,282"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1Nodes.html#a2e554a900870d086455c60f9c972fece" title=" " alt="" coords="237,126,394,171"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="131,234,255,176,252,180,134,239"/>
+<area shape="rect" id="Node000007" href="$classpycanha_1_1Nodes.html#a2064ca42d6010ce5fed2722f21deac3a" title="Method to add a several nodes contained in a std::vector." alt="" coords="237,237,394,282"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="162,257,224,258,218,260,163,262"/>
+<area shape="rect" id="Node000009" href="$namespacepycanha.html#a33148922da02a09c3d65b84e3870281a" title="Whether node_num can be the number of a node: &#45;2^47 &lt; n &lt; 2^47." alt="" coords="211,305,420,333"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="163,278,211,291,242,301,236,301,210,296,163,284"/>
+<area shape="rect" id="Node000003" href="$namespacepycanha.html#af116674b7649af0e33b3d7e78ecb1b1b" title=" " alt="" coords="490,5,643,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="342,124,397,82,467,42,485,37,480,40,469,47,400,87,345,128"/>
+<area shape="rect" id="Node000004" href="$classpycanha_1_1Nodes.html#a3ffd64ed6c712b4506d7877c87108578" title=" " alt="" coords="494,57,638,102"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="394,124,482,102,477,104,395,129"/>
+<area shape="rect" id="Node000005" href="$classpycanha_1_1Nodes.html#a97aa47f9b82474f0d11b2077e2ab3b88" title="&quot;12&quot; for a ROOT key, &quot;panel:12&quot; for a key of submodel &quot;panel&quot;." alt="" coords="488,126,644,171"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="394,146,475,148,470,149,395,151"/>
+<area shape="rect" id="Node000006" href="$classpycanha_1_1Nodes.html#a9cd78e014d17ef07b1246bb52fafb593" title="Number of nodes of the model." alt="" coords="485,196,647,240"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="395,168,473,191,468,192,394,173"/>
+<area shape="rect" id="Node000008" href="$classpycanha_1_1Nodes.html#a9653a8fbd5e2f07eb29cf1c94d05bbdd" title="Method to add a new node." alt="" coords="468,288,664,316"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="395,270,469,285,463,285,394,275"/>
+<area shape="poly" id="edge8_Node000008_Node000008" title=" " alt="" coords="523,286,517,279,522,269,539,263,566,261,596,264,613,273,608,272,594,269,566,267,540,269,525,273,522,279,528,288"/>
+</map>

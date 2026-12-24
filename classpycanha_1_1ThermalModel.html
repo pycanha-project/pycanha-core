@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.24</span>
+   <div id="projectname">pycanha-core<span id="projectnumber">&#160;0.25</span>
    </div>
    <div id="projectbrief">The C++ core of pycanha</div>
   </td>
@@ -140,6 +140,15 @@ const <a class="el" href="classpycanha_1_1solvers_1_1SolverRegistry.html">solver
 <tr class="memitem:a23b7e065ef9e85ebca232e9841333273" id="r_a23b7e065ef9e85ebca232e9841333273"><td class="memItemLeft" align="right" valign="top"><a id="a23b7e065ef9e85ebca232e9841333273" name="a23b7e065ef9e85ebca232e9841333273"></a>
 const <a class="el" href="classpycanha_1_1CallbackRegistry.html">CallbackRegistry</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>callbacks</b> () const noexcept</td></tr>
 <tr class="memitem:a36a4d4e854904c0a1c4dd7567cf2fec6" id="r_a36a4d4e854904c0a1c4dd7567cf2fec6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1conduction_1_1TmmBuildReport.html">conduction::TmmBuildReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a36a4d4e854904c0a1c4dd7567cf2fec6">build_tmm_from_gmm</a> (const <a class="el" href="structpycanha_1_1conduction_1_1TmmBuildOptions.html">conduction::TmmBuildOptions</a> &amp;options={})</td></tr>
+<tr class="memitem:a6871de7387406f1813e56be4bce1c766" id="r_a6871de7387406f1813e56be4bce1c766"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structpycanha_1_1FlattenMapping.html">FlattenMapping</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6871de7387406f1813e56be4bce1c766">flatten</a> ()</td></tr>
+<tr class="memitem:a7fe7dd6483de92eb12e8e792ee0d42d3" id="r_a7fe7dd6483de92eb12e8e792ee0d42d3"><td class="memItemLeft" align="right" valign="top"><a id="a7fe7dd6483de92eb12e8e792ee0d42d3" name="a7fe7dd6483de92eb12e8e792ee0d42d3"></a>
+<a class="el" href="structpycanha_1_1FlattenMapping.html">FlattenMapping</a>&#160;</td><td class="memItemRight" valign="bottom"><b>flatten</b> (std::span&lt; const <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt; submodels, std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; offsets)</td></tr>
+<tr class="memitem:afc4f14ffc3690af5eac55906c4b62199" id="r_afc4f14ffc3690af5eac55906c4b62199"><td class="memItemLeft" align="right" valign="top"><a id="afc4f14ffc3690af5eac55906c4b62199" name="afc4f14ffc3690af5eac55906c4b62199"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>unflatten</b> (const <a class="el" href="structpycanha_1_1FlattenMapping.html">FlattenMapping</a> &amp;mapping)</td></tr>
+<tr class="memitem:a08a30bed6f983f828630f83504fd617c" id="r_a08a30bed6f983f828630f83504fd617c"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; ThermalModel &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a08a30bed6f983f828630f83504fd617c">copy</a> (const std::optional&lt; std::string &gt; &amp;new_name=std::nullopt, bool with_thermal_data=false) const</td></tr>
+<tr class="memitem:a11ce94fb12332779183ea8270bad1e3f" id="r_a11ce94fb12332779183ea8270bad1e3f"><td class="memItemLeft" align="right" valign="top">std::pair&lt; std::shared_ptr&lt; ThermalModel &gt;, <a class="el" href="structpycanha_1_1FlattenMapping.html">FlattenMapping</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11ce94fb12332779183ea8270bad1e3f">flattened</a> (const std::optional&lt; std::string &gt; &amp;new_name=std::nullopt, bool with_thermal_data=false) const</td></tr>
+<tr class="memitem:a7999bff271cd59453dfec8b328b171a6" id="r_a7999bff271cd59453dfec8b328b171a6"><td class="memItemLeft" align="right" valign="top"><a id="a7999bff271cd59453dfec8b328b171a6" name="a7999bff271cd59453dfec8b328b171a6"></a>
+std::pair&lt; std::shared_ptr&lt; ThermalModel &gt;, <a class="el" href="structpycanha_1_1FlattenMapping.html">FlattenMapping</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>flattened</b> (std::span&lt; const <a class="el" href="namespacepycanha.html#a87ed0612f36af1d70319d3bded41e044">SubmodelId</a> &gt; submodels, std::span&lt; const <a class="el" href="namespacepycanha.html#af36fdbe313a2aeca79390178f7c6d3be">NodeNum</a> &gt; offsets, const std::optional&lt; std::string &gt; &amp;new_name=std::nullopt, bool with_thermal_data=false) const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -183,11 +192,104 @@ std::shared_ptr&lt; <a class="el" href="classpycanha_1_1CallbackRegistry.html">C
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Populates the tmm from the gmm: one node per active face that carries a node number — active meaning it takes part in conduction, radiation or both — plus the in-plane and through-thickness conductors the conductively active ones imply. Requires an empty tmm; see pycanha::conduction::build_tmm_from_gmm. </p>
+<p>Populates the tmm from the gmm: one node per active face that carries a node number — active meaning it takes part in conduction, radiation or both — plus the in-plane and through-thickness conductors the conductively active ones imply. A tmm that is not empty is rebuilt, as options.existing says; see pycanha::conduction::build_tmm_from_gmm. </p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1ThermalModel_a36a4d4e854904c0a1c4dd7567cf2fec6_cgraph.svg" width="190" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a08a30bed6f983f828630f83504fd617c" name="a08a30bed6f983f828630f83504fd617c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a08a30bed6f983f828630f83504fd617c">&#9670;&#160;</a></span>copy()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt; ThermalModel &gt; pycanha::ThermalModel::copy </td>
+          <td>(</td>
+          <td class="paramtype">const std::optional&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>new_name</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::nullopt</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>with_thermal_data</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>An independent copy of the model and its geometry, see <a class="el" href="classpycanha_1_1ThermalMathematicalModel.html#a00ebd1a3d1b76a473c02616bf3a8f264">ThermalMathematicalModel::copy</a>. The copy has no solvers and no callbacks. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1ThermalModel_a08a30bed6f983f828630f83504fd617c_cgraph.svg" width="190" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a6871de7387406f1813e56be4bce1c766" name="a6871de7387406f1813e56be4bce1c766"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6871de7387406f1813e56be4bce1c766">&#9670;&#160;</a></span>flatten()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structpycanha_1_1FlattenMapping.html">FlattenMapping</a> pycanha::ThermalModel::flatten </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Moves every submodel node to ROOT and back, see <a class="el" href="classpycanha_1_1ThermalMathematicalModel.html#aa52b203120a7fcdc316e435a06bbcdd1">ThermalMathematicalModel::flatten</a> and unflatten. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1ThermalModel_a6871de7387406f1813e56be4bce1c766_cgraph.svg" width="190" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a11ce94fb12332779183ea8270bad1e3f" name="a11ce94fb12332779183ea8270bad1e3f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11ce94fb12332779183ea8270bad1e3f">&#9670;&#160;</a></span>flattened()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::pair&lt; std::shared_ptr&lt; ThermalModel &gt;, <a class="el" href="structpycanha_1_1FlattenMapping.html">FlattenMapping</a> &gt; pycanha::ThermalModel::flattened </td>
+          <td>(</td>
+          <td class="paramtype">const std::optional&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>new_name</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::nullopt</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>with_thermal_data</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>A flattened copy of the model and its geometry, see <a class="el" href="classpycanha_1_1ThermalMathematicalModel.html#ac04095c6f5e3af9caad944260fd4c1de">ThermalMathematicalModel::flattened</a>. The geometry refers only to ROOT nodes, whose numbers flatten keeps, so it needs no change. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classpycanha_1_1ThermalModel_a11ce94fb12332779183ea8270bad1e3f_cgraph.svg" width="416" height="80"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>

@@ -1,7 +1,7 @@
 <map id="pycanha::radiative::detail::SolarAccumImpl" name="pycanha::radiative::detail::SolarAccumImpl">
-<area shape="rect" id="Node000001" title=" " alt="" coords="812,573,993,617"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="812,609,993,653"/>
 <area shape="rect" id="Node000002" href="$classpycanha_1_1radiative_1_1detail_1_1SceneImpl.html" title=" " alt="" coords="569,182,711,227"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="666,237,889,572,883,572,663,242"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="665,238,890,608,885,609,662,242"/>
 <area shape="rect" id="Node000003" href="$classpycanha_1_1radiative_1_1detail_1_1DeviceImpl.html" title=" " alt="" coords="229,117,377,161"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="392,146,468,157,546,172,572,181,567,182,544,178,467,162,393,151"/>
 <area shape="rect" id="Node000004" href="$structpycanha_1_1radiative_1_1DeviceInfo.html" title=" " alt="" coords="5,117,148,161"/>
@@ -9,10 +9,12 @@
 <area shape="rect" id="Node000005" href="$structpycanha_1_1radiative_1_1MaterialTable.html" title=" " alt="" coords="232,186,374,231"/>
 <area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="389,205,571,204,567,207,390,210"/>
 <area shape="rect" id="Node000006" href="$structpycanha_1_1radiative_1_1detail_1_1GpuBuffer.html" title=" " alt="" coords="232,550,374,595"/>
-<area shape="poly" id="edge7_Node000001_Node000006" title=" " alt="" coords="389,573,401,574,814,590,810,594,401,579,390,579"/>
+<area shape="poly" id="edge7_Node000001_Node000006" title=" " alt="" coords="389,576,789,614,815,619,809,619,788,619,389,582"/>
 <area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="389,575,429,572,470,564,509,549,543,526,559,504,574,472,601,386,621,296,634,229,637,225,626,297,606,387,579,474,564,507,547,530,511,554,471,569,430,577,390,580"/>
 <area shape="rect" id="Node000007" href="$structpycanha_1_1radiative_1_1detail_1_1SceneImpl_1_1KernelBindings.html" title=" " alt="" coords="232,31,374,92"/>
 <area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="389,69,468,87,508,101,546,118,588,148,622,182,617,182,585,152,544,123,506,106,466,92,390,75"/>
 <area shape="rect" id="Node000008" href="$structpycanha_1_1radiative_1_1SolarState.html" title=" " alt="" coords="569,643,711,688"/>
-<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="726,650,788,636,845,618,851,617,789,641,727,655"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="727,652,814,643,809,643,727,657"/>
+<area shape="rect" id="Node000009" href="$structpycanha_1_1radiative_1_1detail_1_1SunlitArea.html" title=" " alt="" coords="569,713,711,757"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="723,704,787,680,851,654,856,653,789,685,725,710"/>
 </map>

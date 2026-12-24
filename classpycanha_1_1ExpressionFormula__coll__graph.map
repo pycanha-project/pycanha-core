@@ -1,15 +1,17 @@
 <map id="pycanha::ExpressionFormula" name="pycanha::ExpressionFormula">
-<area shape="rect" id="Node000001" title=" " alt="" coords="66,475,274,503"/>
-<area shape="rect" id="Node000002" href="$classpycanha_1_1Formula.html" title=" " alt="" coords="101,374,239,402"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="172,416,172,475,168,473,168,419"/>
-<area shape="rect" id="Node000003" href="$classpycanha_1_1Entity.html" title=" " alt="" coords="133,274,255,301"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="189,314,176,375,171,373,186,318"/>
-<area shape="rect" id="Node000004" href="$classpycanha_1_1ThermalNetwork.html" title=" " alt="" coords="5,5,199,33"/>
-<area shape="poly" id="edge7_Node000001_Node000004" title=" " alt="" coords="85,49,59,110,48,147,43,186,43,389,45,404,51,418,71,441,98,459,129,474,124,475,96,464,68,445,46,421,40,406,38,390,38,185,43,146,54,108,86,44"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="99,46,99,119,104,160,116,200,129,221,145,241,179,272,173,274,141,245,124,224,112,202,99,161,94,120,98,51"/>
-<area shape="rect" id="Node000005" href="$structpycanha_1_1detail_1_1EntityOps.html" title=" " alt="" coords="194,173,386,201"/>
-<area shape="poly" id="edge5_Node000005_Node000004" title=" " alt="" coords="128,41,278,171,273,174,128,46"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="265,214,209,275,205,271,269,210"/>
-<area shape="rect" id="Node000006" href="$classpycanha_1_1Parameters.html" title=" " alt="" coords="263,374,421,402"/>
-<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="309,410,194,477,192,472,303,410"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="1196,96,1404,124"/>
+<area shape="rect" id="Node000002" href="$classpycanha_1_1Formula.html" title=" " alt="" coords="883,71,1020,99"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1036,88,1198,103,1192,103,1036,94"/>
+<area shape="rect" id="Node000003" href="$classpycanha_1_1Entity.html" title="One value of a model that formulas read and write: a node attribute (T, C, QS, QA,..." alt="" coords="622,79,744,107"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="759,88,885,87,880,87,760,93"/>
+<area shape="rect" id="Node000004" href="$classpycanha_1_1ThermalNetwork.html" title=" " alt="" coords="5,79,199,107"/>
+<area shape="poly" id="edge7_Node000001_Node000004" title=" " alt="" coords="163,72,290,43,364,32,438,28,953,28,1041,35,1127,52,1204,73,1264,96,1259,96,1202,78,1126,57,1040,40,953,33,439,33,364,37,291,48,165,77"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="214,90,622,90,621,96,214,96"/>
+<area shape="rect" id="Node000005" href="$structpycanha_1_1detail_1_1EntityOps.html" title=" " alt="" coords="344,166,536,194"/>
+<area shape="poly" id="edge5_Node000005_Node000004" title=" " alt="" coords="123,117,166,163,193,185,224,201,270,211,317,211,362,203,399,195,404,194,364,208,318,216,269,217,222,206,190,189,162,167,121,122"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="520,159,597,134,655,108,660,107,599,139,521,164"/>
+<area shape="rect" id="Node000006" href="$classpycanha_1_1Parameters.html" title=" " alt="" coords="872,123,1031,151"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="1046,135,1171,129,1219,125,1224,125,1172,134,1046,140"/>
+<area shape="rect" id="Node000007" href="$structpycanha_1_1detail_1_1ShapeValues.html" title=" " alt="" coords="845,176,1058,204"/>
+<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="1073,182,1122,175,1171,165,1226,145,1271,125,1276,124,1228,150,1172,170,1123,180,1074,187"/>
 </map>
