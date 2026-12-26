@@ -1,7 +1,6 @@
 #pragma once
 
 #include <symengine/basic.h>
-#include <symengine/lambda_double.h>
 #include <symengine/symbol.h>
 
 #include <array>
@@ -15,6 +14,10 @@
 #include <vector>
 
 #include "pycanha-core/parameters/table.hpp"
+
+namespace SymEngine {
+class LambdaRealDoubleVisitor;
+}  // namespace SymEngine
 
 namespace pycanha {
 

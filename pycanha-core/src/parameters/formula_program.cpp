@@ -6,7 +6,6 @@
 #include <symengine/dict.h>
 #include <symengine/eval_double.h>
 #include <symengine/functions.h>
-#include <symengine/lambda_double.h>
 #include <symengine/mul.h>
 #include <symengine/number.h>
 #include <symengine/pow.h>
@@ -14,6 +13,18 @@
 #include <symengine/symengine_casts.h>
 #include <symengine/symengine_rcp.h>
 #include <symengine/visitor.h>
+
+// In Debug, MSVC finds unreachable code in this header (a throw after an
+// endless loop). The warning comes from the code generator, which ignores
+// that the header is external.
+#ifdef _MSC_VER
+#pragma warning(push)
+#pragma warning(disable : 4702)
+#endif
+#include <symengine/lambda_double.h>
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
 
 #include <algorithm>
 #include <array>
