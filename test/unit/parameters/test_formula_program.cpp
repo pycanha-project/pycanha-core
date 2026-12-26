@@ -118,6 +118,23 @@ TEST_CASE("Functions without an operation are evaluated by SymEngine",
     model.check("T2 * gamma(T3)", 4.0);
 }
 
+TEST_CASE("A Piecewise must end with a case that always holds",
+          "[formulas][program]") {
+    ProgramModel model;
+    model.check("Piecewise((1, T3 < 2), (5, True))", 5.0);
+    model.check("Piecewise((1, T3 < 4), (5, True))", 1.0);
+
+    const auto target = Entity::qi(*model.network, 2);
+    const auto refuses = [&](const std::string& expression) {
+        INFO(expression);
+        REQUIRE_THROWS_AS(model.formulas.add_formula(target, expression),
+                          std::invalid_argument);
+    };
+    refuses("Piecewise((1, T3 < 2))");
+    refuses("T1 + gamma(Piecewise((1, T3 < 2), (3, T3 > 4)))");
+    REQUIRE_FALSE(model.formulas.contains(target));
+}
+
 TEST_CASE("Formulas call tables with any argument", "[formulas][program]") {
     ProgramModel model;
     model.parameters->add_table("cp", cp_table());

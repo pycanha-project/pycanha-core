@@ -50,7 +50,7 @@ Expressions accept numbers, parameters, entities, table calls and these operatio
 
 Every other symbol must be a parameter or an entity of the model, and every other call `name(argument)` must call a table (see below). An unknown function, a table call without exactly one argument, or a table named without a call is refused when the formula is added.
 
-Expressions are lowered to a short sequence of evaluator operations. Integer powers up to 64 are computed by multiplication and `x**1` costs nothing. Functions without an operation of their own (`gamma`, `erf`, `loggamma`, ...) are evaluated by SymEngine's double evaluator; a table call inside such a function is refused.
+Expressions are lowered to a short sequence of evaluator operations. Integer powers up to 64 are computed by multiplication and `x**1` costs nothing. Functions without an operation of their own (`gamma`, `erf`, `loggamma`, ...) are evaluated by SymEngine's double evaluator; a table call inside such a function is refused. A `Piecewise` must end with a case whose condition is `True`, for example `Piecewise((1, T3 < 300), (5, True))`; one without it is refused.
 
 ## Shapes
 
