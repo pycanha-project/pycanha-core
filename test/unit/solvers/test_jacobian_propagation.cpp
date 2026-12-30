@@ -1,3 +1,4 @@
+#include <Eigen/Core>
 #include <array>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_message.hpp>
@@ -16,6 +17,7 @@
 
 #include "pycanha-core/config.hpp"
 #include "pycanha-core/parameters/formulas.hpp"
+#include "pycanha-core/solvers/crank_nicolson.hpp"
 #include "pycanha-core/solvers/jacobian_propagation.hpp"
 #include "pycanha-core/solvers/model_changed_error.hpp"
 #include "pycanha-core/solvers/settings.hpp"
@@ -411,4 +413,109 @@ TEST_CASE("JacobianPropagation reads the edited formulas at initialize()",
     // example's.
     REQUIRE(std::abs(last_dk(*edited) - expected_dk_samples.back().at(1)) >
             comparison_tolerance);
+}
+
+namespace {
+
+enum class Written : std::uint8_t { LOAD, BOUNDARY_TEMPERATURE };
+
+// Two nodes and a boundary node. The parameters multiply the capacity of node
+// 1, its conductive coupling to node 2 and that of node 2 to the boundary
+// node, and the radiative couplings of node 1. A callback writes the load of
+// node 1, or the temperature of the boundary node, after every step: two
+// steps with one value, two with the other.
+std::shared_ptr<pycanha::ThermalMathematicalModel> make_written_model(
+    Written written, const Eigen::Vector3d& parameters) {
+    auto model =
+        std::make_shared<pycanha::ThermalMathematicalModel>("written_model");
+    pycanha::Node first(1);
+    first.set_T(300.0);
+    first.set_C(400.0);
+    first.set_qi(5.0);
+    pycanha::Node second(2);
+    second.set_T(300.0);
+    second.set_C(300.0);
+    pycanha::Node boundary(3);
+    boundary.set_type(pycanha::BOUNDARY_NODE);
+    boundary.set_T(280.0);
+    model->add_node(first);
+    model->add_node(second);
+    model->add_node(boundary);
+    model->add_conductive_coupling(1, 2, 0.5);
+    model->add_conductive_coupling(2, 3, 0.8);
+    model->add_radiative_coupling(1, 2, 0.02);
+    model->add_radiative_coupling(1, 3, 0.05);
+    model->parameters().add_parameter("c", parameters[0]);
+    model->parameters().add_parameter("g", parameters[1]);
+    model->parameters().add_parameter("r", parameters[2]);
+    model->formulas().add_formula("C1", "400*c");
+    model->formulas().add_formula("GL(1,2)", "0.5*g");
+    model->formulas().add_formula("GL(2,3)", "0.8*g");
+    model->formulas().add_formula("GR(1,2)", "0.02*r");
+    model->formulas().add_formula("GR(1,3)", "0.05*r");
+    for (const std::string name : {"c", "g", "r"}) {
+        model->formulas().parameters_with_derivatives().add_parameter(name);
+    }
+
+    model->python_extern_callback_transient_after_timestep =
+        [written, step = 0, tmm = model.get()]() mutable {
+            ++step;
+            const bool first_value = step % 4 < 2;
+            if (written == Written::LOAD) {
+                tmm->nodes().set_qi(1, first_value ? 5.0 : 60.0);
+            } else {
+                tmm->nodes().set_T(3, first_value ? 280.0 : 330.0);
+            }
+        };
+    model->python_callbacks_active = true;
+    return model;
+}
+
+void solve_written_model(pycanha::solvers::transient::CrankNicolson& solver) {
+    pycanha::solvers::Settings settings;
+    settings.max_iterations = 50;
+    settings.tolerance = 1.0e-11;
+    solver.set_settings(settings);
+    solver.set_simulation_time(0.0, 600.0, 50.0, 600.0);
+    solver.initialize();
+    solver.solve();
+}
+
+// The temperatures of the two nodes at the end of a run.
+Eigen::Vector2d written_temperatures(Written written,
+                                     const Eigen::Vector3d& parameters) {
+    auto model = make_written_model(written, parameters);
+    pycanha::solvers::transient::CrankNicolson solver(model);
+    solve_written_model(solver);
+    return {model->nodes().get_T(1), model->nodes().get_T(2)};
+}
+
+}  // namespace
+
+TEST_CASE("JacobianPropagation follows what a callback writes after a step",
+          "[solver][transient][jacobian]") {
+    const auto written = GENERATE(Written::LOAD, Written::BOUNDARY_TEMPERATURE);
+    INFO((written == Written::LOAD ? "load" : "boundary temperature"));
+    const Eigen::Vector3d parameters = Eigen::Vector3d::Ones();
+    auto model = make_written_model(written, parameters);
+    JacobianPropagation solver(model);
+    solve_written_model(solver);
+    const auto& jacobian = model->thermal_data()
+                               .models()
+                               .get_model("jacobian_propagation")
+                               .jacobian();
+    const Eigen::MatrixXd propagated =
+        jacobian.at(jacobian.num_timesteps() - 1);
+    REQUIRE(propagated.cols() == 3);
+
+    for (Eigen::Index column = 0; column < 3; ++column) {
+        const Eigen::Vector3d change = 1.0e-4 * Eigen::Vector3d::Unit(column);
+        const Eigen::Vector2d central =
+            (written_temperatures(written, parameters + change) -
+             written_temperatures(written, parameters - change)) /
+            2.0e-4;
+        INFO("parameter " << column);
+        REQUIRE((propagated.col(column) - central).cwiseAbs().maxCoeff() <
+                1.0e-6 * central.cwiseAbs().maxCoeff());
+    }
 }

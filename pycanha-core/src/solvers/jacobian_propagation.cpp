@@ -387,14 +387,6 @@ void JacobianPropagation::solve() {
     callback_solver_loop();
     check_formulas_unchanged("solver loop");
     outputs_first_last();
-
-    build_conductance_matrix();
-    build_heat_flux();
-    store_heat_flux_at_n0();
-
-    build_mc();
-    build_mk();
-    build_mq();
     save_jacobian_data();
 
     for (time_iter = 0; time_iter < num_time_steps; ++time_iter) {
@@ -403,6 +395,12 @@ void JacobianPropagation::solve() {
         build_conductance_matrix();
         build_heat_flux();
         store_heat_flux_at_n0();
+
+        // Not those of the end of the last step: a callback may have written
+        // the loads, the couplings or the boundary temperatures since.
+        build_mc();
+        build_mk();
+        build_mq();
 
         // (K + 2C/dt) Mt, with K = -A: the network holds A + 2C/dt.
         _network->multiply(_mt, _mb);
