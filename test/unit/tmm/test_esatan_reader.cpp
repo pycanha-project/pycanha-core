@@ -108,7 +108,7 @@ TEST_CASE("ESATANReader can import real TMD and model is solvable",
     auto model = std::make_shared<pycanha::ThermalMathematicalModel>(
         "esatan-real-file-smoke-test");
     pycanha::ESATANReader reader(*model);
-    REQUIRE_NOTHROW(reader.read_tmd(reference_tmd_path.string()));
+    REQUIRE_NOTHROW(reader.build_from_tmd(reference_tmd_path.string()));
 
     REQUIRE(model->nodes().get_num_nodes() > 0);
 
@@ -145,7 +145,7 @@ TEST_CASE(
     auto model = std::make_shared<pycanha::ThermalMathematicalModel>(
         "esatan-transient-cross-check");
     pycanha::ESATANReader reader(*model);
-    REQUIRE_NOTHROW(reader.read_tmd(reference_tmd_path.string()));
+    REQUIRE_NOTHROW(reader.build_from_tmd(reference_tmd_path.string()));
 
     pycanha::ThermalData thermal_data;
     const auto node_numbers = pycanha::read_tmd_transient(
@@ -163,7 +163,7 @@ TEST_CASE(
     }
 }
 
-TEST_CASE("read_tmd_transient preserves inactive nodes in returned columns",
+TEST_CASE("read_tmd_transient has a column for each node of the model",
           "[tmm][esatan][thermaldata]") {
     const std::filesystem::path reference_tmd_path = get_reference_tmd_path();
     REQUIRE(std::filesystem::exists(reference_tmd_path));
@@ -171,19 +171,17 @@ TEST_CASE("read_tmd_transient preserves inactive nodes in returned columns",
     auto model = std::make_shared<pycanha::ThermalMathematicalModel>(
         "esatan-inactive-node-check");
     pycanha::ESATANReader reader(*model);
-    REQUIRE_NOTHROW(reader.read_tmd(reference_tmd_path.string()));
+    REQUIRE_NOTHROW(reader.build_from_tmd(reference_tmd_path.string()));
 
     pycanha::ThermalData thermal_data;
     const auto node_numbers = pycanha::read_tmd_transient(
         reference_tmd_path.string(), thermal_data, "transient");
 
-    REQUIRE(node_numbers.size() == 103U);
+    // The file has 103 nodes, and one is inactive.
+    REQUIRE(node_numbers.size() == 102U);
     REQUIRE(model->nodes().get_num_nodes() == 102);
-
-    const auto& temperature_series =
-        thermal_data.models().get_model("transient").T();
-    REQUIRE(temperature_series.num_columns() ==
-            static_cast<pycanha::Index>(node_numbers.size()));
+    REQUIRE(thermal_data.models().get_model("transient").T().num_columns() ==
+            102);
 }
 
 TEST_CASE("read_tmd_transient can load only requested attributes",
@@ -351,7 +349,7 @@ TEST_CASE("a TMD file makes its nodes and every value of them",
     auto model =
         std::make_shared<pycanha::ThermalMathematicalModel>("esatan-makers");
     pycanha::ESATANReader reader(*model);
-    REQUIRE_NOTHROW(reader.read_tmd(get_reference_tmd_path().string()));
+    REQUIRE_NOTHROW(reader.build_from_tmd(get_reference_tmd_path().string()));
     const pycanha::Nodes& nodes = model->nodes();
     REQUIRE(nodes.get_num_nodes() > 0);
     for (const pycanha::NodeNum number : nodes.node_numbers()) {

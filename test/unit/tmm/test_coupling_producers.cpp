@@ -178,7 +178,7 @@ TEST_CASE("the reader of thermal models signs its couplings",
                       ".." / "data" / "esatan" / "DISCTR_STEADY.TMD";
     REQUIRE(std::filesystem::exists(path));
     ThermalMathematicalModel model("read");
-    pycanha::ESATANReader(model).read_tmd(path.string());
+    pycanha::ESATANReader(model).build_from_tmd(path.string());
     const auto all_from_reader = [](auto& couplings) {
         const auto arrays = couplings.to_arrays();
         for (std::size_t entry = 0; entry < arrays.values.size(); ++entry) {
