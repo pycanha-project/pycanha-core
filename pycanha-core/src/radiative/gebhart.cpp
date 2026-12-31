@@ -21,6 +21,7 @@
 #include "pycanha-core/gmm/ids.hpp"
 #include "pycanha-core/radiative/aggregate.hpp"
 #include "pycanha-core/radiative/results.hpp"
+#include "pycanha-core/tmm/submodels.hpp"
 
 namespace pycanha::radiative {
 
@@ -259,6 +260,17 @@ SparseMatrix gebhart_node_factors(const SparseMatrix& vf,
         gr.row(node_row) += weight * y.row(face);
     }
     return pack_dense(gr);
+}
+
+SparseMatrix gebhart_node_factors(const SparseMatrix& vf,
+                                  const Eigen::VectorXd& emissivity,
+                                  std::span<const NodeNum> node_numbers,
+                                  std::span<const SubmodelId> submodels,
+                                  std::span<const double> face_areas,
+                                  double space_fraction_policy) {
+    return gebhart_node_factors(vf, emissivity,
+                                node_key::join(node_numbers, submodels),
+                                face_areas, space_fraction_policy);
 }
 
 }  // namespace pycanha::radiative

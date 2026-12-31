@@ -5,6 +5,7 @@
 #include <catch2/matchers/catch_matchers_string.hpp>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <stdexcept>
 #include <vector>
 
@@ -19,6 +20,7 @@
 #include "pycanha-core/radiative/results.hpp"
 #include "pycanha-core/radiative/scene.hpp"
 #include "pycanha-core/radiative/settings.hpp"
+#include "pycanha-core/tmm/submodels.hpp"
 #include "scene_fixtures.hpp"
 
 namespace rad = pycanha::radiative;
@@ -121,6 +123,15 @@ TEST_CASE("radiative gebhart: node factors equal the aggregated dense path",
         rad::gebhart_node_factors(vf, emissivity, node_numbers, unit_areas);
     REQUIRE(node_gr.rows() == 2);
     REQUIRE(node_gr.cols() == 2);
+
+    // Node 20 as node 10 of a submodel.
+    constexpr auto ctr = static_cast<pycanha::SubmodelId>(std::uint16_t{1});
+    const std::array<NodeNum, 4> numbers{10, NO_NODE, 10, NO_NODE};
+    const std::array<pycanha::SubmodelId, 4> submodels{
+        pycanha::ROOT_SUBMODEL, pycanha::ROOT_SUBMODEL, ctr, ctr};
+    REQUIRE(rad::gebhart_node_factors(vf, emissivity, numbers, submodels,
+                                      unit_areas)
+                .toDense() == node_gr.toDense());
 
     // Reference: dense face-level Gebhart, rows scaled by A_i eps_i to make
     // them extensive, then condensed to nodes.

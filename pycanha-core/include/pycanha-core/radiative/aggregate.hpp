@@ -2,10 +2,12 @@
 
 #include <Eigen/Dense>
 #include <span>
+#include <utility>
 #include <vector>
 
 #include "pycanha-core/globals.hpp"
 #include "pycanha-core/radiative/results.hpp"
+#include "pycanha-core/tmm/submodels.hpp"
 
 namespace pycanha::radiative {
 
@@ -19,6 +21,13 @@ namespace pycanha::radiative {
 // the aggregated outputs.
 [[nodiscard]] std::vector<NodeNum> aggregate_nodes(
     std::span<const NodeNum> node_numbers);
+
+// The same for faces of nodes in submodels, one submodel per face, as
+// TriMesh::node_numbers_sm gives them: sorted by submodel id and then by
+// number, the root first.
+[[nodiscard]] std::pair<std::vector<NodeNum>, std::vector<SubmodelId>>
+aggregate_nodes(std::span<const NodeNum> node_numbers,
+                std::span<const SubmodelId> submodels);
 
 struct AggregateResult {
     SparseMatrix matrix;
@@ -57,6 +66,13 @@ struct AggregateResult {
 [[nodiscard]] AggregateResult aggregate_matrix(
     const SparseMatrix& face_matrix, std::span<const NodeNum> node_numbers);
 
+// The same for faces of nodes in submodels: two faces with the same number in
+// different submodels are on different nodes. Rows and columns are indexed by
+// position in aggregate_nodes(node_numbers, submodels).
+[[nodiscard]] AggregateResult aggregate_matrix(
+    const SparseMatrix& face_matrix, std::span<const NodeNum> node_numbers,
+    std::span<const SubmodelId> submodels);
+
 // General form: rows and columns labeled independently. `row_node_numbers`
 // has one entry per matrix row, `col_node_numbers` one per matrix COLUMN —
 // including the virtual bucket columns, so those can be assigned nodes or
@@ -70,10 +86,19 @@ struct AggregateResult {
 [[nodiscard]] AggregateResult aggregate_matrix(
     const SparseMatrix& face_matrix, std::span<const NodeNum> row_node_numbers,
     std::span<const NodeNum> col_node_numbers);
+[[nodiscard]] AggregateResult aggregate_matrix(
+    const SparseMatrix& face_matrix, std::span<const NodeNum> row_node_numbers,
+    std::span<const SubmodelId> row_submodels,
+    std::span<const NodeNum> col_node_numbers,
+    std::span<const SubmodelId> col_submodels);
 
 // W per node from W/m^2 per face: out(m) = sum_{i in m} flux[i] * area[i].
 [[nodiscard]] Eigen::VectorXd aggregate_flux(
     const Eigen::VectorXd& face_flux_w_m2,
     std::span<const NodeNum> node_numbers, std::span<const double> face_areas);
+[[nodiscard]] Eigen::VectorXd aggregate_flux(
+    const Eigen::VectorXd& face_flux_w_m2,
+    std::span<const NodeNum> node_numbers,
+    std::span<const SubmodelId> submodels, std::span<const double> face_areas);
 
 }  // namespace pycanha::radiative

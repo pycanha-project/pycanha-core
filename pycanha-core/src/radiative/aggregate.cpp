@@ -9,12 +9,14 @@
 #include <map>
 #include <span>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 #include "csr_assembly.hpp"
 #include "pycanha-core/globals.hpp"
 #include "pycanha-core/gmm/ids.hpp"
 #include "pycanha-core/radiative/results.hpp"
+#include "pycanha-core/tmm/submodels.hpp"
 
 namespace pycanha::radiative {
 
@@ -202,6 +204,41 @@ Eigen::VectorXd aggregate_flux(const Eigen::VectorXd& face_flux_w_m2,
             face_flux_w_m2(static_cast<Eigen::Index>(face)) * face_areas[face];
     }
     return out;
+}
+
+// With submodels: the functions above on the node keys, which are what tells
+// two nodes with one number apart.
+
+std::pair<std::vector<NodeNum>, std::vector<SubmodelId>> aggregate_nodes(
+    std::span<const NodeNum> node_numbers,
+    std::span<const SubmodelId> submodels) {
+    return node_key::split(
+        aggregate_nodes(node_key::join(node_numbers, submodels)));
+}
+
+AggregateResult aggregate_matrix(const SparseMatrix& face_matrix,
+                                 std::span<const NodeNum> node_numbers,
+                                 std::span<const SubmodelId> submodels) {
+    return aggregate_matrix(face_matrix,
+                            node_key::join(node_numbers, submodels));
+}
+
+AggregateResult aggregate_matrix(const SparseMatrix& face_matrix,
+                                 std::span<const NodeNum> row_node_numbers,
+                                 std::span<const SubmodelId> row_submodels,
+                                 std::span<const NodeNum> col_node_numbers,
+                                 std::span<const SubmodelId> col_submodels) {
+    return aggregate_matrix(face_matrix,
+                            node_key::join(row_node_numbers, row_submodels),
+                            node_key::join(col_node_numbers, col_submodels));
+}
+
+Eigen::VectorXd aggregate_flux(const Eigen::VectorXd& face_flux_w_m2,
+                               std::span<const NodeNum> node_numbers,
+                               std::span<const SubmodelId> submodels,
+                               std::span<const double> face_areas) {
+    return aggregate_flux(face_flux_w_m2,
+                          node_key::join(node_numbers, submodels), face_areas);
 }
 
 }  // namespace pycanha::radiative

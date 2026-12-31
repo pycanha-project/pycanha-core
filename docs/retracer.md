@@ -128,6 +128,7 @@ tmm->radiative_couplings().add_couplings(n1, n2, values,
 
 - Without the last argument the couplings count as yours, and no later trace or retracer replaces them, not even after the geometry changed.
 - `add_couplings` writes only the couplings it is given. One that an earlier trace found and this one does not keeps its old value; a retracer sets it to 0.
+- With nodes in submodels their numbers are not enough, and `node_numbers()` throws. Take `gmm->mesh().node_numbers_sm()`, which has the submodel of each face too, and give both to `aggregate_nodes`, `aggregate_matrix` and `add_couplings`.
 - This call of `aggregate_matrix` leaves out the couplings to space. Its second form takes a node per column, so that the space column can be given the space node.
 
 ## Life cycle

@@ -38,6 +38,28 @@ std::pair<std::vector<NodeNum>, std::vector<SubmodelId>> node_key::split(
     return result;
 }
 
+std::vector<NodeKey> node_key::join(std::span<const NodeNum> numbers,
+                                    std::span<const SubmodelId> submodels) {
+    if (numbers.size() != submodels.size()) {
+        throw std::invalid_argument(
+            std::to_string(submodels.size()) + " submodels for " +
+            std::to_string(numbers.size()) + " node numbers");
+    }
+    std::vector<NodeKey> keys;
+    keys.reserve(numbers.size());
+    for (std::size_t entry = 0; entry < numbers.size(); ++entry) {
+        const NodeNum node = numbers[entry];
+        const auto id = std::to_underlying(submodels[entry]);
+        if (!is_valid_node_num(node) || id > MAX_SUBMODEL_ID) {
+            throw std::invalid_argument(
+                "No node can have the number " + std::to_string(node) +
+                " and the submodel id " + std::to_string(id));
+        }
+        keys.push_back(node == -1 ? NodeKey{-1} : make(node, submodels[entry]));
+    }
+    return keys;
+}
+
 std::string detail::node_key_label(const SubmodelRegistry& submodels,
                                    NodeKey key) {
     if (!node_key::in_submodel(key)) {

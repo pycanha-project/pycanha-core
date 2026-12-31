@@ -105,6 +105,13 @@ static_assert(submodel_base == 2 * number_bias);
 [[nodiscard]] std::pair<std::vector<NodeNum>, std::vector<SubmodelId>> split(
     std::span<const NodeKey> keys);
 
+/// The keys of the nodes with these numbers and submodels: the inverse of
+/// split. The number -1 is a face without a node, in any submodel, and gives
+/// the key -1. Throws std::invalid_argument when the lengths differ, or for a
+/// number or a submodel id no node can have.
+[[nodiscard]] std::vector<NodeKey> join(std::span<const NodeNum> numbers,
+                                        std::span<const SubmodelId> submodels);
+
 /// First key of submodel `submodel` (ROOT: the smallest valid number), and
 /// one past its last key.
 [[nodiscard]] constexpr std::pair<NodeKey, NodeKey> range(
