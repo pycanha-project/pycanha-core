@@ -201,8 +201,10 @@ double table_value_general(const TableView& table, double argument) {
         return value_outside(table, wrapped);
     }
     const auto y = y_of(table);
-    if (x.size() == 1U) {
-        return y.front();
+    // Not computed from the segment below, which misses it by rounding: a
+    // table that ends at zero would end at about 1e-17.
+    if (wrapped == x.back()) {
+        return y.back();
     }
 
     const auto [lower, fraction] = find_segment(x, wrapped);
@@ -214,7 +216,7 @@ double table_value_general(const TableView& table, double argument) {
         }
         case InterpolationMethod::NearestLower:
         case InterpolationMethod::Step:
-            return fraction >= 1.0 ? y[lower + 1U] : y[lower];
+            return y[lower];
         case InterpolationMethod::NearestUpper:
             return fraction <= 0.0 ? y[lower] : y[lower + 1U];
     }
