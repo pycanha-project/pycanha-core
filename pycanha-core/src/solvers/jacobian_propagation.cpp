@@ -347,9 +347,13 @@ void JacobianPropagation::build_mq() {
 }
 
 void JacobianPropagation::build_mc() {
-    const VectorXd initial_temperature_derivative =
-        _capacities_inverse.asDiagonal() * (-_kt_q_n0);
-    _m_c = initial_temperature_derivative.asDiagonal() * _d_capacity_matrix;
+    // The derivative of 2C/dt (T - T^n), C/dt in the zero-capacity nodes, on
+    // the right-hand side. It never divides by the capacity.
+    VectorXd rate = (2.0 / _resolved.time_step) * (_t_n0 - Td);
+    for (const Index node : _zero_capacity_nodes) {
+        rate[node] *= 0.5;
+    }
+    _m_c = rate.asDiagonal() * _d_capacity_matrix;
 }
 
 void JacobianPropagation::solve_jacobian_step() {
@@ -386,26 +390,24 @@ void JacobianPropagation::solve() {
     check_formulas_unchanged("time change");
     callback_solver_loop();
     check_formulas_unchanged("solver loop");
+    report_zero_capacity_nodes();
     outputs_first_last();
     save_jacobian_data();
 
     for (time_iter = 0; time_iter < num_time_steps; ++time_iter) {
         callback_solver_loop();
         check_formulas_unchanged("solver loop");
-        build_conductance_matrix();
-        build_heat_flux();
-        store_heat_flux_at_n0();
+        begin_step();
 
         // Not those of the end of the last step: a callback may have written
         // the loads, the couplings or the boundary temperatures since.
-        build_mc();
         build_mk();
         build_mq();
 
         // (K + 2C/dt) Mt, with K = -A: the network holds A + 2C/dt.
         _network->multiply(_mt, _mb);
         _mb = (2.0 * (_capacity_diagonal.asDiagonal() * _mt)) - _mb;
-        _mb += _m_c + _m_k + _m_q;
+        _mb += _m_k + _m_q;
 
         time += _resolved.time_step;
         tmm.time = time;
@@ -437,10 +439,14 @@ void JacobianPropagation::solve() {
         record_step_iterations(time_iter, time, iterations, converged);
         _inside_step = false;
 
-        // K Td + Qd: the network holds -K + 2C/dt after solve_step().
-        _network->multiply(Td, _kt_q_n0);
-        _kt_q_n0 = _capacity_diagonal.cwiseProduct(Td) - _kt_q_n0 + Qd;
-
+        // The rows of the zero-capacity nodes read of the start of the step
+        // only the heat they stored, C/dt Mt.
+        for (Index column = 0; column < _mb.cols(); ++column) {
+            for (const Index node : _zero_capacity_nodes) {
+                _mb(node, column) =
+                    _capacity_diagonal[node] * _mt(node, column);
+            }
+        }
         build_mc();
         build_mk();
         build_mq();

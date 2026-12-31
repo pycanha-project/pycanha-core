@@ -282,8 +282,11 @@ constexpr bool default_reuse_factors = false;
 constexpr bool default_fixed_couplings = false;
 constexpr int default_threads = 0;
 constexpr double default_time = 0.0;
-constexpr double default_capacity_delta = 1e-7;
 constexpr CapacityScheme default_capacity_scheme = CapacityScheme::AVERAGE_RATE;
+constexpr bool default_zero_capacity_handling = true;
+constexpr double default_zero_capacity_threshold = 0.0;
+constexpr bool default_cn_oscillation_damping = true;
+constexpr double default_cn_oscillation_tolerance = 1.0;
 constexpr bool default_verbose = false;
 constexpr Factorization default_factorization = Factorization::AUTO;
 constexpr EigenOrdering default_eigen_ordering = EigenOrdering::COLAMD;
@@ -403,6 +406,12 @@ PardisoLevel default_pardiso_level(const Settings& settings,
 
 bool reuses_factors(const ResolvedSettings& resolved) {
     return resolved.reuse_factors;
+}
+bool handles_zero_capacity(const ResolvedSettings& resolved) {
+    return resolved.zero_capacity_handling;
+}
+bool damps_oscillations(const ResolvedSettings& resolved) {
+    return resolved.cn_oscillation_damping;
 }
 bool uses_pardiso(const ResolvedSettings& resolved) {
     return resolved.backend == Backend::PARDISO;
@@ -646,7 +655,7 @@ using R = ResolvedSettings;
 
 // Resolution walks the table in order: a default or an applicability rule
 // may only read fields above it.
-constexpr std::size_t field_count = 25;
+constexpr std::size_t field_count = 28;
 constexpr std::array<FieldEntry, field_count> field_table{
     field<Path<&S::tolerance>, Path<&R::tolerance>,
           &constant<default_tolerance>, &positive>(
@@ -828,14 +837,6 @@ constexpr std::array<FieldEntry, field_count> field_table{
                        .mutability = Mutability::INIT,
                        .solver_types = transient_types},
                       nullptr, {}, &output_name_reason),
-    field<Path<&S::capacity_delta>, Path<&R::capacity_delta>,
-          &constant<default_capacity_delta>, &non_negative>(
-        {.name = "capacity_delta",
-         .group = "",
-         .doc = "Added to every thermal capacity [J/K], so that nodes "
-                "without capacity can be integrated.",
-         .mutability = Mutability::INIT,
-         .solver_types = transient_types}),
     field<Path<&S::capacity_scheme>, Path<&R::capacity_scheme>,
           &constant<default_capacity_scheme>, &any_value<CapacityScheme>>(
         {.name = "capacity_scheme",
@@ -853,6 +854,74 @@ constexpr std::array<FieldEntry, field_count> field_table{
                 "AVERAGE_RATE.",
          .mutability = Mutability::LIVE,
          .solver_types = transient_types}),
+    field<Path<&S::zero_capacity_handling>, Path<&R::zero_capacity_handling>,
+          &constant<default_zero_capacity_handling>, &any_value<bool>>(
+        {.name = "zero_capacity_handling",
+         .group = "",
+         .doc = "Solve the zero-capacity nodes, those whose capacity is not "
+                "above zero_capacity_threshold, with the heat flow at the "
+                "end of the time step only. A node without capacity is then "
+                "in balance at the end of every step; one with a small "
+                "capacity keeps its heat (implicit Euler). The nodes are "
+                "chosen at the start of each step. With false every node "
+                "takes the average of the two ends of the step, and a node "
+                "without capacity that starts out of balance alternates "
+                "around it without settling. Default: true.",
+         .mutability = Mutability::LIVE,
+         .solver_types = transient_types}),
+    field<Path<&S::zero_capacity_threshold>, Path<&R::zero_capacity_threshold>,
+          &constant<default_zero_capacity_threshold>, &non_negative>(
+        {.name = "zero_capacity_threshold",
+         .group = "",
+         .doc = "Largest capacity [J/K] of a zero-capacity node "
+                "(zero_capacity_handling). Such a node keeps the heat it "
+                "stores, but its step is first order in time, so the "
+                "threshold is for a few nodes with little heat. A finer mesh "
+                "has less capacity per node, and the same threshold can then "
+                "take a whole part: solve() logs how many nodes it takes and "
+                "their share of the capacity of the model, as a WARN above "
+                "1 %. Default: 0, only the nodes without capacity.",
+         .mutability = Mutability::LIVE,
+         .solver_types = transient_types},
+        &handles_zero_capacity, "only with zero_capacity_handling = true"),
+    field<Path<&S::cn_oscillation_damping>, Path<&R::cn_oscillation_damping>,
+          &constant<default_cn_oscillation_damping>, &any_value<bool>>(
+        {.name = "cn_oscillation_damping",
+         .group = "",
+         .doc = "Do a time step in two implicit halves when something written "
+                "between two steps would start an oscillation larger than "
+                "cn_oscillation_tolerance. A plain Crank-Nicolson step "
+                "answers a sudden change of a load, a coupling, a capacity "
+                "or a temperature with an oscillation that lasts many steps "
+                "in the nodes that respond faster than the time step. A "
+                "damped step costs about as much as two and calls the "
+                "time-change callback twice. Default: true.",
+         .mutability = Mutability::LIVE,
+         .solver_types = transient_types}),
+    field<Path<&S::cn_oscillation_tolerance>,
+          Path<&R::cn_oscillation_tolerance>,
+          &constant<default_cn_oscillation_tolerance>, &positive>(
+        {.name = "cn_oscillation_tolerance",
+         .group = "",
+         .doc = "Largest oscillation [K] accepted in the nodes that respond "
+                "faster than the time step (C / G <= time_step / 2, with G "
+                "the sum of the couplings of the node). The heat flow into a "
+                "node is the same at the end of a step and at the start of "
+                "the next one, unless a callback wrote a load, a coupling, a "
+                "capacity or a temperature between them. That change divided "
+                "by G is how far the balance temperature of the node jumps. "
+                "If it is more than this value in one of those nodes, the "
+                "step is done in two implicit halves, which damp the "
+                "oscillation a plain step would start. A higher value damps "
+                "less: with 1 K, oscillations of up to about 1 K are left. A "
+                "lower value damps more steps, and each of them costs about "
+                "as much as two. Loads that follow the time (a formula, a "
+                "table or the time-change callback) are not jumps, however "
+                "fast they change. Not to be set below tolerance. Default: "
+                "1.",
+         .mutability = Mutability::LIVE,
+         .solver_types = transient_types},
+        &damps_oscillations, "only with cn_oscillation_damping = true"),
     field<Path<&S::pardiso, &PardisoSettings::ordering>,
           Path<&R::pardiso, &ResolvedPardiso::ordering>,
           &default_pardiso_ordering, &any_value<PardisoOrdering>>(
@@ -1065,6 +1134,14 @@ void check_combinations(const Settings& settings, const ResolveContext& context,
     }
     if (context.solver_type != SolverType::STEADY_STATE) {
         check_transient(settings, resolved, context, contradictions);
+        if (resolved.cn_oscillation_damping &&
+            resolved.cn_oscillation_tolerance < resolved.tolerance) {
+            out.resolved.warnings.push_back(std::format(
+                "cn_oscillation_tolerance = {} is below tolerance = {}: what "
+                "the convergence of a step leaves would count as a jump and "
+                "damp the next step",
+                resolved.cn_oscillation_tolerance, resolved.tolerance));
+        }
     }
     if (resolved.backend == Backend::PARDISO &&
         resolved.pardiso.level == PardisoLevel::ONE_LEVEL &&
@@ -1148,7 +1225,7 @@ std::string format_value(const SettingValue& value) {
     return std::visit(Formatter{}, value);
 }
 
-constexpr int name_width = 19;
+constexpr int name_width = 26;
 
 std::string print_set_fields(const Settings& settings) {
     std::string text = "Settings (no solver type)";

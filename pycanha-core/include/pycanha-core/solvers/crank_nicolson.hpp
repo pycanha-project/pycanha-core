@@ -5,6 +5,7 @@
 #include <string_view>
 #include <vector>
 
+#include "pycanha-core/globals.hpp"
 #include "pycanha-core/solvers/settings.hpp"
 #include "pycanha-core/solvers/solver.hpp"
 
@@ -28,7 +29,11 @@ namespace pycanha::solvers::transient {
  * radiative couplings (see Settings: factorization). Every inner iteration
  * reads the couplings and the capacities again, so formulas and callbacks
  * may change them during the run; capacity_scheme sets how a capacity that
- * changes over a step is integrated. With fixed_couplings they are read once
+ * changes over a step is integrated. A node without capacity needs nothing
+ * special: it is in balance at the end of every step (see Settings:
+ * zero_capacity_handling), and solve() throws std::runtime_error when a group
+ * of such nodes has no path to a node with capacity or to a boundary node.
+ * With fixed_couplings the couplings and the capacities are read once
  * per solve() and the matrix is factorized again only when the temperatures
  * change it. With reuse_factors each inner iteration solves for the
  * temperature change, so the residual of the iteration on old factors does
@@ -71,10 +76,6 @@ class CrankNicolson : public Solver {
 
     void prepare(bool log_warnings) override;
     [[nodiscard]] SolverMemory memory_now() const override;
-    // Whether the matrix is used after the solve of a step (its products).
-    [[nodiscard]] virtual bool keeps_matrix_after_solve() const noexcept {
-        return false;
-    }
 
     // Time steps and outputs from the resolved settings.
     void compute_output_schedule();
@@ -89,13 +90,23 @@ class CrankNicolson : public Solver {
     // otherwise rewinds the time to start_time.
     void restart_solve();
 
+    // The nodes with C <= zero_capacity_threshold, for the step that starts.
+    void find_zero_capacity_nodes();
+    // One line per solve() on the nodes at or below the threshold.
+    void report_zero_capacity_nodes();
+    // The zero-capacity nodes, the matrix and K T + Q at the start of a step.
+    void begin_step();
     void build_capacities();
     void build_conductance_matrix();
     void build_heat_flux();
-    // K T + Q at the start of the step, with its capacities and temperatures.
+    // K T + Q at the start of the step, with its capacities and temperatures;
+    // zero in the zero-capacity nodes, which do not read it.
     void store_heat_flux_at_n0();
     // The right-hand side of the step for capacity_scheme.
     void build_rhs();
+    // Throws std::runtime_error when nodes without capacity in the matrix see
+    // only each other: nothing sets their temperatures.
+    void check_isolated_nodes() const;
     void solve_step();
     void release() noexcept;
 
@@ -122,9 +133,12 @@ class CrankNicolson : public Solver {
     // capacity.
     bool _inside_step = false;
     VectorXd _capacities;
-    VectorXd _capacities_inverse;
-    // 2C/dt
+    // 2C/dt, or C/dt in the zero-capacity nodes.
     VectorXd _capacity_diagonal;
+    // The zero-capacity nodes of the step, chosen at its start: a capacity
+    // that crosses the threshold in the iterations does not change the
+    // equation of its node.
+    std::vector<Index> _zero_capacity_nodes;
 
     VectorXd _t3_domain;
     VectorXd _t4_domain;

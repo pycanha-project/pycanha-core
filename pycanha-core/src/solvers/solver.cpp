@@ -122,7 +122,7 @@ class ScopeTimer {
     std::chrono::steady_clock::time_point _start;
 };
 
-constexpr int explain_name_width = 19;
+constexpr int explain_name_width = 26;
 constexpr int explain_value_width = 21;
 
 std::string explain_line(std::string_view name, std::string_view value,

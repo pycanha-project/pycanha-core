@@ -14,8 +14,10 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "pycanha-core/config.hpp"
+#include "pycanha-core/globals.hpp"
 #include "pycanha-core/parameters/formulas.hpp"
 #include "pycanha-core/solvers/crank_nicolson.hpp"
 #include "pycanha-core/solvers/jacobian_propagation.hpp"
@@ -513,6 +515,112 @@ TEST_CASE("JacobianPropagation follows what a callback writes after a step",
         const Eigen::Vector2d central =
             (written_temperatures(written, parameters + change) -
              written_temperatures(written, parameters - change)) /
+            2.0e-4;
+        INFO("parameter " << column);
+        REQUIRE((propagated.col(column) - central).cwiseAbs().maxCoeff() <
+                1.0e-6 * central.cwiseAbs().maxCoeff());
+    }
+}
+
+namespace {
+
+// Node 1 (capacity 400 c) - 0.5 g - node 2 - 0.8 g - boundary node, with a
+// radiative coupling 0.05 r from node 2 to it and a load of 60 q on node 2,
+// which starts far from its balance. Node 2 has no capacity, or 2 s under a
+// threshold of 5 J/K.
+std::vector<std::string> light_parameters(bool light) {
+    std::vector<std::string> names{"c", "g", "r", "q"};
+    if (light) {
+        names.emplace_back("s");
+    }
+    return names;
+}
+
+std::shared_ptr<pycanha::ThermalMathematicalModel> make_light_model(
+    bool light, const Eigen::VectorXd& parameters) {
+    auto model =
+        std::make_shared<pycanha::ThermalMathematicalModel>("light_model");
+    pycanha::Node first(1);
+    first.set_T(320.0);
+    pycanha::Node second(2);
+    second.set_T(300.0);
+    pycanha::Node boundary(3);
+    boundary.set_type(pycanha::BOUNDARY_NODE);
+    boundary.set_T(260.0);
+    model->add_node(first);
+    model->add_node(second);
+    model->add_node(boundary);
+    model->add_conductive_coupling(1, 2, 0.5);
+    model->add_conductive_coupling(2, 3, 0.8);
+    model->add_radiative_coupling(2, 3, 0.05);
+    const std::vector<std::string> names = light_parameters(light);
+    for (std::size_t index = 0; index < names.size(); ++index) {
+        model->parameters().add_parameter(names[index],
+                                          parameters[pycanha::to_idx(index)]);
+    }
+    model->formulas().add_formula("C1", "400*c");
+    model->formulas().add_formula("GL(1,2)", "0.5*g");
+    model->formulas().add_formula("GL(2,3)", "0.8*g");
+    model->formulas().add_formula("GR(2,3)", "0.05*r");
+    model->formulas().add_formula("QI2", "60*q");
+    if (light) {
+        model->formulas().add_formula("C2", "2*s");
+    }
+    for (const std::string& name : names) {
+        model->formulas().parameters_with_derivatives().add_parameter(name);
+    }
+    return model;
+}
+
+// The temperatures of the two nodes at the end of a run of three steps.
+Eigen::Vector2d solve_light_model(
+    pycanha::ThermalMathematicalModel& model,
+    pycanha::solvers::transient::CrankNicolson& solver, bool light) {
+    pycanha::solvers::Settings settings;
+    settings.max_iterations = 50;
+    settings.tolerance = 1.0e-11;
+    if (light) {
+        settings.zero_capacity_threshold = 5.0;
+    }
+    solver.set_settings(settings);
+    solver.set_simulation_time(0.0, 150.0, 50.0, 150.0);
+    solver.initialize();
+    solver.solve();
+    REQUIRE(solver.converged());
+    return {model.nodes().get_T(1), model.nodes().get_T(2)};
+}
+
+Eigen::Vector2d light_temperatures(bool light,
+                                   const Eigen::VectorXd& parameters) {
+    auto model = make_light_model(light, parameters);
+    pycanha::solvers::transient::CrankNicolson solver(model);
+    return solve_light_model(*model, solver, light);
+}
+
+}  // namespace
+
+TEST_CASE("JacobianPropagation with a zero-capacity node",
+          "[solver][transient][jacobian][capacity]") {
+    const bool light = GENERATE(false, true);
+    INFO((light ? "a capacity under the threshold" : "no capacity"));
+    const Eigen::Index count = pycanha::to_idx(light_parameters(light).size());
+    const Eigen::VectorXd parameters = Eigen::VectorXd::Ones(count);
+    auto model = make_light_model(light, parameters);
+    JacobianPropagation solver(model);
+    const Eigen::Vector2d t = solve_light_model(*model, solver, light);
+    REQUIRE((t - light_temperatures(light, parameters)).cwiseAbs().maxCoeff() <
+            1.0e-10);
+    const auto& jacobian = solver.output_model().jacobian();
+    const Eigen::MatrixXd propagated =
+        jacobian.at(jacobian.num_timesteps() - 1);
+    REQUIRE(propagated.cols() == count);
+
+    for (Eigen::Index column = 0; column < count; ++column) {
+        const Eigen::VectorXd change =
+            1.0e-4 * Eigen::VectorXd::Unit(count, column);
+        const Eigen::Vector2d central =
+            (light_temperatures(light, parameters + change) -
+             light_temperatures(light, parameters - change)) /
             2.0e-4;
         INFO("parameter " << column);
         REQUIRE((propagated.col(column) - central).cwiseAbs().maxCoeff() <

@@ -144,8 +144,11 @@ Settings fully_set() {
     settings.output_attributes =
         std::set{DataModelAttribute::T, DataModelAttribute::QI};
     settings.output_name = "run";
-    settings.capacity_delta = 1e-6;
     settings.capacity_scheme = CapacityScheme::AVERAGE_CAPACITY;
+    settings.zero_capacity_handling = false;
+    settings.zero_capacity_threshold = 0.1;
+    settings.cn_oscillation_damping = false;
+    settings.cn_oscillation_tolerance = 2.0;
     settings.pardiso.ordering = PardisoOrdering::MIN_DEGREE;
     settings.pardiso.level = PardisoLevel::ONE_LEVEL;
     settings.pardiso.iparm = std::map<int, int>{{3, 61}};
@@ -225,12 +228,70 @@ TEST_CASE("Transient defaults", "[solver][settings]") {
                                          : "jacobian_propagation"));
     REQUIRE(resolved.output_attributes ==
             std::set<DataModelAttribute>{DataModelAttribute::T});
-    REQUIRE(resolved.capacity_delta == Catch::Approx(1e-7));
     REQUIRE(resolved.capacity_scheme == CapacityScheme::AVERAGE_RATE);
     REQUIRE(resolved.output_interval == 0.0);
     REQUIRE(resolved.storage == Storage::SPARSE);
     // No radiative couplings: the matrix is symmetric.
     REQUIRE(resolved.factorization == Factorization::CHOLESKY);
+}
+
+TEST_CASE("Zero-capacity and damping defaults", "[solver][settings]") {
+    const auto type =
+        GENERATE(SolverType::CRANK_NICOLSON, SolverType::JACOBIAN_PROPAGATION);
+    const ResolvedSettings resolved =
+        solvers::resolve(with_time_step(), context(type));
+    REQUIRE(resolved.zero_capacity_handling);
+    REQUIRE(resolved.zero_capacity_threshold == 0.0);
+    REQUIRE(resolved.cn_oscillation_damping);
+    REQUIRE(resolved.cn_oscillation_tolerance == 1.0);
+    REQUIRE(resolved.warnings.empty());
+}
+
+TEST_CASE("Zero-capacity and damping settings are live, for transients only",
+          "[solver][settings]") {
+    const std::string name =
+        GENERATE("zero_capacity_handling", "zero_capacity_threshold",
+                 "cn_oscillation_damping", "cn_oscillation_tolerance");
+    INFO(name);
+    const solvers::SettingField& field = solvers::setting_field(name);
+    REQUIRE(field.mutability == Mutability::LIVE);
+    REQUIRE(field.applies_to(SolverType::CRANK_NICOLSON));
+    REQUIRE(field.applies_to(SolverType::JACOBIAN_PROPAGATION));
+    REQUIRE_FALSE(field.applies_to(SolverType::STEADY_STATE));
+}
+
+TEST_CASE("Zero-capacity and damping values out of range",
+          "[solver][settings]") {
+    Settings settings;
+    REQUIRE_THROWS_AS(
+        settings.set("zero_capacity_threshold", SettingValue{-1.0}),
+        std::invalid_argument);
+    REQUIRE_NOTHROW(settings.set("zero_capacity_threshold", SettingValue{0.0}));
+    REQUIRE_THROWS_AS(
+        settings.set("cn_oscillation_tolerance", SettingValue{0.0}),
+        std::invalid_argument);
+    REQUIRE_NOTHROW(
+        settings.set("cn_oscillation_tolerance", SettingValue{0.5}));
+    // Removed: nodes without capacity need nothing.
+    REQUIRE_THROWS_AS(settings.set("capacity_delta", SettingValue{1e-7}),
+                      std::invalid_argument);
+}
+
+TEST_CASE("An oscillation tolerance below the tolerance deserves a warning",
+          "[solver][settings]") {
+    Settings settings = with_time_step();
+    settings.tolerance = 0.1;
+    settings.cn_oscillation_tolerance = 0.05;
+    const ResolvedSettings resolved =
+        solvers::resolve(settings, crank_nicolson());
+    REQUIRE(resolved.warnings.size() == 1);
+    REQUIRE(contains(resolved.warnings.front(),
+                     "cn_oscillation_tolerance = 0.05 is below tolerance = "
+                     "0.1"));
+    settings.cn_oscillation_damping = false;
+    REQUIRE(solvers::resolve(settings, crank_nicolson()).warnings.empty());
+    // The steady state has no time steps.
+    REQUIRE(solvers::resolve(settings, steady()).warnings.empty());
 }
 
 TEST_CASE("Factor reuse selects a stall-safe one-level factorization",
@@ -482,6 +543,18 @@ TEST_CASE("Set fields that do not apply are ignored with the reason",
              [](Settings& settings) { settings.reuse_factors = true; },
              context(SolverType::JACOBIAN_PROPAGATION),
              "not used by JACOBIAN_PROPAGATION"},
+        Case{"zero_capacity_threshold",
+             [](Settings& settings) {
+                 settings.zero_capacity_handling = false;
+                 settings.zero_capacity_threshold = 0.1;
+             },
+             crank_nicolson(), "only with zero_capacity_handling = true"},
+        Case{"cn_oscillation_tolerance",
+             [](Settings& settings) {
+                 settings.cn_oscillation_damping = false;
+                 settings.cn_oscillation_tolerance = 2.0;
+             },
+             crank_nicolson(), "only with cn_oscillation_damping = true"},
         Case{"pardiso.level",
              [](Settings& settings) {
                  settings.pardiso.level = PardisoLevel::ONE_LEVEL;
@@ -617,9 +690,10 @@ TEST_CASE("Printing with a solver type shows every field that applies",
     settings.reuse_factors = true;
     const std::string text = settings.to_string();
     REQUIRE(contains(text, "Settings for JACOBIAN_PROPAGATION"));
-    REQUIRE(contains(text, "max_iterations     10  (default)"));
+    REQUIRE(contains(text, "max_iterations            10  (default)"));
+    REQUIRE(contains(text, "cn_oscillation_tolerance  1  (default)"));
     REQUIRE(contains(text, "Set but not applied to JACOBIAN_PROPAGATION"));
-    REQUIRE(contains(text, "reuse_factors      true  not used by"));
+    REQUIRE(contains(text, "reuse_factors             true  not used by"));
 
     settings.time_step.reset();
     REQUIRE(contains(settings.to_string(), "Error: "));
@@ -642,7 +716,7 @@ TEST_CASE("Time and output settings are read by initialize()",
           "[solver][settings]") {
     for (const char* name :
          {"start_time", "end_time", "time_step", "output_interval",
-          "output_attributes", "output_name", "capacity_delta"}) {
+          "output_attributes", "output_name"}) {
         INFO(name);
         REQUIRE(solvers::setting_field(name).mutability == Mutability::INIT);
     }

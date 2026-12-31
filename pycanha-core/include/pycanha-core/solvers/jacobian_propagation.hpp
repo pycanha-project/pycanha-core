@@ -63,10 +63,6 @@ class JacobianPropagation : public transient::CrankNicolson {
   protected:
     void prepare(bool log_warnings) override;
     [[nodiscard]] SolverMemory memory_now() const override;
-    // The sensitivity products read the matrix of the last solve.
-    [[nodiscard]] bool keeps_matrix_after_solve() const noexcept override {
-        return true;
-    }
     // Its derivatives come from the formulas initialize() read.
     [[nodiscard]] bool fits_model() const noexcept override;
 
@@ -85,6 +81,7 @@ class JacobianPropagation : public transient::CrankNicolson {
                        double derivative_value);
     void build_mk();
     void build_mq();
+    // -dC/dx times the temperature change of the step, once per step.
     void build_mc();
     void solve_jacobian_step();
     void save_jacobian_data();

@@ -254,8 +254,11 @@ struct Settings {
     std::optional<double> output_interval;
     std::optional<std::set<DataModelAttribute>> output_attributes;
     std::optional<std::string> output_name;
-    std::optional<double> capacity_delta;
     std::optional<CapacityScheme> capacity_scheme;
+    std::optional<bool> zero_capacity_handling;
+    std::optional<double> zero_capacity_threshold;
+    std::optional<bool> cn_oscillation_damping;
+    std::optional<double> cn_oscillation_tolerance;
     PardisoSettings pardiso;
     EigenSettings eigen;
     AccelerateSettings accelerate;
@@ -361,8 +364,11 @@ struct ResolvedSettings {
     double output_interval = 0.0;
     std::set<DataModelAttribute> output_attributes;
     std::string output_name;
-    double capacity_delta = 0.0;
     CapacityScheme capacity_scheme = CapacityScheme::AVERAGE_RATE;
+    bool zero_capacity_handling = true;
+    double zero_capacity_threshold = 0.0;
+    bool cn_oscillation_damping = true;
+    double cn_oscillation_tolerance = 1.0;
     ResolvedPardiso pardiso;
     ResolvedEigen eigen;
     ResolvedAccelerate accelerate;

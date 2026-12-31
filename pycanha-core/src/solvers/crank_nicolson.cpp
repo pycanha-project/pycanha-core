@@ -9,7 +9,9 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <memory>
+#include <numeric>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -218,6 +220,18 @@ void append_or_replace_sparse_sample(SparseTimeSeries& series, double time,
     series.push_back(time, std::move(matrix));
 }
 
+// Calls visit(row, column) for every coupling that is not zero.
+template <typename Visit>
+void for_each_coupling(const SpMatRow& couplings, const Visit& visit) {
+    for (Index row = 0; row < couplings.outerSize(); ++row) {
+        for (SpMatRow::InnerIterator it(couplings, row); it; ++it) {
+            if (it.value() != 0.0) {
+                visit(row, it.col());
+            }
+        }
+    }
+}
+
 }  // namespace
 
 CrankNicolson::CrankNicolson(
@@ -295,14 +309,13 @@ void CrankNicolson::prepare(bool log_warnings) {
                              {.symmetric = _symmetric,
                               .radiation = has_radiation(),
                               .skip_unchanged = false,
-                              .keep_matrix = keeps_matrix_after_solve(),
+                              .keep_matrix = false,
                               .fixed_couplings = _resolved.fixed_couplings});
 
     _rhs = VectorXd::Zero(nd);
     _capacities_n0 = VectorXd::Zero(nd);
     _t_n0 = VectorXd::Zero(nd);
     _capacities = VectorXd::Zero(nd);
-    _capacities_inverse = VectorXd::Zero(nd);
     _capacity_diagonal = VectorXd::Zero(nd);
     _radiation_linear_term = VectorXd::Zero(nd);
     _kt_q_n0 = VectorXd::Zero(nd);
@@ -312,6 +325,8 @@ void CrankNicolson::prepare(bool log_warnings) {
     _t3_domain = VectorXd::Zero(nd);
     _t4_domain = VectorXd::Zero(nd);
     _t4_boundary = VectorXd::Zero(nb);
+    // Here, so that estimate_memory() counts them.
+    find_zero_capacity_nodes();
 
     if (!_network->analyze()) {
         throw std::runtime_error(std::string(name()) + ": analysis failed (" +
@@ -330,8 +345,8 @@ SolverMemory CrankNicolson::memory_now() const {
     }
     memory.matrix += bytes_of(_rhs) + bytes_of(_capacities_n0) +
                      bytes_of(_t_n0) + bytes_of(_capacities) +
-                     bytes_of(_capacities_inverse) +
-                     bytes_of(_capacity_diagonal) + bytes_of(_t3_domain) +
+                     bytes_of(_capacity_diagonal) +
+                     bytes_of(_zero_capacity_nodes) + bytes_of(_t3_domain) +
                      bytes_of(_t4_domain) + bytes_of(_t4_boundary) +
                      bytes_of(_radiation_linear_term) + bytes_of(_kt_q_n0) +
                      bytes_of(_a_times_t) + bytes_of(_ones_domain) +
@@ -502,13 +517,12 @@ void CrankNicolson::solve() {
 
     callback_transient_time_change();
     callback_solver_loop();
+    report_zero_capacity_nodes();
     outputs_first_last();
 
     for (time_iter = 0; time_iter < num_time_steps; ++time_iter) {
         callback_solver_loop();
-        build_conductance_matrix();
-        build_heat_flux();
-        store_heat_flux_at_n0();
+        begin_step();
 
         time += _resolved.time_step;
         tmm.time = time;
@@ -567,11 +581,61 @@ void CrankNicolson::release() noexcept {
     _initialized = false;
 }
 
+void CrankNicolson::find_zero_capacity_nodes() {
+    _zero_capacity_nodes.clear();
+    const double threshold = _resolved.zero_capacity_threshold;
+    if (!_resolved.zero_capacity_handling || (Cd.array() > threshold).all()) {
+        return;
+    }
+    for (Index node = 0; node < nd; ++node) {
+        if (Cd[node] <= threshold) {
+            _zero_capacity_nodes.push_back(node);
+        }
+    }
+}
+
+void CrankNicolson::report_zero_capacity_nodes() {
+    const double threshold = _resolved.zero_capacity_threshold;
+    const Index count = (Cd.array() <= threshold).count();
+    if (count == 0) {
+        return;
+    }
+    if (!_resolved.zero_capacity_handling) {
+        warn(std::format(
+            "{} of {} nodes have no capacity and zero_capacity_handling = "
+            "false: their temperatures can alternate from step to step "
+            "without settling",
+            count, nd));
+        return;
+    }
+    const double total = Cd.sum();
+    const double held = (Cd.array() <= threshold).select(Cd, 0.0).sum();
+    const double percent = total > 0.0 ? 100.0 * held / total : 0.0;
+    constexpr double large_percent = 1.0;
+    if (percent > large_percent) {
+        warn(std::format(
+            "{} of {} nodes have C <= zero_capacity_threshold = {} J/K and "
+            "hold {:.3g} % of the capacity of the model: their steps are "
+            "first order in time; a lower threshold takes fewer nodes",
+            count, nd, threshold, percent));
+        return;
+    }
+    SPDLOG_LOGGER_INFO(get_logger(),
+                       "{}: {} of {} nodes are zero-capacity nodes (C <= {} "
+                       "J/K), with {:.3g} % of the capacity of the model.",
+                       name(), count, nd, threshold, percent);
+}
+
+void CrankNicolson::begin_step() {
+    find_zero_capacity_nodes();
+    build_conductance_matrix();
+    build_heat_flux();
+    store_heat_flux_at_n0();
+}
+
 void CrankNicolson::build_capacities() {
     PYCANHA_PROFILE_SCOPE("Build C");
     _capacities = Cd;
-    _capacities.array() += _resolved.capacity_delta;
-    _capacities_inverse = _capacities.cwiseInverse();
     if (_inside_step &&
         _resolved.capacity_scheme == CapacityScheme::AVERAGE_CAPACITY) {
         // (C^n + C)/2 on the change T - T^n.
@@ -580,10 +644,15 @@ void CrankNicolson::build_capacities() {
     } else {
         _capacity_diagonal = (2.0 / _resolved.time_step) * _capacities;
     }
+    // C/dt (T - T^n) = f: implicit Euler, the heat flow at the end only.
+    for (const Index node : _zero_capacity_nodes) {
+        _capacity_diagonal[node] *= 0.5;
+    }
 }
 
 // -K + 2C/dt at the current temperatures, couplings and capacities (with
-// capacity_scheme = AVERAGE_CAPACITY, inside a step, the mean of C and C^n).
+// capacity_scheme = AVERAGE_CAPACITY, inside a step, the mean of C and C^n;
+// C/dt in the zero-capacity nodes).
 void CrankNicolson::build_conductance_matrix() {
     build_capacities();
     PYCANHA_PROFILE_SCOPE("Linearization");
@@ -606,6 +675,9 @@ void CrankNicolson::store_heat_flux_at_n0() {
     // K Td + Qd, with K = -A: the network holds A + 2C/dt.
     _network->multiply(Td, _kt_q_n0);
     _kt_q_n0 = Qd - _kt_q_n0 + _capacity_diagonal.cwiseProduct(Td);
+    for (const Index node : _zero_capacity_nodes) {
+        _kt_q_n0[node] = 0.0;
+    }
     _capacities_n0 = _capacities;
     _t_n0 = Td;
     _inside_step = true;
@@ -621,16 +693,69 @@ void CrankNicolson::build_rhs() {
     }
     // 2C/dt (T - T^n) = C (f^n / C^n) + f: the rates of change at both ends,
     // thesis eq. 4.24. A node without capacity at the start of the step
-    // keeps f^n, as when C is constant.
+    // keeps f^n, as when C is constant (it is zero in a zero-capacity node).
     _rhs = Qd + (2.0 / _resolved.time_step) * _capacities.cwiseProduct(_t_n0);
     _rhs.array() +=
         (_capacities_n0.array() > 0.0)
             .select(_capacities.array() / _capacities_n0.array(), 1.0) *
         _kt_q_n0.array();
+    // C/dt (T - T^n) = f. Also with a threshold of 0: a capacity that is zero
+    // at the start of the step may grow in it.
+    for (const Index node : _zero_capacity_nodes) {
+        _rhs[node] = Qd[node] + (_capacity_diagonal[node] * _t_n0[node]);
+    }
+}
+
+void CrankNicolson::check_isolated_nodes() const {
+    if ((_capacity_diagonal.array() > 0.0).all()) {
+        return;
+    }
+    // The nodes joined by a coupling, each group known by one of its nodes.
+    std::vector<Index> parent(to_sizet(nd));
+    std::ranges::iota(parent, Index{0});
+    const auto group_of = [&parent](Index node) {
+        while (parent[to_sizet(node)] != node) {
+            const Index next = parent[to_sizet(node)];
+            parent[to_sizet(node)] = parent[to_sizet(next)];
+            node = parent[to_sizet(node)];
+        }
+        return node;
+    };
+    const auto join = [&parent, &group_of](Index row, Index column) {
+        parent[to_sizet(group_of(row))] = group_of(column);
+    };
+    for_each_coupling(KLdd, join);
+    for_each_coupling(KRdd, join);
+    // A capacity or a boundary node holds the whole group.
+    std::vector<bool> held(to_sizet(nd), false);
+    const auto hold = [&held, &group_of](Index row, Index /*column*/) {
+        held[to_sizet(group_of(row))] = true;
+    };
+    for (Index node = 0; node < nd; ++node) {
+        if (_capacity_diagonal[node] > 0.0) {
+            hold(node, node);
+        }
+    }
+    for_each_coupling(KLdb, hold);
+    for_each_coupling(KRdb, hold);
+    for (Index node = 0; node < nd; ++node) {
+        if (!held[to_sizet(group_of(node))]) {
+            throw std::runtime_error(std::format(
+                "{}: the matrix is singular: node {} has no capacity, and no "
+                "conductive or radiative path to a node with capacity or to a "
+                "boundary node",
+                name(), tmm.nodes().node_label_from_idx(node)));
+        }
+    }
 }
 
 void CrankNicolson::solve_step() {
     PYCANHA_PROFILE_SCOPE("Solver Step");
+    if (time_iter == 0 && solver_iter == 0) {
+        // From the couplings, because rounding hides most singular matrices
+        // from a Cholesky factorization and from Eigen's sparse ones.
+        check_isolated_nodes();
+    }
     build_rhs();
     if (_resolved.reuse_factors) {
         // Solved for the change from the last inner iteration: the residual
@@ -651,6 +776,13 @@ void CrankNicolson::solve_step() {
     // The network holds -K + 2C/dt, with a positive diagonal.
     const auto start = Clock::now();
     const detail::SolveOutcome outcome = _network->solve(_rhs, Td_solver);
+    // A capacity or a coupling may have become zero since the first step.
+    // PARDISO replaces a tiny pivot and goes on.
+    if (outcome.succeeded
+            ? outcome.factorized && _network->perturbed_pivots() > 0
+            : _network->zero_pivot()) {
+        check_isolated_nodes();
+    }
     if (!outcome.succeeded) {
         throw std::runtime_error(std::string(name()) + ": solve failed (" +
                                  _network->error_message() + ")");
