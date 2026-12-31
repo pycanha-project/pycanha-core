@@ -41,7 +41,7 @@ RadiativeRetracer(Device& device,
 | `device` | The GPU device that traces. It must outlive the retracer. |
 | `gmm` | Read once, at construction, into the retracer's own scene. Later changes to the geometry are not seen: make a new retracer. |
 | `tmm` | The thermal model whose radiative couplings the retracer writes. |
-| `space_node` | The node that receives the couplings to space. It must be in the model when `initialize()` runs. |
+| `space_node` | The node that receives the couplings to space, a node of the root. It must be in the model when `initialize()` runs. |
 | `options` | The knobs below. They are fixed once the retracer is made; `options()` returns them. |
 
 | `RetracerOptions` | Meaning |
@@ -49,7 +49,7 @@ RadiativeRetracer(Device& device,
 | `trace` | Rays per face, seed and the other trace settings. The seed is fixed, so two runs of the same model give the same couplings. |
 | `accum` | Accumulator layout (`AccumLayout::Dense` by default, or `Tiled` with its `tile_rows`) and sparse threshold, as for any exchange trace. |
 | `pattern_states` | Optical states (`LOW`, `MID` and `HIGH` by default) traced by `initialize()` to find which node pairs need a coupling (see below). |
-| `retrace_dT` | Temperature change [K] that triggers a new trace, 0 by default: one value for every node owning an active face, or a `std::map<NodeNum, double>` checked on the listed nodes only. `0` traces again on any change. Must not be negative. |
+| `retrace_dT` | Temperature change [K] that triggers a new trace, 0 by default: one value for every node owning an active face, or a `std::map<NodeNum, double>` checked on the listed nodes only, which are nodes of the root. `0` traces again on any change. Must not be negative. |
 | `write_back` | Whether the couplings that had no place in the model are inserted into it after the solve (`true` by default). |
 | `existing.values` | What `initialize()` does with the radiative couplings that you or a file already gave: `keep` (default), `replace_zero` or `replace_all`. See the next section. |
 
@@ -107,7 +107,7 @@ rad::ExchangeAccumulator accumulator(scene, rad::Band::IR, {});
 scene.accumulate_exchange(accumulator, trace);
 const rad::ExchangeResult faces = accumulator.result();
 
-const auto& numbers = gmm->mesh().node_numbers;
+const auto& numbers = gmm->mesh().node_numbers();
 const std::vector<NodeNum> face_nodes(numbers.begin(), numbers.end());
 const std::vector<NodeNum> nodes = rad::aggregate_nodes(face_nodes);
 const auto exchange = rad::aggregate_matrix(faces.factors, face_nodes);

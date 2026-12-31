@@ -42,6 +42,7 @@
 #include "pycanha-core/tmm/node.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
 #include "pycanha-core/tmm/radiativecouplings.hpp"
+#include "pycanha-core/tmm/submodels.hpp"
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
 #include "pycanha-core/tmm/thermalmodel.hpp"
 #include "pycanha-core/utils/log_record.hpp"
@@ -202,7 +203,7 @@ void add_trace_by_hand(rad::Device& device, const GeometryModel& gmm,
     rad::ExchangeAccumulator accumulator(scene, rad::Band::IR, {});
     scene.accumulate_exchange(accumulator, trace);
     const rad::ExchangeResult faces = accumulator.result();
-    const auto& numbers = gmm.mesh().node_numbers;
+    const auto& numbers = gmm.mesh().node_numbers();
     const std::vector<NodeNum> face_nodes(numbers.begin(), numbers.end());
     const std::vector<NodeNum> nodes = rad::aggregate_nodes(face_nodes);
     const auto exchange = rad::aggregate_matrix(faces.factors, face_nodes);
@@ -249,6 +250,28 @@ Model make_switching_tmm() {
     model->nodes().set_qi(1, 300.0);
     return model;
 }
+
+// The gray plates, the upper one on node 1 of the submodel "ctr", and their
+// network.
+struct SubmodelPlates {
+    SubmodelPlates() {
+        const auto upper = gmm->get_item("upper");
+        ThermalMesh mesh = upper->thermal_mesh();
+        mesh.set_node1_start(1);
+        mesh.set_node1_submodel(ctr);
+        upper->set_thermal_mesh(std::move(mesh));
+        pycanha::Node node(1);
+        node.set_T(300.0);
+        node.set_C(500.0);
+        model->add_node(node, ctr);
+    }
+
+    static constexpr std::array<std::pair<int, double>, 1> lower{{{1, 280.0}}};
+    pycanha::test_retracer::Geometry gmm = make_gray_plates();
+    pycanha::SubmodelId ctr = gmm->submodels().add("ctr");
+    Model model = make_tmm(lower);
+    pycanha::ThermalModel joined{"plates", model, gmm};
+};
 
 ThermalMesh plate_mesh(std::vector<double> cuts, double thickness) {
     ThermalMesh mesh(std::move(cuts), {0.0, 1.0});
@@ -396,6 +419,52 @@ TEST_CASE("A trace written by hand gives the couplings of a retracer",
     REQUIRE(later.statistics().existing.user_values_kept == 0U);
     REQUIRE(coupling(by_hand, 1, 2) == computed);
     REQUIRE(coupling(by_hand, 1, space_node) == coupling(model, 1, space_node));
+}
+
+TEST_CASE("The retracer couples the nodes of submodels",
+          "[radiative][gpu][retracer][submodels]") {
+    if (!rad::is_available()) {
+        SUCCEED("no RT-capable GPU device: skipped");
+        return;
+    }
+    rad::Device device = rad::Device::create();
+    const std::array<std::pair<int, double>, 2> plates{
+        {{1, 280.0}, {2, 300.0}}};
+    const auto plain = make_tmm(plates);
+    rad::RadiativeRetracer(device, make_gray_plates(), plain, space_node,
+                           few_ray_options())
+        .initialize();
+
+    // The same plates, the upper one on node 1 of a submodel.
+    const SubmodelPlates setup;
+    rad::RadiativeRetracer(device, setup.gmm, setup.model, space_node,
+                           few_ray_options())
+        .initialize();
+    auto& couplings = setup.model->radiative_couplings();
+    REQUIRE(couplings.get_coupling_value(1, 1, pycanha::ROOT_SUBMODEL,
+                                         setup.ctr) == coupling(plain, 1, 2));
+    REQUIRE(couplings.get_coupling_value(1, space_node, setup.ctr,
+                                         pycanha::ROOT_SUBMODEL) ==
+            coupling(plain, 2, space_node));
+}
+
+TEST_CASE("The retracer refuses nodes of submodels the model does not have",
+          "[radiative][gpu][retracer][submodels]") {
+    if (!rad::is_available()) {
+        SUCCEED("no RT-capable GPU device: skipped");
+        return;
+    }
+    rad::Device device = rad::Device::create();
+    const SubmodelPlates setup;
+    // Another network without the submodel, and one without the node.
+    const std::array<std::pair<int, double>, 1> lower{{{1, 280.0}}};
+    const auto other = make_tmm(lower);
+    REQUIRE_THROWS_AS(
+        rad::RadiativeRetracer(device, setup.gmm, other, space_node),
+        std::invalid_argument);
+    setup.model->nodes().remove_node(1, setup.ctr);
+    rad::RadiativeRetracer retracer(device, setup.gmm, setup.model, space_node);
+    REQUIRE_THROWS_AS(retracer.initialize(), std::invalid_argument);
 }
 
 TEST_CASE("A solver is not initialized before its retracer",

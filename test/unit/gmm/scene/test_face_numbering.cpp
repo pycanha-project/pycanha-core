@@ -100,10 +100,10 @@ TEST_CASE("A trailing cut-away pair does not renumber later items",
     REQUIRE(face_areas[4] > 0.0);
 
     // b's own node numbers are still attached to b's own geometry.
-    REQUIRE(mesh.node_numbers[4] == 200);
-    REQUIRE(mesh.node_numbers[5] == 300);
-    REQUIRE(mesh.node_numbers[6] == 201);
-    REQUIRE(mesh.node_numbers[7] == 301);
+    REQUIRE(mesh.node_numbers()[4] == 200);
+    REQUIRE(mesh.node_numbers()[5] == 300);
+    REQUIRE(mesh.node_numbers()[6] == 201);
+    REQUIRE(mesh.node_numbers()[7] == 301);
 }
 
 // An interior hole was always handled; keep it that way, and keep it distinct
@@ -127,8 +127,8 @@ TEST_CASE("An interior cut leaves its pair in place, marked dead",
     REQUIRE(face_areas[0] == 0.0);
     REQUIRE(face_areas[1] == 0.0);
     REQUIRE(face_areas[2] > 0.0);
-    REQUIRE(mesh.node_numbers[0] == NO_NODE);
-    REQUIRE(mesh.node_numbers[2] == 101);
+    REQUIRE(mesh.node_numbers()[0] == NO_NODE);
+    REQUIRE(mesh.node_numbers()[2] == 101);
 }
 
 // Parity is load-bearing: face_id % 2 IS the side. Every item must therefore

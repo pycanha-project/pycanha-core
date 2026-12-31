@@ -100,8 +100,10 @@ class GeometryModel {
     [[nodiscard]] const std::shared_ptr<GeometryGroup>& root_group()
         const noexcept;
 
-    // Reverse node -> face_ids lookup, rebuilt from node_numbers at mesh build.
-    [[nodiscard]] std::span<const FaceId> faces_of_node(NodeNum node_num) const;
+    // Reverse node -> face_ids lookup, rebuilt from the nodes of the faces at
+    // mesh build.
+    [[nodiscard]] std::span<const FaceId> faces_of_node(
+        NodeNum node_num, SubmodelId submodel = ROOT_SUBMODEL) const;
 
     // Splits the model mesh into rigid parts for the raytracer: one part per
     // named geometry in `split` (group, cut group or item — its whole subtree
@@ -168,7 +170,7 @@ class GeometryModel {
     mutable bool _mesh_dirty = true;
     mutable TriMeshF _cached_mesh;
     mutable bool _faces_of_node_dirty = true;
-    mutable std::unordered_map<NodeNum, std::vector<FaceId>>
+    mutable std::unordered_map<NodeKey, std::vector<FaceId>>
         _cached_faces_of_node;
 };
 

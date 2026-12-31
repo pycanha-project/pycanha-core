@@ -15,6 +15,10 @@
 #include "pycanha-core/gmm/scene/geometry.hpp"
 #include "pycanha-core/gmm/scene/geometry_item.hpp"
 
+namespace pycanha::gmm {
+class GeometryModel;
+}  // namespace pycanha::gmm
+
 namespace pycanha::gmm::detail {
 
 // One meshable item found under a resolution root, with everything needed to
@@ -95,6 +99,11 @@ struct ResolvedTarget {
 
 // Concatenates `pieces` back to back, each starting where the previous ended.
 [[nodiscard]] TriMeshD concatenate_in_order(std::span<const TriMeshD> pieces);
+
+// Throws std::invalid_argument, naming the items, when an active side of the
+// model has its nodes in a submodel the model does not have (one that was
+// removed, say).
+void check_submodels(const GeometryModel& model);
 
 // collect + mesh + concatenate: the whole subtree of `root`, resolved with
 // `root` as the resolution root, expressed in `root`'s parent frame.

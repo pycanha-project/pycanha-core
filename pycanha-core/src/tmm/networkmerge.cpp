@@ -98,7 +98,8 @@ class Generated {
             1U;
         return {batch, node - _starts[batch]};
     }
-    [[nodiscard]] NodeNum number(std::size_t node) const {
+    // The key of node `node`: what the batches have as its number.
+    [[nodiscard]] NodeKey key(std::size_t node) const {
         const auto [batch, local] = locate(node);
         return _batches[batch].numbers[local];
     }
@@ -112,20 +113,20 @@ class Generated {
             }
         }
     }
-    // The position of the node with this number, if the network makes it:
-    // a binary search over every node, the numbers being sorted.
-    [[nodiscard]] std::optional<std::size_t> find(NodeNum number) const {
+    // The position of the node with this key, if the network makes it: a
+    // binary search over every node, the keys being sorted.
+    [[nodiscard]] std::optional<std::size_t> find(NodeKey node) const {
         std::size_t low = 0U;
         std::size_t high = size();
         while (low < high) {
             const std::size_t middle = low + ((high - low) / 2U);
-            if (this->number(middle) < number) {
+            if (key(middle) < node) {
                 low = middle + 1U;
             } else {
                 high = middle;
             }
         }
-        if (low < size() && this->number(low) == number) {
+        if (low < size() && key(low) == node) {
             return low;
         }
         return std::nullopt;
@@ -157,7 +158,7 @@ class Generated {
         if (_chunks.size() != _batches.size()) {
             return "one coupling chunk per node batch is needed";
         }
-        std::optional<NodeNum> previous;
+        std::optional<NodeKey> previous;
         for (std::size_t batch = 0; batch < _batches.size(); ++batch) {
             if (auto found = batch_problem(batch, source, previous)) {
                 return found;
@@ -175,7 +176,7 @@ class Generated {
   private:
     [[nodiscard]] std::optional<std::string> batch_problem(
         std::size_t batch, Origin source,
-        std::optional<NodeNum> previous) const {
+        std::optional<NodeKey> previous) const {
         const NodeBatch& nodes = _batches[batch];
         const std::string where = "batch " + std::to_string(batch);
         if (nodes.type != 'D' || nodes.source != source) {
@@ -196,13 +197,14 @@ class Generated {
                    " does not give exactly the temperature, the capacity and "
                    "the position of each of its nodes";
         }
-        for (const NodeNum node_number : nodes.numbers) {
-            if (!is_valid_node_num(node_number) ||
-                (previous.has_value() && node_number <= *previous)) {
-                return where + ": node " + std::to_string(node_number) +
+        for (const NodeKey node : nodes.numbers) {
+            if ((!is_valid_node_num(node) && !node_key::is_valid(node)) ||
+                (previous.has_value() && node <= *previous)) {
+                return where + ": node " +
+                       node_key_label(SubmodelRegistry{}, node) +
                        " is out of range, repeated or out of order";
             }
-            previous = node_number;
+            previous = node;
         }
         return std::nullopt;
     }
@@ -626,6 +628,15 @@ void write_sparse(Eigen::SparseVector<double>& sparse,
 
 }  // namespace
 
+BulkReport add_nodes_by_key(Nodes& nodes, NodeBatch batch) {
+    if (batch.numbers.empty() || !node_key::in_submodel(batch.numbers.back())) {
+        return nodes.add_nodes(batch);
+    }
+    const auto [numbers, submodels] = node_key::split(batch.numbers);
+    batch.numbers = numbers;
+    return nodes.add_nodes(batch, submodels);
+}
+
 // The merge of one call: every check, then every write.
 class NetworkMerge {
   public:
@@ -731,7 +742,7 @@ class NetworkMerge {
             const auto old = to_sizet(_match[node]);
             made[old] = 1U;
             if ((owners[old] & others_flags) != 0U) {
-                _shared.push_back(std::to_string(_nodes->key_at(_match[node])));
+                _shared.push_back(_nodes->node_label_from_idx(_match[node]));
             }
         }
         _report.nodes_shared = _shared.size();
@@ -997,9 +1008,6 @@ class NetworkMerge {
     }
 
     [[nodiscard]] bool generator_couples(NodeKey key_1, NodeKey key_2) const {
-        if (node_key::in_submodel(key_1) || node_key::in_submodel(key_2)) {
-            return false;
-        }
         const auto first = _generated.find(key_1);
         const auto second = _generated.find(key_2);
         return first.has_value() && second.has_value() &&
@@ -1010,8 +1018,7 @@ class NetworkMerge {
     [[nodiscard]] bool written_by_generator(const Entity& target) const {
         switch (target.type()) {
             case EntityType::c:
-                return !node_key::in_submodel(target.key_1()) &&
-                       _generated.find(target.key_1()).has_value();
+                return _generated.find(target.key_1()).has_value();
             case EntityType::gl:
                 return generator_couples(target.key_1(), target.key_2());
             default:
@@ -1066,7 +1073,7 @@ class NetworkMerge {
         }
         const auto batches = _generated.batches();
         if (batches.size() == 1U && _report.nodes_added == _generated.size()) {
-            check_added(_nodes->add_nodes(batches.front()));
+            check_added(add_nodes_by_key(*_nodes, batches.front()));
             return;
         }
         NewNodes added;
@@ -1083,15 +1090,15 @@ class NetworkMerge {
                 added.fy.push_back(from.fy[local]);
                 added.fz.push_back(from.fz[local]);
             });
-        check_added(
-            _nodes->add_nodes(NodeBatch{.type = 'D',
-                                        .numbers = added.numbers,
-                                        .temperature = added.temperature,
-                                        .capacity = added.capacity,
-                                        .fx = added.fx,
-                                        .fy = added.fy,
-                                        .fz = added.fz,
-                                        .source = _source}));
+        check_added(add_nodes_by_key(*_nodes,
+                                     NodeBatch{.type = 'D',
+                                               .numbers = added.numbers,
+                                               .temperature = added.temperature,
+                                               .capacity = added.capacity,
+                                               .fx = added.fx,
+                                               .fy = added.fy,
+                                               .fz = added.fz,
+                                               .source = _source}));
     }
 
     void check_added(const BulkReport& added) const {

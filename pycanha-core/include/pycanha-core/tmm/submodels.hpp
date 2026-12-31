@@ -93,6 +93,18 @@ static_assert(submodel_base == 2 * number_bias);
                : key;
 }
 
+/// Whether some node can have this key.
+[[nodiscard]] constexpr bool is_valid(NodeKey key) noexcept {
+    return key >= MIN_NODE_NUM &&
+           submodel(key) <= SubmodelId{MAX_SUBMODEL_ID} &&
+           is_valid_node_num(number(key));
+}
+
+/// The numbers and the submodels of the nodes with these keys. A key of -1,
+/// a face without a node, gives the number -1 in ROOT.
+[[nodiscard]] std::pair<std::vector<NodeNum>, std::vector<SubmodelId>> split(
+    std::span<const NodeKey> keys);
+
 /// First key of submodel `submodel` (ROOT: the smallest valid number), and
 /// one past its last key.
 [[nodiscard]] constexpr std::pair<NodeKey, NodeKey> range(
@@ -203,6 +215,11 @@ struct FlattenMapping {
 };
 
 namespace detail {
+
+/// A node key as text: "12" for ROOT, "panel:12" for a node of submodel
+/// "panel", "#7:12" for a submodel id 7 that `submodels` does not have.
+[[nodiscard]] std::string node_key_label(const SubmodelRegistry& submodels,
+                                         NodeKey key);
 
 /// The nodes a renumbering gives a new key: their old keys, sorted, with the
 /// new key of each; and the same pairs sorted by new key.

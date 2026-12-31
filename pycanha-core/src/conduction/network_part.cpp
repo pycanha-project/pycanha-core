@@ -37,6 +37,7 @@
 #include "pycanha-core/tmm/couplingmatrices.hpp"
 #include "pycanha-core/tmm/networkmerge.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
+#include "pycanha-core/tmm/submodels.hpp"
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
 #include "pycanha-core/tmm/thermalmodel.hpp"
 #include "pycanha-core/utils/logger.hpp"
@@ -111,6 +112,8 @@ struct SideProperties {
     bool has_nodes = false;
     double capacitance_per_area = 0.0;
     const gmm::BulkMaterial* bulk = nullptr;
+    /// What turns a number into the key of its node, 0 in the root.
+    NodeKey key_offset = 0;
     std::int64_t node_start = NO_NODE;
     std::int64_t node_step = 0;
     /// One number per face pair, instead of the start and the step; empty for
@@ -120,16 +123,18 @@ struct SideProperties {
     [[nodiscard]] bool contributes() const noexcept {
         return active && has_nodes;
     }
-    [[nodiscard]] NodeNum node_of(std::size_t face_pair) const noexcept {
-        if (!node_list.empty()) {
-            return node_list[face_pair];
-        }
-        return static_cast<NodeNum>(
-            node_start + (static_cast<std::int64_t>(face_pair) * node_step));
+    /// The key of the node of a face pair, or NO_NODE.
+    [[nodiscard]] NodeKey key_of(std::size_t face_pair) const noexcept {
+        const NodeNum number =
+            node_list.empty()
+                ? node_start +
+                      (static_cast<std::int64_t>(face_pair) * node_step)
+                : node_list[face_pair];
+        return number == NO_NODE ? NO_NODE : number + key_offset;
     }
     /// The lowest and the highest number the side hands out; NO_NODE may be
     /// inside, or be the start or the end of a stepped side.
-    [[nodiscard]] std::pair<std::int64_t, std::int64_t> node_range(
+    [[nodiscard]] std::pair<std::int64_t, std::int64_t> number_range(
         std::size_t face_pairs) const {
         if (node_list.empty()) {
             const std::int64_t last =
@@ -149,26 +154,27 @@ struct SideProperties {
     }
 };
 
-// Node numbers quoted in a diagnostic, and whether there were more.
+// Nodes quoted in a diagnostic, and whether there were more.
 class QuotedNodes {
   public:
-    void add(NodeNum node) {
+    void add(NodeKey node) {
         ++_count;
         if (_quoted.size() < quoted_nodes) {
             _quoted.push_back(node);
         }
     }
     [[nodiscard]] std::size_t count() const noexcept { return _count; }
-    [[nodiscard]] std::string text() const {
+    [[nodiscard]] std::string text(const SubmodelRegistry& submodels) const {
         std::string text;
-        for (const NodeNum node : _quoted) {
-            text += (text.empty() ? "" : ", ") + std::to_string(node);
+        for (const NodeKey node : _quoted) {
+            text += (text.empty() ? "" : ", ") +
+                    pycanha::detail::node_key_label(submodels, node);
         }
         return _count > _quoted.size() ? text + ", ..." : text;
     }
 
   private:
-    std::vector<NodeNum> _quoted;
+    std::vector<NodeKey> _quoted;
     std::size_t _count = 0;
 };
 
@@ -183,6 +189,9 @@ void describe_side(const gmm::ThermalMesh& thermal_mesh, unsigned side,
                                       : thermal_mesh.get_node2_step();
     properties.node_list = side == 1U ? thermal_mesh.get_node1_numbers()
                                       : thermal_mesh.get_node2_numbers();
+    properties.key_offset =
+        node_key::make(0, side == 1U ? thermal_mesh.get_node1_submodel()
+                                     : thermal_mesh.get_node2_submodel());
     // Some face pair carries a node number: every one when the numbers step,
     // unless the single face pair is the unassigned one.
     if (!properties.node_list.empty()) {
@@ -204,6 +213,11 @@ void describe_side(const gmm::ThermalMesh& thermal_mesh, unsigned side,
     }
     const std::string side_name =
         "'" + item_name + "' side " + std::to_string(side);
+    const auto [lowest, highest] = properties.number_range(face_pairs);
+    if (!is_valid_node_num(lowest) || !is_valid_node_num(highest)) {
+        throw std::invalid_argument("build_network_part: " + side_name +
+                                    " has numbers that no node can have");
+    }
     if (!properties.active) {
         report_diagnostic(report, DiagnosticCode::InactiveSideSkipped,
                           item_name,
@@ -283,13 +297,13 @@ void report_link_form(const gmm::GeometryItem& item, TmmBuildReport& report) {
             "difference between angular face pairs vanishes at the axis");
 }
 
-// Every node number a side hands out, NO_NODE excluded.
+// Every node a side hands out, NO_NODE excluded.
 template <typename Visit>
 void for_each_side_node(std::span<const SideProperties* const> sides,
                         std::size_t face_pairs, const Visit& visit) {
     for (const SideProperties* side : sides) {
         for (std::size_t face_pair = 0; face_pair < face_pairs; ++face_pair) {
-            const NodeNum node = side->node_of(face_pair);
+            const NodeKey node = side->key_of(face_pair);
             if (node != NO_NODE) {
                 visit(node);
             }
@@ -297,10 +311,10 @@ void for_each_side_node(std::span<const SideProperties* const> sides,
     }
 }
 
-// Local index of every node an item feeds, in increasing number order. A
-// flat table over the item's node-number range when it is compact -- the
-// usual case, where the numbers step through the face pairs -- the sorted
-// numbers and a binary search otherwise.
+// Local index of every node an item feeds, in increasing key order. A flat
+// table over the item's range of keys when it is compact -- the usual case,
+// where the numbers step through the face pairs of one submodel -- the sorted
+// keys and a binary search otherwise.
 class NodeIndex {
   public:
     NodeIndex() = default;
@@ -309,9 +323,9 @@ class NodeIndex {
         std::int64_t lowest = std::numeric_limits<std::int64_t>::max();
         std::int64_t highest = std::numeric_limits<std::int64_t>::min();
         for (const SideProperties* side : sides) {
-            const auto [first, last] = side->node_range(face_pairs);
-            lowest = std::min(lowest, first);
-            highest = std::max(highest, last);
+            const auto [first, last] = side->number_range(face_pairs);
+            lowest = std::min(lowest, first + side->key_offset);
+            highest = std::max(highest, last + side->key_offset);
         }
         _base = lowest;
         _dense = highest - lowest + 1 <=
@@ -320,28 +334,26 @@ class NodeIndex {
             build_table(sides, face_pairs,
                         static_cast<std::size_t>(highest - lowest + 1));
         } else {
-            for_each_side_node(sides, face_pairs, [this](NodeNum node) {
-                _numbers.push_back(node);
-            });
-            std::ranges::sort(_numbers);
-            const auto duplicates = std::ranges::unique(_numbers);
-            _numbers.erase(duplicates.begin(), duplicates.end());
+            for_each_side_node(sides, face_pairs,
+                               [this](NodeKey node) { _keys.push_back(node); });
+            std::ranges::sort(_keys);
+            const auto duplicates = std::ranges::unique(_keys);
+            _keys.erase(duplicates.begin(), duplicates.end());
         }
     }
 
-    // The node numbers, in increasing order. The sorted lookup searches them,
-    // so it keeps its own copy.
-    [[nodiscard]] std::vector<NodeNum> take_numbers() {
-        return _dense ? std::exchange(_numbers, {}) : _numbers;
+    // The node keys, in increasing order. The sorted lookup searches them, so
+    // it keeps its own copy.
+    [[nodiscard]] std::vector<NodeKey> take_keys() {
+        return _dense ? std::exchange(_keys, {}) : _keys;
     }
 
     // Local index of a node this index was built from.
-    [[nodiscard]] std::int32_t operator()(NodeNum node) const {
+    [[nodiscard]] std::int32_t operator()(NodeKey node) const {
         const std::int32_t local =
             _dense ? _table[offset(node)]
                    : static_cast<std::int32_t>(
-                         std::ranges::lower_bound(_numbers, node) -
-                         _numbers.begin());
+                         std::ranges::lower_bound(_keys, node) - _keys.begin());
         return _remap.empty() ? local : _remap[static_cast<std::size_t>(local)];
     }
 
@@ -356,26 +368,24 @@ class NodeIndex {
                      std::size_t face_pairs, std::size_t span) {
         _table.assign(span, -1);
         for_each_side_node(sides, face_pairs,
-                           [this](NodeNum node) { _table[offset(node)] = 0; });
+                           [this](NodeKey node) { _table[offset(node)] = 0; });
         std::int32_t next = 0;
         for (std::size_t entry = 0; entry < _table.size(); ++entry) {
             if (_table[entry] == 0) {
                 _table[entry] = next++;
-                _numbers.push_back(static_cast<NodeNum>(
-                    _base + static_cast<std::int64_t>(entry)));
+                _keys.push_back(_base + static_cast<std::int64_t>(entry));
             }
         }
     }
 
-    [[nodiscard]] std::size_t offset(NodeNum node) const noexcept {
-        return static_cast<std::size_t>(static_cast<std::int64_t>(node) -
-                                        _base);
+    [[nodiscard]] std::size_t offset(NodeKey node) const noexcept {
+        return static_cast<std::size_t>(node - _base);
     }
 
-    std::int64_t _base = 0;
+    NodeKey _base = 0;
     bool _dense = true;
     std::vector<std::int32_t> _table;
-    std::vector<NodeNum> _numbers;
+    std::vector<NodeKey> _keys;
     std::vector<std::int32_t> _remap;
 };
 
@@ -545,6 +555,13 @@ class PartBuilder {
     void collect_couplings();
     void report_outcome();
 
+    // For the names of the submodels in a diagnostic: those of the item's
+    // model, or none for an item on its own.
+    [[nodiscard]] const SubmodelRegistry& submodels() const {
+        static const SubmodelRegistry none;
+        const gmm::GeometryModel* model = _item->owning_model();
+        return model == nullptr ? none : model->submodels();
+    }
     [[nodiscard]] const std::string& name() const { return _item->name(); }
     [[nodiscard]] const gmm::ThermalMesh& mesh() const {
         return _item->thermal_mesh();
@@ -623,8 +640,8 @@ void PartBuilder::index_nodes() {
         }
     }
     _index = NodeIndex(feeding, _face_pairs);
-    _part.node_numbers = _index.take_numbers();
-    const std::size_t num_nodes = _part.node_numbers.size();
+    _part.node_keys = _index.take_keys();
+    const std::size_t num_nodes = _part.node_keys.size();
     for (auto* column :
          {&_part.thermal_capacity, &_part.position_x, &_part.position_y,
           &_part.position_z, &_part.position_weight}) {
@@ -668,7 +685,7 @@ void PartBuilder::accumulate_face_pair(std::size_t i, std::size_t j) {
     const double weight = face.area * std::min(fraction, 1.0);
     for (std::size_t side = 0; side < _sides.size(); ++side) {
         const SideProperties& properties = _sides.at(side);
-        const NodeNum node = properties.node_of(face_pair);
+        const NodeKey node = properties.key_of(face_pair);
         if (!properties.contributes() || node == NO_NODE) {
             continue;
         }
@@ -681,8 +698,8 @@ void PartBuilder::accumulate_face_pair(std::size_t i, std::size_t j) {
         _part.position_z[local] += weight * centroid.z();
         _part.node_sides[local] |= static_cast<std::uint8_t>(1U << side);
     }
-    const NodeNum node_1 = _sides[0].node_of(face_pair);
-    const NodeNum node_2 = _sides[1].node_of(face_pair);
+    const NodeKey node_1 = _sides[0].key_of(face_pair);
+    const NodeKey node_2 = _sides[1].key_of(face_pair);
     if (!_through.empty() && node_1 != NO_NODE && node_2 != NO_NODE &&
         node_1 != node_2) {
         _through[face_pair] = through_thickness_conductance(mesh(), weight);
@@ -691,7 +708,7 @@ void PartBuilder::accumulate_face_pair(std::size_t i, std::size_t j) {
 
 // Nodes whose face pairs all collapsed or were cut away are not created.
 void PartBuilder::drop_empty_nodes() {
-    const std::size_t num_nodes = _part.node_numbers.size();
+    const std::size_t num_nodes = _part.node_keys.size();
     if (std::ranges::find(_part.node_sides, std::uint8_t{0U}) ==
         _part.node_sides.end()) {
         return;
@@ -703,7 +720,7 @@ void PartBuilder::drop_empty_nodes() {
             continue;
         }
         remap[local] = static_cast<std::int32_t>(kept);
-        _part.node_numbers[kept] = _part.node_numbers[local];
+        _part.node_keys[kept] = _part.node_keys[local];
         _part.node_sides[kept] = _part.node_sides[local];
         for (auto* column :
              {&_part.thermal_capacity, &_part.position_x, &_part.position_y,
@@ -712,7 +729,7 @@ void PartBuilder::drop_empty_nodes() {
         }
         ++kept;
     }
-    _part.node_numbers.resize(kept);
+    _part.node_keys.resize(kept);
     _part.node_sides.resize(kept);
     for (auto* column :
          {&_part.thermal_capacity, &_part.position_x, &_part.position_y,
@@ -727,7 +744,7 @@ void PartBuilder::place_nodes() {
     const bool sides_differ = _part.side_bulk[0] != nullptr &&
                               _part.side_bulk[1] != nullptr &&
                               _part.side_bulk[0] != _part.side_bulk[1];
-    for (std::size_t local = 0; local < _part.node_numbers.size(); ++local) {
+    for (std::size_t local = 0; local < _part.node_keys.size(); ++local) {
         const Point3D placed = _to_root->apply(
             Point3D{_part.position_x[local], _part.position_y[local],
                     _part.position_z[local]} /
@@ -736,7 +753,7 @@ void PartBuilder::place_nodes() {
         _part.position_y[local] = placed.y();
         _part.position_z[local] = placed.z();
         if (sides_differ && _part.node_sides[local] == 3U) {
-            _mixed.add(_part.node_numbers[local]);
+            _mixed.add(_part.node_keys[local]);
         }
     }
 }
@@ -744,7 +761,7 @@ void PartBuilder::place_nodes() {
 // Every conductor contribution, in the order the old per-pair sums added
 // them: the in-plane links as generated, then the through-thickness ones.
 void PartBuilder::collect_couplings() {
-    RowCollector rows(_part.node_numbers.size());
+    RowCollector rows(_part.node_keys.size());
     if (_options->intra_primitive_conductors) {
         TmmBuildReport& report = _part.report;
         for_each_intra_primitive_link(
@@ -763,8 +780,8 @@ void PartBuilder::collect_couplings() {
                     return;
                 }
                 const SideProperties& side = _sides.at(link.side - 1U);
-                const NodeNum node_a = side.node_of(link.face_pair_a);
-                const NodeNum node_b = side.node_of(link.face_pair_b);
+                const NodeKey node_a = side.key_of(link.face_pair_a);
+                const NodeKey node_b = side.key_of(link.face_pair_b);
                 if (node_a == NO_NODE || node_b == NO_NODE ||
                     node_a == node_b) {
                     return;  // unassigned, or the same node on both ends
@@ -774,8 +791,8 @@ void PartBuilder::collect_couplings() {
     }
     for (std::size_t face_pair = 0; face_pair < _through.size(); ++face_pair) {
         if (_through[face_pair] > 0.0) {
-            rows.add(_index(_sides[0].node_of(face_pair)),
-                     _index(_sides[1].node_of(face_pair)), _through[face_pair]);
+            rows.add(_index(_sides[0].key_of(face_pair)),
+                     _index(_sides[1].key_of(face_pair)), _through[face_pair]);
         }
     }
     rows.reduce_into(_part);
@@ -783,7 +800,7 @@ void PartBuilder::collect_couplings() {
 
 void PartBuilder::report_outcome() {
     TmmBuildReport& report = _part.report;
-    report.nodes_created = _part.node_numbers.size();
+    report.nodes_created = _part.node_keys.size();
     report.conductors_created = _part.conductance.size();
     if (_degenerate > 0) {
         report_diagnostic(report, DiagnosticCode::DegenerateFacePair, name(),
@@ -807,12 +824,26 @@ void PartBuilder::report_outcome() {
                               name() +
                               "' gather faces with different bulk materials "
                               "(" +
-                              _mixed.text() +
+                              _mixed.text(submodels()) +
                               "); their capacitances are summed as they stand");
     }
 }
 
 }  // namespace
+
+const std::vector<NodeNum>& NetworkPart::node_numbers() const {
+    if (has_submodel_nodes()) {
+        throw std::logic_error(
+            "The part has nodes in submodels, which their numbers alone do "
+            "not identify: use node_numbers_sm");
+    }
+    return node_keys;
+}
+
+std::pair<std::vector<NodeNum>, std::vector<SubmodelId>>
+NetworkPart::node_numbers_sm() const {
+    return node_key::split(node_keys);
+}
 
 NetworkPart build_network_part(const gmm::GeometryItem& item,
                                const gmm::CoordinateTransformation& to_root,
@@ -837,12 +868,13 @@ struct MergedNodes {
     std::vector<std::vector<std::int32_t>> to_merged;
 };
 
-// The merged node list of parts that share or interleave node numbers:
-// capacities summed in part order, positions combined with their weights.
+// The merged node list of parts that share or interleave nodes: capacities
+// summed in part order, positions combined with their weights.
 [[nodiscard]] MergedNodes merge_nodes(std::span<const NetworkPart* const> parts,
+                                      const SubmodelRegistry& submodels,
                                       TmmBuildReport& report) {
     struct Entry {
-        NodeNum number;
+        NodeKey key;
         std::uint32_t part;
         std::uint32_t local;
     };
@@ -850,16 +882,16 @@ struct MergedNodes {
     MergedNodes merged;
     merged.to_merged.resize(parts.size());
     for (std::size_t part = 0; part < parts.size(); ++part) {
-        const auto& numbers = parts[part]->node_numbers;
-        merged.to_merged[part].resize(numbers.size());
-        for (std::size_t local = 0; local < numbers.size(); ++local) {
-            entries.push_back({.number = numbers[local],
+        const auto& keys = parts[part]->node_keys;
+        merged.to_merged[part].resize(keys.size());
+        for (std::size_t local = 0; local < keys.size(); ++local) {
+            entries.push_back({.key = keys[local],
                                .part = static_cast<std::uint32_t>(part),
                                .local = static_cast<std::uint32_t>(local)});
         }
     }
     std::ranges::stable_sort(entries, {},
-                             [](const Entry& entry) { return entry.number; });
+                             [](const Entry& entry) { return entry.key; });
 
     // The first bulk material each merged node met, and from which part: a
     // different one from another part mixes materials across items (a node
@@ -869,9 +901,8 @@ struct MergedNodes {
     std::vector<bool> reported;
     QuotedNodes mixed;
     for (const Entry& entry : entries) {
-        if (out.node_numbers.empty() ||
-            out.node_numbers.back() != entry.number) {
-            out.node_numbers.push_back(entry.number);
+        if (out.node_keys.empty() || out.node_keys.back() != entry.key) {
+            out.node_keys.push_back(entry.key);
             for (auto* column :
                  {&out.thermal_capacity, &out.position_x, &out.position_y,
                   &out.position_z, &out.position_weight}) {
@@ -881,7 +912,7 @@ struct MergedNodes {
             first_bulk.emplace_back(nullptr, entry.part);
             reported.push_back(false);
         }
-        const std::size_t target = out.node_numbers.size() - 1U;
+        const std::size_t target = out.node_keys.size() - 1U;
         merged.to_merged[entry.part][entry.local] =
             static_cast<std::int32_t>(target);
         const NetworkPart& source = *parts[entry.part];
@@ -905,11 +936,11 @@ struct MergedNodes {
             } else if (first != bulk && first_part != entry.part &&
                        !reported[target]) {
                 reported[target] = true;
-                mixed.add(entry.number);
+                mixed.add(entry.key);
             }
         }
     }
-    for (std::size_t node = 0; node < out.node_numbers.size(); ++node) {
+    for (std::size_t node = 0; node < out.node_keys.size(); ++node) {
         if (out.position_weight[node] > 0.0) {
             out.position_x[node] /= out.position_weight[node];
             out.position_y[node] /= out.position_weight[node];
@@ -921,7 +952,7 @@ struct MergedNodes {
                           std::to_string(mixed.count()) +
                               " nodes shared between items gather faces with "
                               "different bulk materials (" +
-                              mixed.text() +
+                              mixed.text(submodels) +
                               "); their capacitances are summed as they stand");
     }
     return merged;
@@ -931,9 +962,10 @@ struct MergedNodes {
 // and conductances summed in part order, positions combined with their
 // weights.
 [[nodiscard]] NetworkPart merge_parts(std::span<const NetworkPart* const> parts,
+                                      const SubmodelRegistry& submodels,
                                       TmmBuildReport& report) {
-    MergedNodes merged = merge_nodes(parts, report);
-    RowCollector rows(merged.part.node_numbers.size());
+    MergedNodes merged = merge_nodes(parts, submodels, report);
+    RowCollector rows(merged.part.node_keys.size());
     for (std::size_t part = 0; part < parts.size(); ++part) {
         const NetworkPart& source = *parts[part];
         const auto& to_merged = merged.to_merged[part];
@@ -978,20 +1010,20 @@ void add_part_report(TmmBuildReport& report, const TmmBuildReport& part) {
                               part.diagnostics.begin(), part.diagnostics.end());
 }
 
-// The parts with nodes, by their first node number; empty when their numbers
+// The parts with nodes, by their first node; empty when their nodes
 // interleave, so that they cannot simply be appended one after the other.
 [[nodiscard]] std::vector<const NetworkPart*> append_order(
     std::span<const NetworkPart* const> parts) {
     std::vector<const NetworkPart*> order;
     std::ranges::copy_if(
         parts, std::back_inserter(order),
-        [](const NetworkPart* part) { return !part->node_numbers.empty(); });
+        [](const NetworkPart* part) { return !part->node_keys.empty(); });
     std::ranges::stable_sort(order, {}, [](const NetworkPart* part) {
-        return part->node_numbers.front();
+        return part->node_keys.front();
     });
     for (std::size_t entry = 1; entry < order.size(); ++entry) {
-        if (order[entry - 1U]->node_numbers.back() >=
-            order[entry]->node_numbers.front()) {
+        if (order[entry - 1U]->node_keys.back() >=
+            order[entry]->node_keys.front()) {
             return {};
         }
     }
@@ -1007,7 +1039,7 @@ void write_parts(ThermalMathematicalModel& tmm,
     const std::size_t total_nodes =
         std::accumulate(order.begin(), order.end(), std::size_t{0},
                         [](std::size_t sum, const NetworkPart* part) {
-                            return sum + part->node_numbers.size();
+                            return sum + part->node_keys.size();
                         });
     nodes.reserve(to_idx(total_nodes));
     std::vector<CouplingChunk> chunks;
@@ -1016,24 +1048,23 @@ void write_parts(ThermalMathematicalModel& tmm,
     // that the temperature is the builder's.
     std::vector<double> temperature;
     for (const NetworkPart* part : order) {
-        temperature.assign(part->node_numbers.size(),
-                           options.initial_temperature);
+        temperature.assign(part->node_keys.size(), options.initial_temperature);
         report.nodes_created +=
-            nodes
-                .add_nodes(NodeBatch{.type = 'D',
-                                     .numbers = part->node_numbers,
-                                     .temperature = temperature,
-                                     .capacity = part->thermal_capacity,
-                                     .fx = part->position_x,
-                                     .fy = part->position_y,
-                                     .fz = part->position_z,
-                                     .source = Origin::conduction_builder})
+            pycanha::detail::add_nodes_by_key(
+                nodes, NodeBatch{.type = 'D',
+                                 .numbers = part->node_keys,
+                                 .temperature = temperature,
+                                 .capacity = part->thermal_capacity,
+                                 .fx = part->position_x,
+                                 .fy = part->position_y,
+                                 .fz = part->position_z,
+                                 .source = Origin::conduction_builder})
                 .accepted;
         chunks.push_back(CouplingChunk{.idx_1 = part->coupling_index_1,
                                        .idx_2 = part->coupling_index_2,
                                        .values = part->conductance,
                                        .offset = offset});
-        offset += static_cast<std::int32_t>(part->node_numbers.size());
+        offset += static_cast<std::int32_t>(part->node_keys.size());
     }
     report.conductors_created =
         tmm.conductive_couplings()
@@ -1049,7 +1080,7 @@ void merge_into_tmm(ThermalMathematicalModel& tmm,
     const std::size_t largest =
         std::accumulate(order.begin(), order.end(), std::size_t{0},
                         [](std::size_t most, const NetworkPart* part) {
-                            return std::max(most, part->node_numbers.size());
+                            return std::max(most, part->node_keys.size());
                         });
     // Every new node starts at the initial temperature; a node already there
     // keeps its own.
@@ -1060,10 +1091,10 @@ void merge_into_tmm(ThermalMathematicalModel& tmm,
     chunks.reserve(order.size());
     std::int32_t offset = 0;
     for (const NetworkPart* part : order) {
-        const std::size_t count = part->node_numbers.size();
+        const std::size_t count = part->node_keys.size();
         batches.push_back(NodeBatch{
             .type = 'D',
-            .numbers = part->node_numbers,
+            .numbers = part->node_keys,
             .temperature = std::span<const double>(temperature).first(count),
             .capacity = part->thermal_capacity,
             .fx = part->position_x,
@@ -1085,13 +1116,14 @@ void merge_into_tmm(ThermalMathematicalModel& tmm,
 
 // Nodes a cut left without any conductor.
 void report_uncoupled_nodes(std::span<const NetworkPart* const> order,
+                            const SubmodelRegistry& submodels,
                             TmmBuildReport& report) {
     QuotedNodes isolated;
     for (const NetworkPart* part : order) {
         if (order.size() > 1U && part->report.links_removed == 0) {
             continue;
         }
-        std::vector<bool> coupled(part->node_numbers.size(), false);
+        std::vector<bool> coupled(part->node_keys.size(), false);
         for (std::size_t entry = 0; entry < part->conductance.size(); ++entry) {
             coupled[static_cast<std::size_t>(part->coupling_index_1[entry])] =
                 true;
@@ -1100,7 +1132,7 @@ void report_uncoupled_nodes(std::span<const NetworkPart* const> order,
         }
         for (std::size_t local = 0; local < coupled.size(); ++local) {
             if (!coupled[local]) {
-                isolated.add(part->node_numbers[local]);
+                isolated.add(part->node_keys[local]);
             }
         }
     }
@@ -1109,9 +1141,33 @@ void report_uncoupled_nodes(std::span<const NetworkPart* const> order,
             report, DiagnosticCode::UncoupledNodes, "",
             std::to_string(isolated.count()) +
                 " nodes of cut items have no conductive coupling left (" +
-                isolated.text() +
+                isolated.text(submodels) +
                 "); a steady-state solve is singular unless something else "
                 "attaches them");
+    }
+}
+
+// Throws std::invalid_argument when a part has a node in a submodel the tmm
+// does not have.
+void check_submodels(std::span<const NetworkPart* const> parts,
+                     const SubmodelRegistry& submodels) {
+    for (const NetworkPart* part : parts) {
+        if (!part->has_submodel_nodes()) {
+            continue;
+        }
+        // The keys are sorted, so the first of each submodel is enough.
+        auto key = part->node_keys.begin();
+        while (key != part->node_keys.end()) {
+            const SubmodelId submodel = node_key::submodel(*key);
+            if (!submodels.contains(submodel)) {
+                throw std::invalid_argument(
+                    "commit_network_parts: node " +
+                    pycanha::detail::node_key_label(submodels, *key) +
+                    " is in a submodel that the network does not have");
+            }
+            key = std::lower_bound(key, part->node_keys.end(),
+                                   node_key::range(submodel).second);
+        }
     }
 }
 
@@ -1203,6 +1259,8 @@ TmmBuildReport commit_network_parts(ThermalMathematicalModel& tmm,
     const bool empty =
         tmm.nodes().get_num_nodes() == 0 &&
         tmm.conductive_couplings().matrices().get_num_total_couplings() == 0;
+    const SubmodelRegistry& submodels = tmm.nodes().submodels();
+    check_submodels(parts, submodels);
 
     TmmBuildReport report;
     for (const NetworkPart* part : parts) {
@@ -1214,7 +1272,7 @@ TmmBuildReport commit_network_parts(ThermalMathematicalModel& tmm,
     std::vector<const NetworkPart*> order = append_order(parts);
     NetworkPart merged;
     if (order.empty() || options.min_conductance > 0.0) {
-        merged = merge_parts(parts, report);
+        merged = merge_parts(parts, submodels, report);
         drop_weak_conductances(merged, options.min_conductance);
         order.assign(1U, &merged);
     }
@@ -1224,7 +1282,7 @@ TmmBuildReport commit_network_parts(ThermalMathematicalModel& tmm,
         merge_into_tmm(tmm, order, options, report);
     }
     if (report.links_removed > 0) {
-        report_uncoupled_nodes(order, report);
+        report_uncoupled_nodes(order, submodels, report);
     }
     log_build(report, options);
     return report;
@@ -1245,7 +1303,7 @@ namespace {
 // node of each active side.
 void collect_face_areas(
     const gmm::TriMeshD& mesh, const gmm::ThermalMesh& thermal_mesh,
-    std::vector<std::pair<NodeNum, double>>& contributions) {
+    std::vector<std::pair<NodeKey, double>>& contributions) {
     std::vector<double> face_area(mesh.nf(), 0.0);
     for (Eigen::Index triangle = 0; triangle < mesh.triangles.rows();
          ++triangle) {
@@ -1260,7 +1318,7 @@ void collect_face_areas(
         // The triangles carry the side-1 face id; both sides share them.
         const double area = face_area[face] + face_area[face + 1U];
         for (const unsigned side : {1U, 2U}) {
-            const NodeNum node = mesh.node_numbers(to_idx(face + side - 1U));
+            const NodeKey node = mesh.node_keys()(to_idx(face + side - 1U));
             if (area > 0.0 && node != NO_NODE &&
                 thermal_mesh.is_side_active(side)) {
                 contributions.emplace_back(node, area);
@@ -1297,7 +1355,7 @@ BulkReport assign_node_areas(ThermalModel& model) {
                 gmm::detail::mesh_target(targets[cut_targets[entry]]);
         });
 
-    std::vector<std::pair<NodeNum, double>> contributions;
+    std::vector<std::pair<NodeKey, double>> contributions;
     for (std::size_t target = 0; target < targets.size(); ++target) {
         const gmm::GeometryItem& item = targets[target].item;
         if (has_faces(item)) {
@@ -1311,19 +1369,25 @@ BulkReport assign_node_areas(ThermalModel& model) {
     // Summed per node, in target order.
     std::ranges::stable_sort(contributions, {},
                              [](const auto& entry) { return entry.first; });
-    std::vector<NodeNum> node_nums;
+    std::vector<NodeKey> node_keys;
     std::vector<double> areas;
     for (const auto& [node, area] : contributions) {
-        if (!node_nums.empty() && node_nums.back() == node) {
+        if (!node_keys.empty() && node_keys.back() == node) {
             areas.back() += area;
         } else {
-            node_nums.push_back(node);
+            node_keys.push_back(node);
             areas.push_back(area);
         }
     }
     // A builder value: an area the user or a file set stays.
-    return model.tmm().nodes().set_values(NodeAttribute::A, node_nums, areas,
-                                          Origin::conduction_builder);
+    Nodes& nodes = model.tmm().nodes();
+    if (node_keys.empty() || !node_key::in_submodel(node_keys.back())) {
+        return nodes.set_values(NodeAttribute::A, node_keys, areas,
+                                Origin::conduction_builder);
+    }
+    const auto [node_nums, submodels] = node_key::split(node_keys);
+    return nodes.set_values(NodeAttribute::A, node_nums, areas, submodels,
+                            Origin::conduction_builder);
 }
 
 }  // namespace pycanha::conduction

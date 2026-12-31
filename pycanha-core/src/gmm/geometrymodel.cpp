@@ -498,22 +498,27 @@ void GeometryModel::rebuild_faces_of_node() const {
         rebuild_mesh();
     }
     _cached_faces_of_node.clear();
-    const auto& node_numbers = _cached_mesh.node_numbers;
-    for (Eigen::Index face = 0; face < node_numbers.rows(); ++face) {
-        const NodeNum node_num = node_numbers(face);
-        if (node_num != NO_NODE) {
-            _cached_faces_of_node[node_num].push_back(
+    const auto& node_keys = _cached_mesh.node_keys();
+    for (Eigen::Index face = 0; face < node_keys.rows(); ++face) {
+        const NodeKey key = node_keys(face);
+        if (key != NO_NODE) {
+            _cached_faces_of_node[key].push_back(
                 static_cast<FaceId>(static_cast<pycanha::MeshIndex>(face)));
         }
     }
     _faces_of_node_dirty = false;
 }
 
-std::span<const FaceId> GeometryModel::faces_of_node(NodeNum node_num) const {
+std::span<const FaceId> GeometryModel::faces_of_node(
+    NodeNum node_num, SubmodelId submodel) const {
     if (_faces_of_node_dirty) {
         rebuild_faces_of_node();
     }
-    const auto it = _cached_faces_of_node.find(node_num);
+    if (!is_valid_node_num(node_num)) {
+        return {};
+    }
+    const auto it =
+        _cached_faces_of_node.find(node_key::make(node_num, submodel));
     if (it == _cached_faces_of_node.end()) {
         return {};
     }

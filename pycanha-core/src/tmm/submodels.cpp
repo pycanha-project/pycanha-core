@@ -4,11 +4,14 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
+
+#include "pycanha-core/globals.hpp"
 
 namespace pycanha {
 
@@ -21,6 +24,31 @@ constexpr std::string_view root_name = "root";
 }
 
 }  // namespace
+
+std::pair<std::vector<NodeNum>, std::vector<SubmodelId>> node_key::split(
+    std::span<const NodeKey> keys) {
+    std::pair<std::vector<NodeNum>, std::vector<SubmodelId>> result;
+    auto& [numbers, submodels] = result;
+    numbers.reserve(keys.size());
+    submodels.reserve(keys.size());
+    for (const NodeKey key : keys) {
+        numbers.push_back(number(key));
+        submodels.push_back(submodel(key));
+    }
+    return result;
+}
+
+std::string detail::node_key_label(const SubmodelRegistry& submodels,
+                                   NodeKey key) {
+    if (!node_key::in_submodel(key)) {
+        return std::to_string(key);
+    }
+    const SubmodelId submodel = node_key::submodel(key);
+    return (submodels.contains(submodel)
+                ? submodels.name(submodel)
+                : "#" + std::to_string(std::to_underlying(submodel))) +
+           ":" + std::to_string(node_key::number(key));
+}
 
 SubmodelRegistry::SubmodelRegistry()
     : _names{std::string(root_name)},

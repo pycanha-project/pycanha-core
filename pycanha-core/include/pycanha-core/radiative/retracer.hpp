@@ -246,7 +246,8 @@ class RadiativeRetracer final : public solvers::Retracer {
 
     // What the retracer keeps of the geometry model, per face.
     struct Geometry {
-        std::vector<NodeNum> face_nodes;
+        // Node keys (see submodels.hpp), NO_NODE without a node.
+        std::vector<NodeKey> face_nodes;
         // Row of `materials`, or -1 without a material.
         std::vector<int> face_materials;
         std::vector<bool> face_active;
@@ -255,8 +256,10 @@ class RadiativeRetracer final : public solvers::Retracer {
         // material), so that every face can take its own temperature.
         MaterialTable rows;
     };
-    // Throws std::invalid_argument for a null or an empty geometry.
-    [[nodiscard]] static Geometry read_geometry(const gmm::GeometryModel* gmm);
+    // Throws std::invalid_argument for a null or an empty geometry, and for
+    // one with nodes in submodels that it or `tmm` does not have.
+    [[nodiscard]] static Geometry read_geometry(
+        const gmm::GeometryModel* gmm, const ThermalMathematicalModel* tmm);
 
     // Declared before the scene, which is built from its rows.
     Geometry _geometry;

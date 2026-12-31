@@ -187,15 +187,15 @@ TEST_CASE("network part: one item's part is what the builder commits",
     const auto item = unit_plate("plate", mesh);
     const NetworkPart part =
         pycanha::conduction::build_network_part(*item, transform);
-    REQUIRE(std::ranges::is_sorted(part.node_numbers));
-    REQUIRE(part.node_numbers.size() == 48U);
+    REQUIRE(std::ranges::is_sorted(part.node_numbers()));
+    REQUIRE(part.node_numbers().size() == 48U);
     ThermalMathematicalModel committed("committed");
     const std::vector<NetworkPart> parts{part};
     const TmmBuildReport direct =
         pycanha::conduction::commit_network_parts(committed, parts);
     REQUIRE(direct.nodes_created == report.nodes_created);
     REQUIRE(couplings(committed) == couplings(built.tmm()));
-    for (const NodeNum node : part.node_numbers) {
+    for (const NodeNum node : part.node_numbers()) {
         REQUIRE(committed.nodes().get_C(node) ==
                 built.tmm().nodes().get_C(node));
         REQUIRE(committed.nodes().get_fz(node) ==
@@ -260,7 +260,7 @@ TEST_CASE("network part: a face without a number in the list has no node",
     mesh.set_node2_step(0);
     const auto item = unit_plate("row", mesh);
     const NetworkPart part = pycanha::conduction::build_network_part(*item, {});
-    REQUIRE(part.node_numbers == std::vector<NodeNum>{7, 1000000});
+    REQUIRE(part.node_numbers() == std::vector<NodeNum>{7, 1000000});
     REQUIRE(part.conductance.size() == 1U);
     REQUIRE(part.thermal_capacity[0] ==
             Catch::Approx(2.0 * part.thermal_capacity[1]));
@@ -270,7 +270,7 @@ TEST_CASE("network part: a face without a number in the list has no node",
         std::vector<NodeNum>(4U, NodeNum{pycanha::gmm::NO_NODE}));
     const NetworkPart none =
         pycanha::conduction::build_network_part(*unit_plate("none", mesh), {});
-    REQUIRE(none.node_numbers.empty());
+    REQUIRE(none.node_numbers().empty());
     REQUIRE(none.report.items_skipped == 1U);
 }
 

@@ -11,6 +11,7 @@
 #include "pycanha-core/gmm/materials/bulk_material.hpp"
 #include "pycanha-core/gmm/materials/color.hpp"
 #include "pycanha-core/gmm/materials/optical_material.hpp"
+#include "pycanha-core/tmm/submodels.hpp"
 
 namespace pycanha::gmm {
 
@@ -50,7 +51,8 @@ enum class ActiveSide : std::uint8_t {
  * per-physics active-side selectors and, per side (side 1 = front, side 2 =
  * back), thickness, color, bulk material and optical material. Adds, per
  * side, the node numbers driving the face -> tmm-node assignment: a start and
- * a step, or a list with one number per face pair (see node_of()).
+ * a step, or a list with one number per face pair (see node_of()), and the
+ * submodel those nodes are in.
  *
  * NOTE on the public surface: there is intentionally no `Side` enum and no
  * `face_id(i, j, side)` accessor. Internal face numbering (even = side 1,
@@ -198,11 +200,31 @@ class ThermalMesh {
     void set_node1_numbers(std::vector<NodeNum> numbers);
     void set_node2_numbers(std::vector<NodeNum> numbers);
 
+    // The submodel of the nodes of each side: an id of the registry of the
+    // geometry (GeometryModel::submodels), ROOT_SUBMODEL by default.
+    [[nodiscard]] SubmodelId get_node1_submodel() const noexcept {
+        return _node1_submodel;
+    }
+    [[nodiscard]] SubmodelId get_node2_submodel() const noexcept {
+        return _node2_submodel;
+    }
+    void set_node1_submodel(SubmodelId submodel) noexcept {
+        _node1_submodel = submodel;
+    }
+    void set_node2_submodel(SubmodelId submodel) noexcept {
+        _node2_submodel = submodel;
+    }
+
     /// Node number for face pair (i, j) on @p side (1 or 2).
     /// Throws std::invalid_argument if side is not 1/2 or if (i, j) is outside
     /// the face-pair grid ((dir1-1) x (dir2-1)).
     [[nodiscard]] NodeNum node_of(MeshIndex i, MeshIndex j,
                                   unsigned side) const;
+
+    /// The same as the node's key, which also holds the submodel of the side
+    /// (see submodels.hpp); NO_NODE for a face without a node. Throws
+    /// std::invalid_argument for a number no node can have too.
+    [[nodiscard]] NodeKey key_of(MeshIndex i, MeshIndex j, unsigned side) const;
 
   private:
     void validate() const;
@@ -237,6 +259,9 @@ class ThermalMesh {
     // Empty, or one number per face pair.
     std::vector<NodeNum> _node1_numbers;
     std::vector<NodeNum> _node2_numbers;
+
+    SubmodelId _node1_submodel = ROOT_SUBMODEL;
+    SubmodelId _node2_submodel = ROOT_SUBMODEL;
 };
 
 }  // namespace pycanha::gmm

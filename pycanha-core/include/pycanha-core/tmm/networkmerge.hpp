@@ -11,6 +11,7 @@
 
 namespace pycanha {
 
+class Nodes;
 class ThermalMathematicalModel;
 
 /// What a generator does with a value that the user or a file gave to
@@ -122,12 +123,17 @@ namespace detail {
 
 class NetworkMerge;
 
+/// Nodes::add_nodes for a sorted batch whose numbers are node keys (see
+/// submodels.hpp).
+BulkReport add_nodes_by_key(Nodes& nodes, NodeBatch batch);
+
 /**
  * @brief Replaces what `source` made in a model that is not empty with a new
  * network of `source`.
  *
- * `nodes` are diffusive ROOT nodes of `source`, sorted by number and unique
- * across all batches, each batch with its temperature, capacity and position.
+ * `nodes` are diffusive nodes of `source`, sorted and unique across all
+ * batches, each batch with its temperature, capacity and position, and with
+ * node keys as its numbers (see submodels.hpp). The submodels must exist.
  * `couplings` has one chunk per batch: the couplings between the nodes of
  * that batch, by their position in it (index_1 < index_2), sorted and
  * unique, with the batch's first position over all batches as the offset.

@@ -26,6 +26,7 @@
 #include "pycanha-core/globals.hpp"
 #include "pycanha-core/gmm/geometrymodel.hpp"
 #include "pycanha-core/gmm/ids.hpp"
+#include "pycanha-core/gmm/scene/resolve.hpp"
 #include "pycanha-core/parameters/parameters.hpp"
 #include "pycanha-core/parameters/table.hpp"
 #include "pycanha-core/radiative/accumulators.hpp"
@@ -39,6 +40,7 @@
 #include "pycanha-core/tmm/couplingmatrices.hpp"
 #include "pycanha-core/tmm/networkmerge.hpp"
 #include "pycanha-core/tmm/nodes.hpp"
+#include "pycanha-core/tmm/submodels.hpp"
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
 #include "pycanha-core/tmm/thermalnetwork.hpp"
 #include "pycanha-core/utils/logger.hpp"
@@ -78,13 +80,25 @@ RadiativeRetracer::RowState RadiativeRetracer::row_state(PatternState state) {
 }
 
 RadiativeRetracer::Geometry RadiativeRetracer::read_geometry(
-    const gmm::GeometryModel* gmm) {
+    const gmm::GeometryModel* gmm, const ThermalMathematicalModel* tmm) {
     if (gmm == nullptr) {
         throw std::invalid_argument(
             "RadiativeRetracer: the geometry model is null");
     }
+    if (tmm == nullptr) {
+        throw std::invalid_argument(
+            "RadiativeRetracer: the thermal model is null");
+    }
     const MaterialTable table = gmm->material_table();
-    const auto& node_numbers = gmm->mesh().node_numbers;
+    const auto& node_keys = gmm->mesh().node_keys();
+    if (gmm->mesh().has_submodel_nodes()) {
+        gmm::detail::check_submodels(*gmm);
+        if (gmm->submodels() != tmm->nodes().submodels()) {
+            throw std::invalid_argument(
+                "RadiativeRetracer: the geometry and the thermal model have "
+                "different submodels; join them in a ThermalModel");
+        }
+    }
     const auto num_faces = static_cast<std::size_t>(table.num_faces());
     if (num_faces == 0) {
         throw std::invalid_argument(
@@ -92,7 +106,7 @@ RadiativeRetracer::Geometry RadiativeRetracer::read_geometry(
     }
 
     Geometry geometry;
-    geometry.face_nodes.assign(node_numbers.begin(), node_numbers.end());
+    geometry.face_nodes.assign(node_keys.begin(), node_keys.end());
     geometry.face_nodes.resize(num_faces, gmm::NO_NODE);
     geometry.face_materials.assign(table.face_material.begin(),
                                    table.face_material.end());
@@ -142,13 +156,9 @@ RadiativeRetracer::RadiativeRetracer(
       _space_node(space_node),
       _options(std::move(options)),
       // Refuses a null geometry, so the scene below has one.
-      _geometry(read_geometry(gmm.get())),
+      _geometry(read_geometry(gmm.get(), _tmm.get())),
       _scene(device, gmm->mesh_parts(), _geometry.rows),
       _accumulator(_scene, Band::IR, _options.accum) {
-    if (_tmm == nullptr) {
-        throw std::invalid_argument(
-            "RadiativeRetracer: the thermal model is null");
-    }
     const auto negative = [](double threshold) { return !(threshold >= 0.0); };
     const bool refused = std::visit(
         [&negative](const auto& thresholds) {
@@ -255,17 +265,19 @@ void RadiativeRetracer::check_model() {
         if (!_geometry.face_active[face]) {
             continue;
         }
-        const NodeNum node = _geometry.face_nodes[face];
+        const NodeKey node = _geometry.face_nodes[face];
         if (node == gmm::NO_NODE) {
             ++without_node;
             continue;
         }
-        const auto index = nodes.get_idx_from_node_num(node);
+        const auto index = nodes.get_idx_from_node_num(
+            node_key::number(node), node_key::submodel(node));
         if (!index.has_value()) {
             throw std::invalid_argument(std::format(
                 "RadiativeRetracer: node {} of face {} is not in the thermal "
                 "model",
-                node, face));
+                pycanha::detail::node_key_label(nodes.submodels(), node),
+                face));
         }
         _face_index[face] = *index;
     }
