@@ -425,6 +425,10 @@ class DenseNetwork final : public LinearizedNetwork {
         _rewrite = false;
     }
 
+    void diagonal(Eigen::VectorXd& out) const override {
+        out = _matrix.diagonal();
+    }
+
     void multiply(const Eigen::VectorXd& x, Eigen::VectorXd& y) const override {
 #if PYCANHA_USE_MKL
         const ThreadScope thread_scope(_threads);

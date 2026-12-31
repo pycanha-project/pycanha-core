@@ -671,9 +671,10 @@ constexpr std::array<FieldEntry, field_count> field_table{
         {.name = "max_iterations",
          .group = "",
          .doc = "Maximum iterations of the steady state, or of each time "
-                "step. Default: 10. A model whose couplings or loads depend "
-                "steeply on the temperatures may need more, in particular a "
-                "relaxed iteration (relaxation).",
+                "step (of each half of a damped one). Default: 10. A model "
+                "whose couplings or loads depend steeply on the temperatures "
+                "may need more, in particular a relaxed iteration "
+                "(relaxation).",
          .mutability = Mutability::LIVE,
          .solver_types = all_types}),
     field<Path<&S::relaxation>, Path<&R::relaxation>,

@@ -7,9 +7,11 @@
 #include <catch2/generators/catch_generators_range.hpp>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "pycanha-core/config.hpp"
@@ -17,6 +19,7 @@
 #include "pycanha-core/parameters/formulas.hpp"
 #include "pycanha-core/parameters/parameters.hpp"
 #include "pycanha-core/solvers/crank_nicolson.hpp"
+#include "pycanha-core/solvers/report.hpp"
 #include "pycanha-core/solvers/settings.hpp"
 #include "pycanha-core/thermaldata/lookup_table.hpp"
 #include "pycanha-core/tmm/node.hpp"
@@ -309,6 +312,71 @@ std::vector<Settings> configurations() {
     return all;
 }
 
+// Calls `write` after every time step with the number of the step, from 1.
+void after_step(const Model& model,
+                std::function<void(ThermalMathematicalModel&, int)> write) {
+    model->python_extern_callback_transient_after_timestep =
+        [write = std::move(write), tmm = model.get(), step = 0]() mutable {
+            write(*tmm, ++step);
+        };
+    model->python_callbacks_active = true;
+}
+
+// make_chain() in balance, with `light` J/K in node 2.
+Model make_light_chain(double light) {
+    Model model = make_chain(chain_balance(chain_start));
+    model->nodes().set_C(2, light);
+    return model;
+}
+
+// make_light_chain() after the step at 50 s writes 90 W more on node 2, or a
+// boundary node 90 K hotter, which moves the balance of node 2 as much: node 1
+// then sees 1/3 W/K to 370 K.
+constexpr int write_step = 5;
+constexpr double write_time = 50.0;
+constexpr double written_target = 370.0;
+
+double written_exact(double time) {
+    if (time <= write_time) {
+        return chain_exact(time);
+    }
+    return written_target + ((chain_exact(write_time) - written_target) *
+                             std::exp(-(time - write_time) / 150.0));
+}
+
+double written_balance(double t1, double time) {
+    return ((0.5 * t1) + (time <= write_time ? 280.0 : written_target)) / 1.5;
+}
+
+// The damped steps of make_light_chain() when `extra` W more are written on
+// node 2 after the third of six steps of 10 s.
+int damped_steps_after(double light, double extra, const Settings& settings) {
+    const Model model = make_light_chain(light);
+    after_step(model, [extra](ThermalMathematicalModel& tmm, int step) {
+        if (step == 3) {
+            tmm.nodes().set_qi(2, 30.0 + extra);
+        }
+    });
+    CrankNicolson solver(model);
+    static_cast<void>(run(solver, settings, 60.0, 10.0));
+    return solver.report().damped_steps;
+}
+
+// The report of `steps` steps with a load that jumps after each of the first
+// `jumps`.
+pycanha::solvers::SolverReport jumping_report(int steps, int jumps,
+                                              const Settings& settings) {
+    const Model model = make_light_chain(0.0);
+    after_step(model, [jumps](ThermalMathematicalModel& tmm, int step) {
+        if (step <= jumps) {
+            tmm.nodes().set_qi(2, step % 2 == 0 ? 30.0 : 120.0);
+        }
+    });
+    CrankNicolson solver(model);
+    static_cast<void>(run(solver, settings, 10.0 * steps, 10.0));
+    return solver.report();
+}
+
 // The message of the std::runtime_error that ten steps of 10 s throw, empty
 // when they throw none.
 std::string solve_error(const Model& model, Settings settings) {
@@ -332,9 +400,12 @@ TEST_CASE("A node without capacity keeps the second order of its neighbour",
     const auto scheme = GENERATE(CapacityScheme::AVERAGE_RATE,
                                  CapacityScheme::AVERAGE_CAPACITY);
     INFO(pycanha::solvers::to_string(scheme));
+    // Also from a start out of balance, a jump at the start of the first step.
+    const double t2_start = GENERATE(chain_balance(chain_start), 400.0);
+    INFO("node 2 starts at " << t2_start);
     constexpr double end = 300.0;
-    const auto error = [scheme](double dt) {
-        CrankNicolson solver(make_chain(chain_balance(chain_start)));
+    const auto error = [scheme, t2_start](double dt) {
+        CrankNicolson solver(make_chain(t2_start));
         const Eigen::MatrixXd t =
             run(solver, converged_settings(scheme), end, dt);
         return Eigen::Vector2d(
@@ -354,10 +425,13 @@ TEST_CASE("A node without capacity is in balance after every step",
     // would only change the sign of its heat flow in each step.
     const auto scheme = GENERATE(CapacityScheme::AVERAGE_RATE,
                                  CapacityScheme::AVERAGE_CAPACITY);
-    INFO(pycanha::solvers::to_string(scheme));
+    // Also with plain steps only: a damped first step would hide it.
+    const bool damping = GENERATE(true, false);
+    INFO(pycanha::solvers::to_string(scheme) << ", damping " << damping);
+    Settings settings = converged_settings(scheme);
+    settings.cn_oscillation_damping = damping;
     CrankNicolson solver(make_chain(400.0));
-    const Eigen::MatrixXd t =
-        run(solver, converged_settings(scheme), 100.0, 10.0);
+    const Eigen::MatrixXd t = run(solver, settings, 100.0, 10.0);
     double largest = 0.0;
     for (Eigen::Index row = 1; row < t.rows(); ++row) {
         largest =
@@ -372,7 +446,10 @@ TEST_CASE("A capacity that leaves zero during a run",
     // its capacity grows from 0 to 100 J/K within one step.
     const auto scheme = GENERATE(CapacityScheme::AVERAGE_RATE,
                                  CapacityScheme::AVERAGE_CAPACITY);
-    INFO(pycanha::solvers::to_string(scheme));
+    const bool damping = GENERATE(true, false);
+    INFO(pycanha::solvers::to_string(scheme) << ", damping " << damping);
+    Settings settings = converged_settings(scheme);
+    settings.cn_oscillation_damping = damping;
     auto model = std::make_shared<ThermalMathematicalModel>("growing");
     add_node(model, 1, 300.0, 0.0, 20.0);
     add_boundary(model, 2, 250.0);
@@ -383,8 +460,7 @@ TEST_CASE("A capacity that leaves zero during a run",
                                Eigen::Vector4d(0.0, 0.0, 100.0, 100.0)));
     model->formulas().add_formula("C1", "growing(time)");
     CrankNicolson solver(model);
-    const Eigen::MatrixXd t =
-        run(solver, converged_settings(scheme), 200.0, 10.0);
+    const Eigen::MatrixXd t = run(solver, settings, 200.0, 10.0);
     REQUIRE((t.col(0).tail(t.rows() - 1).array() - 290.0).abs().maxCoeff() <
             1e-9);
 }
@@ -423,6 +499,7 @@ TEST_CASE("A capacity that crosses the threshold in a step converges",
     settings.tolerance = 1e-9;
     settings.max_iterations = 100;
     settings.zero_capacity_threshold = 2.0;
+    settings.cn_oscillation_damping = false;
     CrankNicolson solver(model);
     const Eigen::MatrixXd t = run(solver, settings, 200.0, 10.0);
     REQUIRE(t(1, 0) < 250.0);
@@ -515,4 +592,300 @@ TEST_CASE("estimate_memory() counts the zero-capacity nodes",
     // One index for node 2.
     REQUIRE(matrix_bytes(0.0) - matrix_bytes(1.0) ==
             static_cast<std::int64_t>(sizeof(pycanha::Index)));
+}
+
+TEST_CASE("A jump does not leave a light node oscillating",
+          "[solver][transient][capacity][damping]") {
+    const auto scheme = GENERATE(CapacityScheme::AVERAGE_RATE,
+                                 CapacityScheme::AVERAGE_CAPACITY);
+    const double light = GENERATE(0.0, 0.01);
+    const bool load = GENERATE(true, false);
+    INFO(pycanha::solvers::to_string(scheme)
+         << ", " << light << " J/K, "
+         << (load ? "a load" : "a boundary temperature"));
+    const Model model = make_light_chain(light);
+    after_step(model, [load](ThermalMathematicalModel& tmm, int step) {
+        if (step == write_step && load) {
+            tmm.nodes().set_qi(2, 120.0);
+        } else if (step == write_step) {
+            tmm.nodes().set_T(3, 340.0);
+        }
+    });
+    CrankNicolson solver(model);
+    const Eigen::MatrixXd t =
+        run(solver, converged_settings(scheme), 150.0, 10.0);
+    // A plain step leaves 60 K in a node 2 with capacity, which change sign in
+    // every step, and 3 K in the neighbour of one without.
+    double light_error = 0.0;
+    double neighbour_error = 0.0;
+    for (Eigen::Index row = 1; row < t.rows(); ++row) {
+        const double time = 10.0 * static_cast<double>(row);
+        light_error =
+            std::max(light_error,
+                     std::abs(t(row, 1) - written_balance(t(row, 0), time)));
+        neighbour_error = std::max(neighbour_error,
+                                   std::abs(t(row, 0) - written_exact(time)));
+    }
+    REQUIRE(light_error < 0.01);
+    REQUIRE(neighbour_error < 0.2);
+    // The first step and the one after the jump.
+    REQUIRE(solver.report().damped_steps == 2);
+}
+
+TEST_CASE("What damps a step", "[solver][transient][capacity][damping]") {
+    // The couplings of node 2 add up to 1.5 W/K, so it is light up to 7.5 J/K
+    // with steps of 10 s, and 1.5 W move its balance by 1 K.
+    Settings settings;
+    settings.tolerance = 1e-9;
+    REQUIRE(damped_steps_after(7.4, 1.6, settings) == 2);
+    REQUIRE(damped_steps_after(7.6, 1.6, settings) == 0);
+    REQUIRE(damped_steps_after(0.0, -1.6, settings) == 2);
+    REQUIRE(damped_steps_after(0.0, 1.4, settings) == 1);
+    settings.cn_oscillation_tolerance = 0.5;
+    REQUIRE(damped_steps_after(0.0, 1.4, settings) == 2);
+    settings.cn_oscillation_damping = false;
+    settings.cn_oscillation_tolerance.reset();
+    REQUIRE(damped_steps_after(0.0, 90.0, settings) == 0);
+}
+
+TEST_CASE("What follows the time is not a jump",
+          "[solver][transient][capacity][damping]") {
+    // A load that rises by 20 W per step, and a capacity that halves within
+    // the sixth one while 8 W go into the node.
+    const auto scheme = GENERATE(CapacityScheme::AVERAGE_RATE,
+                                 CapacityScheme::AVERAGE_CAPACITY);
+    INFO(pycanha::solvers::to_string(scheme));
+    auto model = std::make_shared<ThermalMathematicalModel>("following");
+    add_node(model, 1, 250.0, 4.0);
+    add_boundary(model, 2, 250.0);
+    model->add_conductive_coupling(1, 2, 1.0);
+    model->parameters().add_table(
+        "halving",
+        pycanha::LookupTable1D(Eigen::Vector4d(0.0, 50.0, 60.0, 200.0),
+                               Eigen::Vector4d(4.0, 4.0, 2.0, 2.0)));
+    model->formulas().add_formula("C1", "halving(time)");
+    model->formulas().add_formula("QI1", "2 * time");
+    CrankNicolson solver(model);
+    static_cast<void>(run(solver, converged_settings(scheme), 200.0, 10.0));
+    REQUIRE(solver.report().damped_steps == 1);
+}
+
+TEST_CASE("A capacity that falls at once leaves no oscillation",
+          "[solver][transient][capacity][damping]") {
+    // The load and the couplings do not change, but the node is 100 K away
+    // from its balance and suddenly follows it within a step.
+    const auto scheme = GENERATE(CapacityScheme::AVERAGE_RATE,
+                                 CapacityScheme::AVERAGE_CAPACITY);
+    INFO(pycanha::solvers::to_string(scheme));
+    auto model = std::make_shared<ThermalMathematicalModel>("falling");
+    add_node(model, 1, 350.0, 1.0e5);
+    add_boundary(model, 2, 250.0);
+    model->add_conductive_coupling(1, 2, 1.0);
+    after_step(model, [](ThermalMathematicalModel& tmm, int step) {
+        if (step == 3) {
+            tmm.nodes().set_C(1, 0.1);
+        }
+    });
+    CrankNicolson solver(model);
+    const Eigen::MatrixXd t =
+        run(solver, converged_settings(scheme), 60.0, 10.0);
+    REQUIRE(t(3, 0) > 349.0);
+    // 100 K (0.02 / 1.02)^2 are left after the two halves.
+    REQUIRE(t(4, 0) - 250.0 == Catch::Approx(0.0384).epsilon(0.01));
+    REQUIRE(solver.report().damped_steps == 1);
+}
+
+TEST_CASE("The callbacks of a damped step",
+          "[solver][transient][capacity][damping]") {
+    const Model model = make_light_chain(0.0);
+    std::vector<double> change_times;
+    std::vector<double> change_t1;
+    std::vector<double> after_times;
+    after_step(model, [&after_times](ThermalMathematicalModel& tmm, int step) {
+        after_times.push_back(tmm.time);
+        if (step == 2) {
+            tmm.nodes().set_qi(2, 120.0);
+        }
+    });
+    model->python_extern_callback_transient_time_change =
+        [&change_times, &change_t1, tmm = model.get()]() {
+            change_times.push_back(tmm->time);
+            change_t1.push_back(tmm->nodes().get_T(1));
+        };
+    CrankNicolson solver(model);
+    const Eigen::MatrixXd t = run(solver, Settings{}, 30.0, 10.0);
+    REQUIRE(change_times == std::vector<double>{0, 5, 10, 20, 25, 30});
+    REQUIRE(after_times == std::vector<double>{10, 20, 30});
+    // The temperatures at the start of the step, then those at its middle.
+    const std::vector<double> starts{change_t1.at(1), change_t1.at(3),
+                                     change_t1.at(4)};
+    REQUIRE(starts == std::vector<double>{t(0, 0), t(1, 0), t(2, 0)});
+    REQUIRE((change_t1.at(2) < t(0, 0) && change_t1.at(2) > t(1, 0)));
+    REQUIRE((change_t1.at(5) > t(2, 0) && change_t1.at(5) < t(3, 0)));
+}
+
+TEST_CASE("The report counts the damped steps",
+          "[solver][transient][capacity][damping][report]") {
+    const auto report = jumping_report(12, 2, Settings{});
+    REQUIRE(report.damped_steps == 3);
+    REQUIRE(report.to_string().contains("damped steps     3 of 12 (25 %)"));
+    const auto dict = report.to_dict();
+    REQUIRE(std::get<std::int64_t>(dict.at("damped_steps")) == 3);
+
+    Settings plain;
+    plain.cn_oscillation_damping = false;
+    REQUIRE(jumping_report(12, 2, plain).damped_steps == 0);
+}
+
+TEST_CASE("Many damped steps give one warning",
+          "[solver][transient][capacity][damping][report]") {
+    // Neither few steps nor a small share. The first step does not count.
+    REQUIRE(jumping_report(20, 9, Settings{}).warnings.empty());
+    REQUIRE(jumping_report(200, 15, Settings{}).warnings.empty());
+    const auto warnings = jumping_report(100, 10, Settings{}).warnings;
+    REQUIRE(warnings.size() == 1);
+    const std::string& text = warnings.front();
+    REQUIRE(text.contains("11 of 100 time steps (11 %) were damped"));
+    // What to do, in order.
+    const auto callback = text.find("time-change callback");
+    const auto tolerance = text.find("cn_oscillation_tolerance (1 K)");
+    const auto shorter = text.find("shorter time step");
+    REQUIRE((callback < tolerance && tolerance < shorter));
+    REQUIRE(shorter != std::string::npos);
+}
+
+TEST_CASE("A damped step conserves the energy",
+          "[solver][transient][capacity][damping]") {
+    // Heat stored = time_step / 2 (heat flow in at the middle + at the end).
+    // The load follows the time, and 200 W more are written after a step.
+    auto model = std::make_shared<ThermalMathematicalModel>("energy");
+    const Eigen::Vector3d capacities(50.0, 0.0, 3.0);
+    for (const int number : {1, 2, 3}) {
+        add_node(model, number, 330.0 - (20.0 * number),
+                 capacities[number - 1]);
+    }
+    add_boundary(model, 4, 250.0);
+    model->add_conductive_coupling(1, 2, 0.5);
+    model->add_conductive_coupling(2, 4, 1.0);
+    model->add_conductive_coupling(2, 3, 0.7);
+    model->add_radiative_coupling(1, 3, 0.02);
+    model->add_radiative_coupling(3, 4, 0.05);
+    model->formulas().add_formula("QI2", "30 + 2 * time");
+    after_step(model, [](ThermalMathematicalModel& tmm, int /*step*/) {
+        tmm.nodes().set_qs(3, 200.0);
+    });
+    // The temperatures at the calls of the time-change callback: at the start,
+    // and at the start and the middle of each step.
+    std::vector<Eigen::Vector3d> seen;
+    model->python_extern_callback_transient_time_change =
+        [&seen, tmm = model.get()]() {
+            seen.emplace_back(tmm->nodes().get_T(1), tmm->nodes().get_T(2),
+                              tmm->nodes().get_T(3));
+        };
+    CrankNicolson solver(model);
+    const Eigen::MatrixXd t = run(
+        solver, converged_settings(CapacityScheme::AVERAGE_RATE), 20.0, 10.0);
+    REQUIRE(solver.report().damped_steps == 2);
+    REQUIRE(seen.size() == 5);
+
+    const auto heat_in = [](const Eigen::Vector3d& temperatures, double time,
+                            double written) {
+        const double load = 30.0 + (2.0 * time) + written;
+        const double conducted = 250.0 - temperatures[1];
+        const double radiated =
+            0.05 * pycanha::STF_BOLTZ *
+            (std::pow(250.0, 4) - std::pow(temperatures[2], 4));
+        return load + conducted + radiated;
+    };
+    for (const int step : {0, 1}) {
+        const double start = 10.0 * step;
+        const double written = step == 0 ? 0.0 : 200.0;
+        const Eigen::Vector3d before = t.row(step).head<3>();
+        const Eigen::Vector3d after = t.row(step + 1).head<3>();
+        const Eigen::Vector3d middle =
+            seen.at((2 * pycanha::to_sizet(step)) + 2);
+        const double stored = capacities.dot(after - before);
+        const double entered = 5.0 * (heat_in(middle, start + 5.0, written) +
+                                      heat_in(after, start + 10.0, written));
+        REQUIRE(stored == Catch::Approx(entered).epsilon(1e-9));
+    }
+}
+
+TEST_CASE("Every configuration damps the same steps",
+          "[solver][transient][capacity][damping]") {
+    Settings settings = GENERATE(from_range(configurations()));
+    settings.fixed_couplings = GENERATE(false, true);
+    settings.tolerance = 1e-10;
+    settings.max_iterations = 100;
+    INFO(settings.to_string());
+    const auto temperatures = [](const Settings& chosen, bool radiation) {
+        const Model model = make_light_chain(0.01);
+        if (radiation) {
+            model->add_radiative_coupling(1, 2, 0.01);
+            model->add_radiative_coupling(2, 3, 0.05);
+        }
+        after_step(model, [](ThermalMathematicalModel& tmm, int step) {
+            if (step == write_step) {
+                tmm.nodes().set_qi(2, 120.0);
+            }
+        });
+        CrankNicolson solver(model);
+        Eigen::MatrixXd t = run(solver, chosen, 100.0, 10.0);
+        REQUIRE(solver.report().damped_steps == 2);
+        return t;
+    };
+    Settings reference =
+        configuration(Storage::DENSE, Backend::EIGEN, Factorization::LU);
+    reference.tolerance = 1e-10;
+    reference.max_iterations = 100;
+    const bool radiation = settings.factorization == Factorization::LU;
+    REQUIRE(
+        (temperatures(settings, radiation) - temperatures(reference, radiation))
+            .cwiseAbs()
+            .maxCoeff() < 1e-8);
+}
+
+TEST_CASE("A half that does not converge does not stop the step",
+          "[solver][transient][capacity][damping][report]") {
+    // The first half goes from 300 K to about 1150 K, and overshoots: its
+    // iterations do not suffice. The second one starts near the end.
+    auto model = std::make_shared<ThermalMathematicalModel>("half");
+    add_node(model, 1, 300.0, 0.0, 5000.0);
+    add_boundary(model, 2, 250.0);
+    model->add_radiative_coupling(1, 2, 0.05);
+    int after = 0;
+    after_step(model, [&after](ThermalMathematicalModel& /*tmm*/, int step) {
+        after = step;
+    });
+    CrankNicolson solver(model);
+    Settings settings;
+    settings.max_iterations = 12;
+    solver.set_settings(settings);
+    solver.set_simulation_time(0.0, 10.0, 10.0, 10.0);
+    solver.initialize();
+    solver.solve();
+    const auto& report = solver.report();
+    REQUIRE(after == 1);
+    REQUIRE((report.damped_steps == 1 && report.nonconverged_steps == 1));
+    REQUIRE(report.nonconverged.front().time == 10.0);
+    // The change of the first half: that of the second one is below the
+    // tolerance.
+    REQUIRE(report.nonconverged.front().max_dT > 1e-3);
+    REQUIRE(report.iterations > *settings.max_iterations);
+    const double balance = std::pow(
+        (5000.0 / (0.05 * pycanha::STF_BOLTZ)) + std::pow(250.0, 4), 0.25);
+    REQUIRE(model->nodes().get_T(1) == Catch::Approx(balance).margin(1e-3));
+}
+
+TEST_CASE("estimate_memory() counts what the damping keeps",
+          "[solver][transient][capacity][damping][memory]") {
+    const auto matrix_bytes = [](bool damping) {
+        CrankNicolson solver(make_chain(300.0));
+        solver.set("cn_oscillation_damping", damping);
+        solver.set_simulation_time(0.0, 100.0, 10.0, 10.0);
+        return solver.estimate_memory().matrix;
+    };
+    // One number for each of the two nodes.
+    REQUIRE(matrix_bytes(true) - matrix_bytes(false) ==
+            static_cast<std::int64_t>(2 * sizeof(double)));
 }

@@ -160,6 +160,10 @@ std::string SolverReport::to_string() const {
     }
     if (steps > 0) {
         line("time steps", std::format("{}", steps));
+        line("damped steps",
+             std::format("{} of {} ({:.3g} %)", damped_steps, steps,
+                         percent * static_cast<double>(damped_steps) /
+                             static_cast<double>(steps)));
         line("iterations", std::format("{} (up to {} per step, mean {:.3g})",
                                        iterations, max_step_iterations,
                                        static_cast<double>(iterations) /
@@ -241,6 +245,7 @@ ReportDict SolverReport::to_dict() const {
         {"status", std::string(solvers::to_string(status))},
         {"converged", converged()},
         {"steps", std::int64_t{steps}},
+        {"damped_steps", std::int64_t{damped_steps}},
         {"iterations", std::int64_t{iterations}},
         {"max_step_iterations", std::int64_t{max_step_iterations}},
         {"nonconverged_steps", std::int64_t{nonconverged_steps}},

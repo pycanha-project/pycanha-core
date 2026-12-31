@@ -92,6 +92,9 @@ class LinearizedNetwork {
     virtual void linearize(const Eigen::VectorXd& t3, const Eigen::VectorXd& t,
                            const Eigen::VectorXd& diagonal,
                            Eigen::VectorXd& radiation) = 0;
+    /// The diagonal of A + D. As multiply(), for the matrix linearize()
+    /// wrote: a factorization may overwrite it.
+    virtual void diagonal(Eigen::VectorXd& out) const = 0;
     /// y = (A + D) x.
     virtual void multiply(const Eigen::VectorXd& x,
                           Eigen::VectorXd& y) const = 0;

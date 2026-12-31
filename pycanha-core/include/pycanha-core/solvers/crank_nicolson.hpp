@@ -33,6 +33,13 @@ namespace pycanha::solvers::transient {
  * special: it is in balance at the end of every step (see Settings:
  * zero_capacity_handling), and solve() throws std::runtime_error when a group
  * of such nodes has no path to a node with capacity or to a boundary node.
+ * A step that starts with a jump, something a callback wrote after the last
+ * step, is made of two implicit halves (see Settings:
+ * cn_oscillation_damping). Its time-change callback runs twice: with the time
+ * at the middle of the step and the temperatures at its start, and with the
+ * time at the end and the temperatures at the middle. What counts calls or
+ * adds something up in every step belongs in the after-time-step callback,
+ * which runs once.
  * With fixed_couplings the couplings and the capacities are read once
  * per solve() and the matrix is factorized again only when the temperatures
  * change it. With reuse_factors each inner iteration solves for the
@@ -94,14 +101,31 @@ class CrankNicolson : public Solver {
     void find_zero_capacity_nodes();
     // One line per solve() on the nodes at or below the threshold.
     void report_zero_capacity_nodes();
+    // cn_oscillation_damping, for the solvers that do damped steps.
+    [[nodiscard]] bool damps_oscillations() const noexcept;
     // The zero-capacity nodes, the matrix and K T + Q at the start of a step.
-    void begin_step();
+    // Returns whether the step has to be damped: made of two implicit halves,
+    // which do not read K T + Q at their start (zero in every node).
+    bool begin_step();
+    // Whether something written since the last step moves the balance of a
+    // light node (C / G <= dt / 2) by more than cn_oscillation_tolerance. The
+    // first step of a run counts as a jump when there are light nodes.
+    [[nodiscard]] bool starts_with_jump();
+    // The temperatures and the capacities now are those at the start of the
+    // step, or of its second half.
+    void store_start();
+    // Iterates the step, or a half of it, that ends at `end` [s]. Adds its
+    // iterations to `iterations`; false when max_iterations stopped it.
+    [[nodiscard]] bool iterate_until(double end, int& iterations);
     void build_capacities();
     void build_conductance_matrix();
     void build_heat_flux();
-    // K T + Q at the start of the step, with its capacities and temperatures;
-    // zero in the zero-capacity nodes, which do not read it.
+    // K T + Q at the start of the step.
     void store_heat_flux_at_n0();
+    // K T + Q at the end of the step, from the equation the step solved.
+    void store_heat_flux_at_end();
+    // One WARN when many steps after the first one were damped.
+    void report_damped_steps(int damped);
     // The right-hand side of the step for capacity_scheme.
     void build_rhs();
     // Throws std::runtime_error when nodes without capacity in the matrix see
@@ -125,10 +149,11 @@ class CrankNicolson : public Solver {
     bool _symmetric = false;
     VectorXd _rhs;
 
-    // The capacities and the temperatures at the start of the step.
+    // The capacities and the temperatures at the start of the step. While
+    // begin_step() looks for a jump, the capacities at the end of the last one.
     VectorXd _capacities_n0;
     VectorXd _t_n0;
-    // From store_heat_flux_at_n0() to the end of the step's iterations: with
+    // From store_start() to the end of the step's iterations: with
     // capacity_scheme = AVERAGE_CAPACITY the diagonal then holds the mean
     // capacity.
     bool _inside_step = false;
@@ -145,7 +170,11 @@ class CrankNicolson : public Solver {
     VectorXd _t4_boundary;
 
     VectorXd _radiation_linear_term;
+    // K T + Q at the start of the step; zero in the nodes that do not read it:
+    // the zero-capacity nodes, and every node of a damped step.
     VectorXd _kt_q_n0;
+    // K T + Q at the end of the last step; empty without damping.
+    VectorXd _kt_q_end;
     // (A + 2C/dt) T, subtracted from the right-hand side when reuse_factors
     // solves for the change.
     VectorXd _a_times_t;

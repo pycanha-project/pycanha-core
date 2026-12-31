@@ -579,6 +579,8 @@ Eigen::Vector2d solve_light_model(
     pycanha::solvers::Settings settings;
     settings.max_iterations = 50;
     settings.tolerance = 1.0e-11;
+    // TODO(solvers): JacobianPropagation does not damp the first step yet.
+    settings.cn_oscillation_damping = false;
     if (light) {
         settings.zero_capacity_threshold = 5.0;
     }

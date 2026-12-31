@@ -319,6 +319,7 @@ void CrankNicolson::prepare(bool log_warnings) {
     _capacity_diagonal = VectorXd::Zero(nd);
     _radiation_linear_term = VectorXd::Zero(nd);
     _kt_q_n0 = VectorXd::Zero(nd);
+    _kt_q_end = VectorXd::Zero(damps_oscillations() ? nd : 0);
     _a_times_t = VectorXd::Zero(nd);
     _ones_domain = VectorXd::Ones(nd);
     _ones_boundary = VectorXd::Ones(nb);
@@ -343,14 +344,14 @@ SolverMemory CrankNicolson::memory_now() const {
         memory.exact = _network->factor_bytes_exact();
         memory.matrix = _network->matrix_bytes();
     }
-    memory.matrix += bytes_of(_rhs) + bytes_of(_capacities_n0) +
-                     bytes_of(_t_n0) + bytes_of(_capacities) +
-                     bytes_of(_capacity_diagonal) +
-                     bytes_of(_zero_capacity_nodes) + bytes_of(_t3_domain) +
-                     bytes_of(_t4_domain) + bytes_of(_t4_boundary) +
-                     bytes_of(_radiation_linear_term) + bytes_of(_kt_q_n0) +
-                     bytes_of(_a_times_t) + bytes_of(_ones_domain) +
-                     bytes_of(_ones_boundary) + common_bytes();
+    memory.matrix +=
+        bytes_of(_rhs) + bytes_of(_capacities_n0) + bytes_of(_t_n0) +
+        bytes_of(_capacities) + bytes_of(_capacity_diagonal) +
+        bytes_of(_zero_capacity_nodes) + bytes_of(_t3_domain) +
+        bytes_of(_t4_domain) + bytes_of(_t4_boundary) +
+        bytes_of(_radiation_linear_term) + bytes_of(_kt_q_n0) +
+        bytes_of(_kt_q_end) + bytes_of(_a_times_t) + bytes_of(_ones_domain) +
+        bytes_of(_ones_boundary) + common_bytes();
     memory.output = output_bytes();
     return memory;
 }
@@ -520,46 +521,35 @@ void CrankNicolson::solve() {
     report_zero_capacity_nodes();
     outputs_first_last();
 
+    int damped_later = 0;
     for (time_iter = 0; time_iter < num_time_steps; ++time_iter) {
         callback_solver_loop();
-        begin_step();
-
-        time += _resolved.time_step;
-        tmm.time = time;
-        callback_transient_time_change();
+        const bool damped = begin_step();
+        const double end = time + _resolved.time_step;
 
         int iterations = 0;
-        bool converged = false;
-        begin_relaxation_loop();
-        for (solver_iter = 0; solver_iter < _resolved.max_iterations;
-             ++solver_iter) {
-            iterations = solver_iter + 1;
-            callback_solver_loop();
-            build_conductance_matrix();
-            build_heat_flux();
-            solve_step();
-
-            // On the whole change dTd, whatever the relaxation.
-            converged = temperature_convergence_check();
-
-            {
-                PYCANHA_PROFILE_SCOPE("Write Td in TMM");
-                const double factor = relaxation_factor(converged);
-                if (factor < 1.0) {
-                    Td += factor * dTd;
-                } else {
-                    Td = Td_solver;
-                }
+        bool converged = true;
+        VectorXd middle_change;
+        if (damped) {
+            ++_report.damped_steps;
+            damped_later += time_iter > 0 ? 1 : 0;
+            converged =
+                iterate_until(time + (0.5 * _resolved.time_step), iterations);
+            if (!converged) {
+                middle_change = dTd;
             }
-            // The retracer judges the temperatures this solve produced
-            // against the trace whose couplings it used.
-            converged = converged && retracer_accepts();
-
-            if (converged) {
-                break;
-            }
+            store_start();
         }
+        const bool end_converged = iterate_until(end, iterations);
+        if (end_converged && !converged) {
+            // The report lists the change of the half that did not converge.
+            dTd = middle_change;
+        }
+        converged = converged && end_converged;
         record_step_iterations(time_iter, time, iterations, converged);
+        if (damps_oscillations()) {
+            store_heat_flux_at_end();
+        }
         _inside_step = false;
 
         callback_transient_after_timestep();
@@ -567,6 +557,7 @@ void CrankNicolson::solve() {
     }
 
     outputs_first_last();
+    report_damped_steps(damped_later);
     record_retracer();
     finish_solve_report(start);
     end_retracer();
@@ -626,11 +617,104 @@ void CrankNicolson::report_zero_capacity_nodes() {
                        name(), count, nd, threshold, percent);
 }
 
-void CrankNicolson::begin_step() {
+bool CrankNicolson::damps_oscillations() const noexcept {
+    // TODO(solvers): JacobianPropagation does plain steps only.
+    return _resolved.cn_oscillation_damping &&
+           solver_type() == SolverType::CRANK_NICOLSON;
+}
+
+bool CrankNicolson::begin_step() {
     find_zero_capacity_nodes();
+    const bool damping = damps_oscillations();
+    if (damping) {
+        // Kept from the last step: build_capacities() writes the others.
+        _capacities_n0.swap(_capacities);
+    }
     build_conductance_matrix();
     build_heat_flux();
     store_heat_flux_at_n0();
+    const bool damped = damping && starts_with_jump();
+    if (damped) {
+        _kt_q_n0.setZero();
+    } else {
+        for (const Index node : _zero_capacity_nodes) {
+            _kt_q_n0[node] = 0.0;
+        }
+    }
+    store_start();
+    _inside_step = true;
+    return damped;
+}
+
+bool CrankNicolson::starts_with_jump() {
+    PYCANHA_PROFILE_SCOPE("Jump test");
+    // build_rhs() writes it later.
+    VectorXd& diagonal = _rhs;
+    _network->diagonal(diagonal);
+    // Below this C / G a plain step changes the sign of what is left of a
+    // jump instead of only making it smaller.
+    const double light = 0.5 * _resolved.time_step;
+    const double tolerance = _resolved.cn_oscillation_tolerance;
+    for (Index node = 0; node < nd; ++node) {
+        const double conductance = diagonal[node] - _capacity_diagonal[node];
+        const double capacity = _capacities[node];
+        if (capacity > light * conductance) {
+            continue;
+        }
+        if (time_iter == 0) {
+            return true;
+        }
+        // What goes on from step to step is the rate of change f / C: with a
+        // capacity that falls, the same heat flow is out of balance.
+        const double capacity_end = _capacities_n0[node];
+        const double kept =
+            capacity < capacity_end ? capacity / capacity_end : 1.0;
+        if (std::abs(_kt_q_n0[node] - (kept * _kt_q_end[node])) >
+            tolerance * conductance) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void CrankNicolson::store_start() {
+    _capacities_n0 = _capacities;
+    _t_n0 = Td;
+}
+
+bool CrankNicolson::iterate_until(double end, int& iterations) {
+    time = end;
+    tmm.time = time;
+    callback_transient_time_change();
+
+    begin_relaxation_loop();
+    for (solver_iter = 0; solver_iter < _resolved.max_iterations;
+         ++solver_iter) {
+        ++iterations;
+        callback_solver_loop();
+        build_conductance_matrix();
+        build_heat_flux();
+        solve_step();
+
+        // On the whole change dTd, whatever the relaxation.
+        const bool converged = temperature_convergence_check();
+
+        {
+            PYCANHA_PROFILE_SCOPE("Write Td in TMM");
+            const double factor = relaxation_factor(converged);
+            if (factor < 1.0) {
+                Td += factor * dTd;
+            } else {
+                Td = Td_solver;
+            }
+        }
+        // The retracer judges the temperatures this solve produced against
+        // the trace whose couplings it used.
+        if (converged && retracer_accepts()) {
+            return true;
+        }
+    }
+    return false;
 }
 
 void CrankNicolson::build_capacities() {
@@ -675,12 +759,38 @@ void CrankNicolson::store_heat_flux_at_n0() {
     // K Td + Qd, with K = -A: the network holds A + 2C/dt.
     _network->multiply(Td, _kt_q_n0);
     _kt_q_n0 = Qd - _kt_q_n0 + _capacity_diagonal.cwiseProduct(Td);
-    for (const Index node : _zero_capacity_nodes) {
-        _kt_q_n0[node] = 0.0;
+}
+
+void CrankNicolson::store_heat_flux_at_end() {
+    PYCANHA_PROFILE_SCOPE("Store Q_end");
+    // f in D (T - T^n) = f + f^n, with f^n weighed as in build_rhs(): it needs
+    // no matrix.
+    _kt_q_end = _capacity_diagonal.cwiseProduct(Td - _t_n0);
+    if (_resolved.capacity_scheme == CapacityScheme::AVERAGE_CAPACITY) {
+        _kt_q_end -= _kt_q_n0;
+    } else {
+        _kt_q_end.array() -=
+            (_capacities_n0.array() > 0.0)
+                .select(_capacities.array() / _capacities_n0.array(), 1.0) *
+            _kt_q_n0.array();
     }
-    _capacities_n0 = _capacities;
-    _t_n0 = Td;
-    _inside_step = true;
+}
+
+void CrankNicolson::report_damped_steps(int damped) {
+    // Up to a share of 10 % the error the damped steps add stays small.
+    constexpr int least = 10;
+    if (damped < least || 10 * damped <= num_time_steps - 1) {
+        return;
+    }
+    warn(std::format(
+        "{} of {} time steps ({:.3g} %) were damped; each one costs about as "
+        "much as two and is first order in time. Write what depends on the "
+        "time in the time-change callback and not after each step; or raise "
+        "cn_oscillation_tolerance ({} K); or take a shorter time step, only if "
+        "the loads really change that fast",
+        _report.damped_steps, _report.steps,
+        100.0 * _report.damped_steps / _report.steps,
+        _resolved.cn_oscillation_tolerance));
 }
 
 void CrankNicolson::build_rhs() {
@@ -751,7 +861,7 @@ void CrankNicolson::check_isolated_nodes() const {
 
 void CrankNicolson::solve_step() {
     PYCANHA_PROFILE_SCOPE("Solver Step");
-    if (time_iter == 0 && solver_iter == 0) {
+    if (_report.solves == 0) {
         // From the couplings, because rounding hides most singular matrices
         // from a Cholesky factorization and from Eigen's sparse ones.
         check_isolated_nodes();

@@ -89,11 +89,15 @@ struct SolverReport {
 
     /// Time steps done; 0 for the steady state.
     int steps = 0;
+    /// Those made of two implicit halves (see the setting
+    /// cn_oscillation_damping). The first step of a run is one of them whenever
+    /// some node responds faster than the time step.
+    int damped_steps = 0;
     /// Iterations of every loop, added up.
     int iterations = 0;
-    /// The longest iteration loop.
+    /// The most iterations of a step, both halves of a damped one added up.
     int max_step_iterations = 0;
-    /// Loops that stopped at max_iterations.
+    /// Steps with a loop that stopped at max_iterations.
     int nonconverged_steps = 0;
     /// The first max_listed_steps of them.
     std::vector<NonConvergedStep> nonconverged;
