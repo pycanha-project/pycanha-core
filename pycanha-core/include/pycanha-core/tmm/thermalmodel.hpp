@@ -26,6 +26,10 @@ class ThermalMathematicalModel;
 class ThermalModel {
   public:
     explicit ThermalModel(const std::string& model_name);
+    /// Joins a network and a geometry. From then on they have one submodel
+    /// registry: that of the one that has submodels, or either when both have
+    /// the same names with the same ids. Throws std::invalid_argument when
+    /// both have submodels and they differ, or for a null pointer.
     ThermalModel(std::string model_name,
                  std::shared_ptr<ThermalMathematicalModel> tmm,
                  std::shared_ptr<gmm::GeometryModel> gmm);
@@ -43,6 +47,12 @@ class ThermalModel {
 
     [[nodiscard]] gmm::GeometryModel& gmm() noexcept;
     [[nodiscard]] const gmm::GeometryModel& gmm() const noexcept;
+
+    /// Names and ids of the submodels, for the network, the geometry and the
+    /// formulas. To remove one, use tmm().remove_submodel, which removes its
+    /// nodes too.
+    [[nodiscard]] SubmodelRegistry& submodels() noexcept;
+    [[nodiscard]] const SubmodelRegistry& submodels() const noexcept;
 
     [[nodiscard]] Parameters& parameters() noexcept;
     [[nodiscard]] const Parameters& parameters() const noexcept;
@@ -95,6 +105,9 @@ class ThermalModel {
               bool with_thermal_data = false) const;
 
   private:
+    /// Gives the network and the geometry one submodel registry.
+    void join_submodels();
+
     std::string _name;
     std::shared_ptr<ThermalMathematicalModel> _tmm;
     std::shared_ptr<gmm::GeometryModel> _gmm;

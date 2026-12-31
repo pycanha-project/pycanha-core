@@ -16,6 +16,7 @@
 #include "pycanha-core/solvers/callback_registry.hpp"
 #include "pycanha-core/solvers/solver_registry.hpp"
 #include "pycanha-core/thermaldata/thermaldata.hpp"
+#include "pycanha-core/tmm/nodes.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
 
@@ -52,6 +53,7 @@ ThermalModel::ThermalModel(const std::string& model_name)
       _formulas(_tmm->formulas_ptr()),
       _thermal_data(_tmm->thermal_data_ptr()),
       _solvers(std::make_shared<solvers::SolverRegistry>(_tmm)) {
+    join_submodels();
     _tmm->associate_solvers(*_solvers);
     _callbacks = std::make_shared<CallbackRegistry>(*this);
 }
@@ -66,10 +68,34 @@ ThermalModel::ThermalModel(std::string model_name,
       _formulas(_tmm->formulas_ptr()),
       _thermal_data(_tmm->thermal_data_ptr()),
       _solvers(std::make_shared<solvers::SolverRegistry>(_tmm)) {
-    // TODO: If GMM later depends on shared model resources, validate here
-    // that the injected GMM and TMM reference the same instances.
+    join_submodels();
     _tmm->associate_solvers(*_solvers);
     _callbacks = std::make_shared<CallbackRegistry>(*this);
+}
+
+void ThermalModel::join_submodels() {
+    // The network takes the geometry's registry, never the other way round:
+    // another network of the same geometry may have it already.
+    std::shared_ptr<SubmodelRegistry> shared = _gmm->submodels_ptr();
+    Nodes& nodes = _tmm->nodes();
+    const std::shared_ptr<SubmodelRegistry> own = nodes.submodels_ptr();
+    // An id bound of 1 is a registry that never had a submodel.
+    if (shared->id_bound() == 1U) {
+        *shared = *own;
+    } else if (own->id_bound() != 1U && *own != *shared) {
+        throw std::invalid_argument(
+            "ThermalModel: the network and the geometry have different "
+            "submodels; give both the same names in the same order");
+    }
+    nodes.share_submodels(std::move(shared));
+}
+
+SubmodelRegistry& ThermalModel::submodels() noexcept {
+    return _gmm->submodels();
+}
+
+const SubmodelRegistry& ThermalModel::submodels() const noexcept {
+    return std::as_const(*_gmm).submodels();
 }
 
 ThermalMathematicalModel& ThermalModel::tmm() noexcept { return *_tmm; }

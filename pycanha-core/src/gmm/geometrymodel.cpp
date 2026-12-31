@@ -27,6 +27,7 @@
 #include "pycanha-core/gmm/scene/geometry_group.hpp"
 #include "pycanha-core/gmm/scene/geometry_group_cutted.hpp"
 #include "pycanha-core/gmm/scene/geometry_item.hpp"
+#include "pycanha-core/tmm/submodels.hpp"
 #include "pycanha-core/utils/logger.hpp"
 
 namespace pycanha::gmm {
@@ -127,14 +128,27 @@ class SceneCopy {
 }  // namespace
 
 GeometryModel::GeometryModel(std::string name)
-    : _name(std::move(name)), _root(std::make_shared<GeometryGroup>("")) {
+    : _name(std::move(name)),
+      _root(std::make_shared<GeometryGroup>("")),
+      _submodels(std::make_shared<SubmodelRegistry>()) {
     _root->_owning_model = this;
 }
 
 const std::string& GeometryModel::name() const noexcept { return _name; }
 
+SubmodelRegistry& GeometryModel::submodels() noexcept { return *_submodels; }
+
+const SubmodelRegistry& GeometryModel::submodels() const noexcept {
+    return *_submodels;
+}
+
+std::shared_ptr<SubmodelRegistry> GeometryModel::submodels_ptr() noexcept {
+    return _submodels;
+}
+
 std::shared_ptr<GeometryModel> GeometryModel::copy(std::string new_name) const {
     auto model = std::make_shared<GeometryModel>(std::move(new_name));
+    *model->_submodels = *_submodels;
     model->_root->set_transform(_root->transform());
     model->_auto_name_counter = _auto_name_counter;
     model->_default_mesh_options = _default_mesh_options;

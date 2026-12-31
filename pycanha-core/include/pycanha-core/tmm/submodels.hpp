@@ -118,8 +118,13 @@ struct SubmodelColumn {
     }
 };
 
+class Nodes;
+
 /**
  * @brief Names and ids of the submodels of one model.
+ *
+ * The network and the geometry of a thermal model share one registry and hold
+ * only ids, so a rename here reaches both, and the formulas too.
  *
  * Names are case-insensitive: they are stored in lower case, must start with
  * a letter and contain only letters, digits and '_'. "root" is reserved for
@@ -128,6 +133,9 @@ struct SubmodelColumn {
  * others.
  */
 class SubmodelRegistry {
+    // Removes a submodel together with its nodes.
+    friend class Nodes;
+
   public:
     SubmodelRegistry();
 
@@ -138,10 +146,6 @@ class SubmodelRegistry {
     /// Renames a submodel. Throws std::invalid_argument for ROOT, an unknown
     /// id, or an invalid or taken name.
     void rename(SubmodelId id, std::string_view name);
-
-    /// Forgets a submodel (its nodes are removed by the caller). Throws
-    /// std::invalid_argument for ROOT or an unknown id.
-    void remove(SubmodelId id);
 
     /// The id of a submodel name (any case), if it exists. "root" gives ROOT.
     [[nodiscard]] std::optional<SubmodelId> find(std::string_view name) const;
@@ -171,7 +175,17 @@ class SubmodelRegistry {
     [[nodiscard]] static std::optional<std::string> normalize(
         std::string_view name);
 
+    /// Whether both have the same names with the same ids, and gave out the
+    /// same ids so far.
+    [[nodiscard]] bool operator==(const SubmodelRegistry& other) const {
+        return _names == other._names;
+    }
+
   private:
+    /// Forgets a submodel (its nodes are removed by the caller). Throws
+    /// std::invalid_argument for ROOT or an unknown id.
+    void remove(SubmodelId id);
+
     // Indexed by id; an empty string marks a removed id.
     std::vector<std::string> _names;
     std::unordered_map<std::string, SubmodelId> _ids_by_name;

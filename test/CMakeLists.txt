@@ -114,6 +114,7 @@ set(UNIT_TEST_SOURCES
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_network_read_access.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_nodes.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_node_numbers.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_shared_submodels.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_submodels.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_submodel_api.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_flatten.cpp"

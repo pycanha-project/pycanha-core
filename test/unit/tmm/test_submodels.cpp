@@ -87,18 +87,27 @@ TEST_CASE("submodels: registry names, ids, rename and removal", "[submodels]") {
     REQUIRE_THROWS_AS(registry.add(""), std::invalid_argument);
     REQUIRE_THROWS_AS(registry.rename(ROOT_SUBMODEL, "x"),
                       std::invalid_argument);
-    REQUIRE_THROWS_AS(registry.remove(ROOT_SUBMODEL), std::invalid_argument);
 
     registry.rename(panel, "Wall");
     REQUIRE(registry.name(panel) == "wall");
     REQUIRE_FALSE(registry.find("panel_a").has_value());
+}
 
-    registry.remove(panel);
-    REQUIRE_FALSE(registry.contains(panel));
-    REQUIRE(registry.size() == 2U);
-    // Ids are never reused.
-    REQUIRE(std::to_underlying(registry.add("wall")) == 3U);
-    REQUIRE(registry.ids() ==
+TEST_CASE("submodels: the id of a removed submodel is not used again",
+          "[submodels]") {
+    pycanha::Nodes nodes;
+    // Added to the registry itself, so the nodes have no table for it.
+    const auto registry = nodes.submodels_ptr();
+    const SubmodelId wall = registry->add("wall");
+    const SubmodelId radiator = nodes.add_submodel("radiator");
+    REQUIRE_THROWS_AS(nodes.remove_submodel(ROOT_SUBMODEL),
+                      std::invalid_argument);
+
+    nodes.remove_submodel(wall);
+    REQUIRE_FALSE(registry->contains(wall));
+    REQUIRE(registry->size() == 2U);
+    REQUIRE(std::to_underlying(registry->add("wall")) == 3U);
+    REQUIRE(registry->ids() ==
             std::vector<SubmodelId>{ROOT_SUBMODEL, radiator,
                                     static_cast<SubmodelId>(std::uint16_t{3})});
 }
