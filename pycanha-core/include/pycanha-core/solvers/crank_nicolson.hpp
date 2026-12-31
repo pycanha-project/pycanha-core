@@ -35,11 +35,12 @@ namespace pycanha::solvers::transient {
  * of such nodes has no path to a node with capacity or to a boundary node.
  * A step that starts with a jump, something a callback wrote after the last
  * step, is made of two implicit halves (see Settings:
- * cn_oscillation_damping). Its time-change callback runs twice: with the time
- * at the middle of the step and the temperatures at its start, and with the
- * time at the end and the temperatures at the middle. What counts calls or
- * adds something up in every step belongs in the after-time-step callback,
- * which runs once.
+ * cn_oscillation_damping), and so is the first step of a run when some node
+ * responds faster than the time step. The time-change callback runs twice in
+ * such a step: with the time at its middle and the temperatures at its start,
+ * and with the time at its end and the temperatures at its middle. What counts
+ * calls or adds something up in every step belongs in the after-time-step
+ * callback, which runs once.
  * With fixed_couplings the couplings and the capacities are read once
  * per solve() and the matrix is factorized again only when the temperatures
  * change it. With reuse_factors each inner iteration solves for the

@@ -61,11 +61,10 @@ class DenseFactors {
     DenseFactors& operator=(DenseFactors&&) = delete;
 
     virtual void allocate(Index size) = 0;
-    // Factorizes the matrix; false when it is singular. Without keep_matrix
-    // the factorization may take the matrix's storage instead of copying it
-    // (LAPACK does), and the matrix holds anything afterwards.
-    [[nodiscard]] virtual bool factorize(DenseMatrix& matrix,
-                                         bool keep_matrix) = 0;
+    // Factorizes the matrix; false when it is singular. It may take the
+    // matrix's storage instead of copying it (LAPACK does): the matrix holds
+    // anything afterwards.
+    [[nodiscard]] virtual bool factorize(DenseMatrix& matrix) = 0;
     virtual void solve(ConstVectorRef b, VectorRef x) const = 0;
     virtual void solve(const DenseMatrix& b, DenseMatrix& x) const = 0;
     virtual void set_threads([[maybe_unused]] int threads) noexcept {}
@@ -81,7 +80,7 @@ class EigenLu final : public DenseFactors {
     void allocate(Index size) override {
         _lu = std::make_unique<Eigen::PartialPivLU<DenseMatrix>>(size);
     }
-    bool factorize(DenseMatrix& matrix, bool /*keep_matrix*/) override {
+    bool factorize(DenseMatrix& matrix) override {
         _lu->compute(matrix);
         return !has_tiny_pivot(
             largest_diagonal(matrix),
@@ -111,7 +110,7 @@ class EigenLlt final : public DenseFactors {
     void allocate(Index size) override {
         _llt = std::make_unique<Eigen::LLT<DenseMatrix, Eigen::Lower>>(size);
     }
-    bool factorize(DenseMatrix& matrix, bool /*keep_matrix*/) override {
+    bool factorize(DenseMatrix& matrix) override {
         _llt->compute(matrix);
         if (_llt->info() != Eigen::Success) {
             return false;
@@ -139,18 +138,10 @@ class EigenLlt final : public DenseFactors {
 
 #if PYCANHA_USE_MKL
 
-// LAPACK factorizes in place: the matrix is copied into the factor storage,
-// or, when it is not needed afterwards, the two storages are swapped.
+// LAPACK factorizes in place: the storages of the matrix and of the factors are
+// swapped, not copied.
 class LapackFactors : public DenseFactors {
   protected:
-    void take(DenseMatrix& matrix, bool keep_matrix) {
-        if (keep_matrix) {
-            _factors = matrix;
-        } else {
-            _factors.swap(matrix);
-        }
-    }
-
     DenseMatrix _factors;
     int _threads = 0;
 };
@@ -161,9 +152,9 @@ class LapackLu final : public LapackFactors {
         _factors.resize(size, size);
         _pivots.resize(to_sizet(size));
     }
-    bool factorize(DenseMatrix& matrix, bool keep_matrix) override {
+    bool factorize(DenseMatrix& matrix) override {
         const double largest = largest_diagonal(matrix);
-        take(matrix, keep_matrix);
+        _factors.swap(matrix);
         const auto size = static_cast<MKL_INT>(_factors.rows());
         MKL_INT info = 0;
         {
@@ -208,9 +199,9 @@ class LapackLu final : public LapackFactors {
 class LapackCholesky final : public LapackFactors {
   public:
     void allocate(Index size) override { _factors.resize(size, size); }
-    bool factorize(DenseMatrix& matrix, bool keep_matrix) override {
+    bool factorize(DenseMatrix& matrix) override {
         const double largest = largest_diagonal(matrix);
-        take(matrix, keep_matrix);
+        _factors.swap(matrix);
         const auto size = static_cast<MKL_INT>(_factors.rows());
         MKL_INT info = 0;
         {
@@ -383,8 +374,7 @@ class DenseNetwork final : public LinearizedNetwork {
     DenseNetwork(const ResolvedSettings& settings,
                  const NetworkCouplings& couplings,
                  const NetworkOptions& options)
-        : _options(options),
-          _compare(options.skip_unchanged && !options.fixed_couplings),
+        : _compare(options.skip_unchanged && !options.fixed_couplings),
           _size(couplings.conductive->rows()),
           _reuse(settings.reuse_factors),
           _factors(make_factors(settings, options.symmetric)),
@@ -455,10 +445,9 @@ class DenseNetwork final : public LinearizedNetwork {
         if (_compare) {
             _factorized = _matrix;
         }
-        // The next linearize() writes the matrix again; only keep_matrix
-        // needs it until then.
-        _has_factors = _factors->factorize(_matrix, _options.keep_matrix);
-        _rewrite = !_options.keep_matrix;
+        _has_factors = _factors->factorize(_matrix);
+        // The next linearize() writes the whole matrix again.
+        _rewrite = true;
         if (!_has_factors) {
             return {.succeeded = false, .factorized = true};
         }
@@ -521,7 +510,6 @@ class DenseNetwork final : public LinearizedNetwork {
 #endif
     }
 
-    NetworkOptions _options;
     // skip_unchanged without fixed_couplings (a fixed assembly says itself
     // when the matrix changes).
     bool _compare;

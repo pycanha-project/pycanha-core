@@ -38,10 +38,6 @@ struct NetworkOptions {
     /// the factors when they are equal. Not needed with fixed_couplings,
     /// which knows when the matrix changes.
     bool skip_unchanged = false;
-    /// The matrix is still needed after solve() (multiply()); otherwise a
-    /// dense factorization may overwrite it, and the next linearize()
-    /// rebuilds it.
-    bool keep_matrix = false;
     /// The couplings and the diagonal passed to linearize() stay as they are
     /// at the first linearize() of each solve(): the user's promise, trusted
     /// and never checked.

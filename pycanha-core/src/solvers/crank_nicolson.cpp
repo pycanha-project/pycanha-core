@@ -318,7 +318,6 @@ void CrankNicolson::prepare(bool log_warnings) {
                              {.symmetric = _symmetric,
                               .radiation = has_radiation(),
                               .skip_unchanged = false,
-                              .keep_matrix = false,
                               .fixed_couplings = _resolved.fixed_couplings});
 
     _rhs = VectorXd::Zero(nd);

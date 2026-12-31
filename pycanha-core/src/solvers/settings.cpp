@@ -903,9 +903,10 @@ constexpr std::array<FieldEntry, field_count> field_table{
                 "cn_oscillation_tolerance. A plain Crank-Nicolson step "
                 "answers a sudden change of a load, a coupling, a capacity "
                 "or a temperature with an oscillation that lasts many steps "
-                "in the nodes that respond faster than the time step. A "
-                "damped step costs about as much as two and calls the "
-                "time-change callback twice. Default: true.",
+                "in the nodes that respond faster than the time step. The "
+                "first step of a run is always done so when there are such "
+                "nodes. A damped step costs about as much as two and calls "
+                "the time-change callback twice. Default: true.",
          .mutability = Mutability::LIVE,
          .solver_types = transient_types}),
     field<Path<&S::cn_oscillation_tolerance>,

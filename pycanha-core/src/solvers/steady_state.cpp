@@ -62,7 +62,6 @@ void SteadyState::prepare(bool log_warnings) {
                              {.symmetric = _symmetric,
                               .radiation = _radiation,
                               .skip_unchanged = true,
-                              .keep_matrix = false,
                               .fixed_couplings = _resolved.fixed_couplings});
 
     _b = VectorXd::Zero(nd);
