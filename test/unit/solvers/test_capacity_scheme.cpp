@@ -6,9 +6,11 @@
 #include <catch2/generators/catch_generators.hpp>
 #include <catch2/generators/catch_generators_range.hpp>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <numeric>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -19,6 +21,7 @@
 #include "pycanha-core/parameters/formulas.hpp"
 #include "pycanha-core/parameters/parameters.hpp"
 #include "pycanha-core/solvers/crank_nicolson.hpp"
+#include "pycanha-core/solvers/jacobian_propagation.hpp"
 #include "pycanha-core/solvers/report.hpp"
 #include "pycanha-core/solvers/settings.hpp"
 #include "pycanha-core/thermaldata/lookup_table.hpp"
@@ -34,7 +37,9 @@ using pycanha::solvers::Backend;
 using pycanha::solvers::CapacityScheme;
 using pycanha::solvers::Factorization;
 using pycanha::solvers::Settings;
+using pycanha::solvers::SolverType;
 using pycanha::solvers::Storage;
+using pycanha::solvers::sensitivity::JacobianPropagation;
 using pycanha::solvers::transient::CrankNicolson;
 
 // C(T) = a + b T [J/K], the capacity of every node of these tests.
@@ -143,7 +148,9 @@ TEST_CASE("AVERAGE_CAPACITY conserves the energy of a capacity linear in T",
         model->formulas().add_formula("C1", "27.5 + 0.075 * T1");
         model->formulas().add_formula("C2", "27.5 + 0.075 * T2");
         CrankNicolson solver(model);
-        solver.set_settings(converged_settings(scheme));
+        Settings settings = converged_settings(scheme);
+        settings.energy_balance = true;
+        solver.set_settings(settings);
         solver.set_simulation_time(0.0, 1000.0, 50.0, 1000.0);
         solver.initialize();
         solver.solve();
@@ -151,11 +158,18 @@ TEST_CASE("AVERAGE_CAPACITY conserves the energy of a capacity linear in T",
         const double before = enthalpy(t0[0]) + enthalpy(t0[1]);
         const double after = enthalpy(model->nodes().get_T(1)) +
                              enthalpy(model->nodes().get_T(2));
-        return std::abs(after - before) / before;
+        return std::pair(std::abs(after - before) / before,
+                         solver.report().energy_balance);
     };
-    REQUIRE(run(CapacityScheme::AVERAGE_CAPACITY) < 1e-10);
+    // The energy balance of the report [W] sees the same.
+    const auto [mean_error, mean_balance] =
+        run(CapacityScheme::AVERAGE_CAPACITY);
+    REQUIRE(mean_error < 1e-10);
+    REQUIRE(mean_balance < 1e-9);
     // AVERAGE_RATE is second order but not conservative.
-    REQUIRE(run(CapacityScheme::AVERAGE_RATE) > 1e-6);
+    const auto [rate_error, rate_balance] = run(CapacityScheme::AVERAGE_RATE);
+    REQUIRE(rate_error > 1e-6);
+    REQUIRE(rate_balance > 1e-3);
 }
 
 TEST_CASE("Both capacity schemes give the same steps for constant capacities",
@@ -754,15 +768,21 @@ TEST_CASE("Many damped steps give one warning",
     REQUIRE(shorter != std::string::npos);
 }
 
-TEST_CASE("A damped step conserves the energy",
-          "[solver][transient][capacity][damping]") {
-    // Heat stored = time_step / 2 (heat flow in at the middle + at the end).
-    // The load follows the time, and 200 W more are written after a step.
+namespace {
+
+// Nodes of 50, 0 and 3 J/K. Node 3 starts hot and cools down in the first step;
+// 200 W are written on it after that step. The load of node 2 follows the time.
+const Eigen::Vector3d& energy_capacities() {
+    static const Eigen::Vector3d capacities(50.0, 0.0, 3.0);
+    return capacities;
+}
+
+Model make_energy_model() {
     auto model = std::make_shared<ThermalMathematicalModel>("energy");
-    const Eigen::Vector3d capacities(50.0, 0.0, 3.0);
+    const Eigen::Vector3d start(310.0, 290.0, 600.0);
     for (const int number : {1, 2, 3}) {
-        add_node(model, number, 330.0 - (20.0 * number),
-                 capacities[number - 1]);
+        add_node(model, number, start[number - 1],
+                 energy_capacities()[number - 1]);
     }
     add_boundary(model, 4, 250.0);
     model->add_conductive_coupling(1, 2, 0.5);
@@ -771,44 +791,175 @@ TEST_CASE("A damped step conserves the energy",
     model->add_radiative_coupling(1, 3, 0.02);
     model->add_radiative_coupling(3, 4, 0.05);
     model->formulas().add_formula("QI2", "30 + 2 * time");
+    model->parameters().add_parameter("c", 1.0);
+    model->formulas().add_formula("C1", "50 * c");
+    model->formulas().parameters_with_derivatives().add_parameter("c");
     after_step(model, [](ThermalMathematicalModel& tmm, int /*step*/) {
         tmm.nodes().set_qs(3, 200.0);
     });
+    return model;
+}
+
+// Three steps of 10 s of make_energy_model(), the first two damped.
+struct EnergyRun {
+    Eigen::MatrixXd t;
     // The temperatures at the calls of the time-change callback: at the start,
-    // and at the start and the middle of each step.
+    // and at the start of each step or half.
     std::vector<Eigen::Vector3d> seen;
+    pycanha::solvers::SolverReport report;
+};
+
+EnergyRun run_energy_model(SolverType type, const Settings& settings) {
+    EnergyRun result;
+    const Model model = make_energy_model();
     model->python_extern_callback_transient_time_change =
-        [&seen, tmm = model.get()]() {
+        [&seen = result.seen, tmm = model.get()]() {
             seen.emplace_back(tmm->nodes().get_T(1), tmm->nodes().get_T(2),
                               tmm->nodes().get_T(3));
         };
-    CrankNicolson solver(model);
-    const Eigen::MatrixXd t = run(
-        solver, converged_settings(CapacityScheme::AVERAGE_RATE), 20.0, 10.0);
-    REQUIRE(solver.report().damped_steps == 2);
-    REQUIRE(seen.size() == 5);
-
-    const auto heat_in = [](const Eigen::Vector3d& temperatures, double time,
-                            double written) {
-        const double load = 30.0 + (2.0 * time) + written;
-        const double conducted = 250.0 - temperatures[1];
-        const double radiated =
-            0.05 * pycanha::STF_BOLTZ *
-            (std::pow(250.0, 4) - std::pow(temperatures[2], 4));
-        return load + conducted + radiated;
-    };
-    for (const int step : {0, 1}) {
-        const double start = 10.0 * step;
-        const double written = step == 0 ? 0.0 : 200.0;
-        const Eigen::Vector3d before = t.row(step).head<3>();
-        const Eigen::Vector3d after = t.row(step + 1).head<3>();
-        const Eigen::Vector3d middle =
-            seen.at((2 * pycanha::to_sizet(step)) + 2);
-        const double stored = capacities.dot(after - before);
-        const double entered = 5.0 * (heat_in(middle, start + 5.0, written) +
-                                      heat_in(after, start + 10.0, written));
-        REQUIRE(stored == Catch::Approx(entered).epsilon(1e-9));
+    std::unique_ptr<CrankNicolson> solver;
+    if (type == SolverType::CRANK_NICOLSON) {
+        solver = std::make_unique<CrankNicolson>(model);
+    } else {
+        solver = std::make_unique<JacobianPropagation>(model);
     }
+    solver->set_settings(settings);
+    solver->set_simulation_time(0.0, 30.0, 10.0, 10.0);
+    solver->initialize();
+    solver->solve();
+    result.t = solver->output_model().T().values();
+    result.report = solver->report();
+    return result;
+}
+
+// The loads and the heat from the boundary node [W].
+double heat_entering(const Eigen::Vector3d& t, double time, double written) {
+    const double load = 30.0 + (2.0 * time) + written;
+    const double conducted = 250.0 - t[1];
+    const double radiated =
+        0.05 * pycanha::STF_BOLTZ * (std::pow(250.0, 4) - std::pow(t[2], 4));
+    return load + conducted + radiated;
+}
+
+// The heat stored in a step minus the mean of what enters at its two ends, or
+// at the middle and the end of a damped one, from the temperatures [W].
+double energy_balance(const EnergyRun& run, int step) {
+    const double start = 10.0 * step;
+    const double written = step == 0 ? 0.0 : 200.0;
+    const Eigen::Vector3d before = run.t.row(step).head<3>();
+    const Eigen::Vector3d after = run.t.row(step + 1).head<3>();
+    const double first =
+        step < 2 ? heat_entering(run.seen.at((2 * pycanha::to_sizet(step)) + 2),
+                                 start + 5.0, written)
+                 : heat_entering(before, start, written);
+    const double last = heat_entering(after, start + 10.0, written);
+    return (energy_capacities().dot(after - before) / 10.0) -
+           (0.5 * (first + last));
+}
+
+Settings with_energy_balance(int max_iterations, double threshold) {
+    Settings settings;
+    settings.energy_balance = true;
+    settings.tolerance = 1e-10;
+    settings.max_iterations = max_iterations;
+    settings.zero_capacity_threshold = threshold;
+    return settings;
+}
+
+}  // namespace
+
+TEST_CASE("A damped step conserves the energy",
+          "[solver][transient][capacity][damping]") {
+    const EnergyRun run =
+        run_energy_model(SolverType::CRANK_NICOLSON,
+                         converged_settings(CapacityScheme::AVERAGE_RATE));
+    REQUIRE(run.report.converged());
+    REQUIRE(run.report.damped_steps == 2);
+    REQUIRE(run.seen.size() == 6);
+    // More than 100 W go through.
+    REQUIRE(std::abs(energy_balance(run, 0)) < 1e-7);
+    REQUIRE(std::abs(energy_balance(run, 1)) < 1e-7);
+}
+
+TEST_CASE("The report has the energy balance of every step",
+          "[solver][transient][capacity][damping][report]") {
+    const auto type =
+        GENERATE(SolverType::CRANK_NICOLSON, SolverType::JACOBIAN_PROPAGATION);
+    const int max_iterations = GENERATE(100, 1);
+    // Node 3 is under a threshold of 5 J/K: its heat is not in balance.
+    const double threshold = GENERATE(0.0, 5.0);
+    INFO(pycanha::solvers::to_string(type)
+         << ", " << max_iterations << " iterations, " << threshold);
+    const EnergyRun run =
+        run_energy_model(type, with_energy_balance(max_iterations, threshold));
+    const auto& balance = run.report.history.energy_balance;
+    REQUIRE(balance.size() == 3);
+    double largest = 0.0;
+    double error = 0.0;
+    for (const int step : {0, 1, 2}) {
+        const double value = balance.at(pycanha::to_sizet(step));
+        largest = std::max(largest, std::abs(value));
+        error = std::max(error, std::abs(value - energy_balance(run, step)));
+    }
+    REQUIRE(error < 1e-7);
+    REQUIRE(run.report.energy_balance == largest);
+    const bool closes = max_iterations > 1 && threshold == 0.0;
+    REQUIRE((closes ? largest < 1e-7 : largest > 0.1));
+}
+
+TEST_CASE("The energy balance is off unless asked for",
+          "[solver][transient][report]") {
+    Settings settings = with_energy_balance(100, 0.0);
+    const auto on = run_energy_model(SolverType::CRANK_NICOLSON, settings);
+    REQUIRE(on.report.to_string().contains("energy balance"));
+    settings.energy_balance.reset();
+    const auto off = run_energy_model(SolverType::CRANK_NICOLSON, settings);
+    REQUIRE(off.report.history.energy_balance.empty());
+    REQUIRE(off.report.energy_balance == 0.0);
+    REQUIRE_FALSE(off.report.to_string().contains("energy balance"));
+    // It only looks at the steps.
+    REQUIRE(on.t == off.t);
+}
+
+TEST_CASE("The report has the data of every step",
+          "[solver][transient][capacity][damping][report]") {
+    const auto type =
+        GENERATE(SolverType::CRANK_NICOLSON, SolverType::JACOBIAN_PROPAGATION);
+    INFO(pycanha::solvers::to_string(type));
+    Settings settings;
+    settings.max_iterations = 3;
+    const auto report = run_energy_model(type, settings).report;
+    const auto& history = report.history;
+    REQUIRE(history.time == std::vector<double>{10.0, 20.0, 30.0});
+    REQUIRE(history.damped == std::vector<std::uint8_t>{1, 1, 0});
+    REQUIRE(std::accumulate(history.iterations.begin(),
+                            history.iterations.end(), 0) == report.iterations);
+    REQUIRE(history.converged.size() == 3);
+    // Some steps converge and some do not.
+    REQUIRE((report.nonconverged_steps > 0 && report.nonconverged_steps < 3));
+    REQUIRE(std::ranges::count(history.converged, std::uint8_t{0}) ==
+            report.nonconverged_steps);
+}
+
+TEST_CASE("The report has the last change of every step",
+          "[solver][transient][capacity][damping][report]") {
+    Settings settings;
+    settings.max_iterations = 3;
+    const auto report =
+        run_energy_model(SolverType::CRANK_NICOLSON, settings).report;
+    const auto& history = report.history;
+    REQUIRE(history.max_dT.size() == 3);
+    std::vector<double> listed;
+    for (const std::size_t step : {0U, 1U, 2U}) {
+        if (history.converged.at(step) == 0) {
+            listed.push_back(history.max_dT.at(step));
+        } else {
+            REQUIRE(history.max_dT.at(step) < 1e-3);
+        }
+    }
+    REQUIRE(listed.size() == report.nonconverged.size());
+    REQUIRE(std::ranges::equal(listed, report.nonconverged, {}, {},
+                               &pycanha::solvers::NonConvergedStep::max_dT));
 }
 
 TEST_CASE("Every configuration damps the same steps",
@@ -871,6 +1022,8 @@ TEST_CASE("A half that does not converge does not stop the step",
     // The change of the first half: that of the second one is below the
     // tolerance.
     REQUIRE(report.nonconverged.front().max_dT > 1e-3);
+    REQUIRE(report.history.max_dT.front() ==
+            report.nonconverged.front().max_dT);
     REQUIRE(report.iterations > *settings.max_iterations);
     const double balance = std::pow(
         (5000.0 / (0.05 * pycanha::STF_BOLTZ)) + std::pow(250.0, 4), 0.25);

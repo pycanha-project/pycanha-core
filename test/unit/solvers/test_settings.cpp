@@ -149,6 +149,7 @@ Settings fully_set() {
     settings.zero_capacity_threshold = 0.1;
     settings.cn_oscillation_damping = false;
     settings.cn_oscillation_tolerance = 2.0;
+    settings.energy_balance = true;
     settings.pardiso.ordering = PardisoOrdering::MIN_DEGREE;
     settings.pardiso.level = PardisoLevel::ONE_LEVEL;
     settings.pardiso.iparm = std::map<int, int>{{3, 61}};
@@ -235,7 +236,7 @@ TEST_CASE("Transient defaults", "[solver][settings]") {
     REQUIRE(resolved.factorization == Factorization::CHOLESKY);
 }
 
-TEST_CASE("Zero-capacity and damping defaults", "[solver][settings]") {
+TEST_CASE("Zero-capacity, damping and balance defaults", "[solver][settings]") {
     const auto type =
         GENERATE(SolverType::CRANK_NICOLSON, SolverType::JACOBIAN_PROPAGATION);
     const ResolvedSettings resolved =
@@ -244,14 +245,15 @@ TEST_CASE("Zero-capacity and damping defaults", "[solver][settings]") {
     REQUIRE(resolved.zero_capacity_threshold == 0.0);
     REQUIRE(resolved.cn_oscillation_damping);
     REQUIRE(resolved.cn_oscillation_tolerance == 1.0);
+    REQUIRE_FALSE(resolved.energy_balance);
     REQUIRE(resolved.warnings.empty());
 }
 
-TEST_CASE("Zero-capacity and damping settings are live, for transients only",
+TEST_CASE("Zero-capacity, damping and balance settings are transient and live",
           "[solver][settings]") {
-    const std::string name =
-        GENERATE("zero_capacity_handling", "zero_capacity_threshold",
-                 "cn_oscillation_damping", "cn_oscillation_tolerance");
+    const std::string name = GENERATE(
+        "zero_capacity_handling", "zero_capacity_threshold",
+        "cn_oscillation_damping", "cn_oscillation_tolerance", "energy_balance");
     INFO(name);
     const solvers::SettingField& field = solvers::setting_field(name);
     REQUIRE(field.mutability == Mutability::LIVE);

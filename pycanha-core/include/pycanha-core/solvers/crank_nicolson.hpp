@@ -127,6 +127,12 @@ class CrankNicolson : public Solver {
     void store_heat_flux_at_n0();
     // K T + Q at the end of the step, from the equation the step solved.
     void store_heat_flux_at_end();
+    // At the end of a step or of a half of it: adds the heat stored since its
+    // start, and takes away half of what enters now.
+    void add_to_energy_balance();
+    // The loads and the heat from the boundary nodes at the temperatures now
+    // [W]. Writes the loads again in Q.
+    [[nodiscard]] double heat_entering();
     // One WARN when many steps after the first one were damped.
     void report_damped_steps(int damped);
     // The right-hand side of the step for capacity_scheme.
@@ -178,6 +184,8 @@ class CrankNicolson : public Solver {
     VectorXd _kt_q_n0;
     // K T + Q at the end of the last step; empty without damping.
     VectorXd _kt_q_end;
+    // Of the current step [W], see the setting energy_balance.
+    double _energy_balance = 0.0;
     // (A + 2C/dt) T, subtracted from the right-hand side when reuse_factors
     // solves for the change.
     VectorXd _a_times_t;

@@ -68,6 +68,7 @@ TEST_CASE("A converged steady state is reported", "[solver][report]") {
     REQUIRE(report.factorizations == solver.num_factorizations());
     REQUIRE((report.solves == report.iterations && report.steps == 0));
     REQUIRE((report.memory.total() > 0 && report.solve_time > 0.0));
+    REQUIRE(report.history.time.empty());
 }
 
 TEST_CASE("A linear steady state solves twice with one factorization",

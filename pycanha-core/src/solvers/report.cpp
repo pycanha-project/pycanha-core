@@ -177,6 +177,10 @@ std::string SolverReport::to_string() const {
              std::format("{:.3g} K (estimated: reuse_tolerance x max. dT)",
                          reuse_error));
     }
+    if (!history.energy_balance.empty()) {
+        line("energy balance",
+             std::format("{:.3g} W (largest of a time step)", energy_balance));
+    }
     if (min_relaxation < 1.0) {
         line("relaxation", std::format("smallest {:.3g}, last {:.3g}",
                                        min_relaxation, last_relaxation));
@@ -257,6 +261,7 @@ ReportDict SolverReport::to_dict() const {
         {"nonconverged.submodel", submodels},
         {"max_dT", max_dT},
         {"reuse_error", reuse_error},
+        {"energy_balance", energy_balance},
         {"min_relaxation", min_relaxation},
         {"last_relaxation", last_relaxation},
         {"factorizations", std::int64_t{factorizations}},

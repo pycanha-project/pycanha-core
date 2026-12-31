@@ -286,6 +286,7 @@ constexpr bool default_zero_capacity_handling = true;
 constexpr double default_zero_capacity_threshold = 0.0;
 constexpr bool default_cn_oscillation_damping = true;
 constexpr double default_cn_oscillation_tolerance = 1.0;
+constexpr bool default_energy_balance = false;
 constexpr bool default_verbose = false;
 constexpr Factorization default_factorization = Factorization::AUTO;
 constexpr EigenOrdering default_eigen_ordering = EigenOrdering::COLAMD;
@@ -663,7 +664,7 @@ using R = ResolvedSettings;
 
 // Resolution walks the table in order: a default or an applicability rule
 // may only read fields above it.
-constexpr std::size_t field_count = 28;
+constexpr std::size_t field_count = 29;
 constexpr std::array<FieldEntry, field_count> field_table{
     field<Path<&S::tolerance>, Path<&R::tolerance>,
           &constant<default_tolerance>, &positive>(
@@ -931,6 +932,29 @@ constexpr std::array<FieldEntry, field_count> field_table{
          .mutability = Mutability::LIVE,
          .solver_types = transient_types},
         &damps_oscillations, "only with cn_oscillation_damping = true"),
+    field<Path<&S::energy_balance>, Path<&R::energy_balance>,
+          &constant<default_energy_balance>, &any_value<bool>>(
+        {.name = "energy_balance",
+         .group = "",
+         .doc = "Record the energy balance of every time step [W] in "
+                "report().history.energy_balance, and the largest one in "
+                "report().energy_balance: the heat stored in the nodes minus "
+                "the loads and the heat that enters from the boundary nodes, "
+                "over the time step. It is close to zero in a step whose "
+                "iterations converged, and shows one that max_iterations "
+                "stopped. It does not see an oscillation, the error of a long "
+                "time step, or how the heat is shared between the nodes, "
+                "because what two diffusive nodes exchange cancels. What it "
+                "also shows, and is no error of the iterations: the heat of "
+                "the nodes under a zero_capacity_threshold above 0, a node "
+                "without capacity out of balance at the start of a step that "
+                "is not damped (a write smaller than "
+                "cn_oscillation_tolerance, or any without damping), and a "
+                "capacity that changes within the step (none with "
+                "capacity_scheme = AVERAGE_CAPACITY when it is linear in the "
+                "temperature). Default: false.",
+         .mutability = Mutability::LIVE,
+         .solver_types = transient_types}),
     field<Path<&S::pardiso, &PardisoSettings::ordering>,
           Path<&R::pardiso, &ResolvedPardiso::ordering>,
           &default_pardiso_ordering, &any_value<PardisoOrdering>>(

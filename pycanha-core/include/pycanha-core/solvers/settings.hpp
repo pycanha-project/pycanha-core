@@ -259,6 +259,7 @@ struct Settings {
     std::optional<double> zero_capacity_threshold;
     std::optional<bool> cn_oscillation_damping;
     std::optional<double> cn_oscillation_tolerance;
+    std::optional<bool> energy_balance;
     PardisoSettings pardiso;
     EigenSettings eigen;
     AccelerateSettings accelerate;
@@ -369,6 +370,7 @@ struct ResolvedSettings {
     double zero_capacity_threshold = 0.0;
     bool cn_oscillation_damping = true;
     double cn_oscillation_tolerance = 1.0;
+    bool energy_balance = false;
     ResolvedPardiso pardiso;
     ResolvedEigen eigen;
     ResolvedAccelerate accelerate;

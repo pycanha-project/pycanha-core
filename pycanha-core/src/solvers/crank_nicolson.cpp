@@ -220,16 +220,25 @@ void append_or_replace_sparse_sample(SparseTimeSeries& series, double time,
     series.push_back(time, std::move(matrix));
 }
 
-// Calls visit(row, column) for every coupling that is not zero.
+// Calls visit(row, column, value) for every coupling that is not zero.
 template <typename Visit>
 void for_each_coupling(const SpMatRow& couplings, const Visit& visit) {
     for (Index row = 0; row < couplings.outerSize(); ++row) {
         for (SpMatRow::InnerIterator it(couplings, row); it; ++it) {
             if (it.value() != 0.0) {
-                visit(row, it.col());
+                visit(row, it.col(), it.value());
             }
         }
     }
+}
+
+void reserve(StepHistory& history, std::size_t steps, bool energy_balance) {
+    history.time.reserve(steps);
+    history.iterations.reserve(steps);
+    history.max_dT.reserve(steps);
+    history.converged.reserve(steps);
+    history.damped.reserve(steps);
+    history.energy_balance.reserve(energy_balance ? steps : 0);
 }
 
 }  // namespace
@@ -514,6 +523,8 @@ void CrankNicolson::solve() {
     SPDLOG_LOGGER_INFO(get_logger(), "{} solving...", name());
 
     const FormulaExecutionGuard formula_execution(*this);
+    reserve(_report.history, to_sizet(num_time_steps),
+            _resolved.energy_balance);
     begin_retracer();
     begin_relaxation();
 
@@ -542,15 +553,26 @@ void CrankNicolson::solve() {
             if (!converged) {
                 middle_change = dTd;
             }
+            if (_resolved.energy_balance) {
+                add_to_energy_balance();
+            }
             store_start();
         }
         const bool end_converged = iterate_until(end, iterations);
         if (end_converged && !converged) {
             // The report lists the change of the half that did not converge.
             dTd = middle_change;
+            max_dT = dTd.cwiseAbs().maxCoeff();
         }
         converged = converged && end_converged;
         record_step_iterations(time_iter, time, iterations, converged);
+        _report.history.damped.push_back(static_cast<std::uint8_t>(damped));
+        if (_resolved.energy_balance) {
+            add_to_energy_balance();
+            _report.history.energy_balance.push_back(_energy_balance);
+            _report.energy_balance =
+                std::max(_report.energy_balance, std::abs(_energy_balance));
+        }
         if (_resolved.cn_oscillation_damping) {
             store_heat_flux_at_end();
         }
@@ -633,6 +655,11 @@ bool CrankNicolson::begin_step() {
     build_heat_flux();
     store_heat_flux_at_n0();
     const bool damped = damping && starts_with_jump();
+    if (_resolved.energy_balance) {
+        // Half of what enters at the start of a plain step: the exchange
+        // between the nodes cancels in the sum.
+        _energy_balance = damped ? 0.0 : -0.5 * _kt_q_n0.sum();
+    }
     if (damped) {
         _kt_q_n0.setZero();
     } else {
@@ -777,6 +804,29 @@ void CrankNicolson::store_heat_flux_at_end() {
     }
 }
 
+void CrankNicolson::add_to_energy_balance() {
+    PYCANHA_PROFILE_SCOPE("Energy balance");
+    const double stored = 0.5 * (_capacities + _capacities_n0).dot(Td - _t_n0) /
+                          _resolved.time_step;
+    _energy_balance += stored - (0.5 * heat_entering());
+}
+
+double CrankNicolson::heat_entering() {
+    sum_loads();
+    double heat = Q.head(nd).sum();
+    for_each_coupling(KLdb,
+                      [this, &heat](Index node, Index boundary, double value) {
+                          heat += value * (Tb[boundary] - Td[node]);
+                      });
+    for_each_coupling(
+        KRdb, [this, &heat](Index node, Index boundary, double value) {
+            const double squared = Td[node] * Td[node];
+            heat += value *
+                    (_t4_boundary[boundary] - (STF_BOLTZ * squared * squared));
+        });
+    return heat;
+}
+
 void CrankNicolson::report_damped_steps(int damped) {
     // Up to a share of 10 % the error the damped steps add stays small.
     constexpr int least = 10;
@@ -832,19 +882,21 @@ void CrankNicolson::check_isolated_nodes() const {
         }
         return node;
     };
-    const auto join = [&parent, &group_of](Index row, Index column) {
+    const auto join = [&parent, &group_of](Index row, Index column,
+                                           double /*value*/) {
         parent[to_sizet(group_of(row))] = group_of(column);
     };
     for_each_coupling(KLdd, join);
     for_each_coupling(KRdd, join);
     // A capacity or a boundary node holds the whole group.
     std::vector<bool> held(to_sizet(nd), false);
-    const auto hold = [&held, &group_of](Index row, Index /*column*/) {
+    const auto hold = [&held, &group_of](Index row, Index /*column*/,
+                                         double /*value*/) {
         held[to_sizet(group_of(row))] = true;
     };
     for (Index node = 0; node < nd; ++node) {
         if (_capacity_diagonal[node] > 0.0) {
-            hold(node, node);
+            held[to_sizet(group_of(node))] = true;
         }
     }
     for_each_coupling(KLdb, hold);
