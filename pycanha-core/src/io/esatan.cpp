@@ -140,6 +140,26 @@ std::vector<T> read_box(const Dataset& dataset, const H5::DataType& type,
     return out;
 }
 
+// Calls `visit` with the first dump and row, and the number of dumps and rows,
+// of each piece that the dataset is compressed in, so that none is read twice.
+// One that is not divided is read by dumps.
+template <typename Visit>
+void for_each_piece(const Dataset& dataset, const Visit& visit) {
+    const Extent& dims = dataset.dims;
+    const H5::DSetCreatPropList layout = dataset.data.getCreatePlist();
+    Extent size{1, dims[1], dims[2]};
+    if (layout.getLayout() == H5D_CHUNKED) {
+        layout.getChunk(static_cast<int>(size.size()), size.data());
+    }
+    for (hsize_t dump = 0; dump < dims[0]; dump += size[0]) {
+        for (hsize_t row = 0; row < dims[1]; row += size[1]) {
+            visit(std::array{dump, row},
+                  std::array{std::min(size[0], dims[0] - dump),
+                             std::min(size[1], dims[1] - row)});
+        }
+    }
+}
+
 // Texts of one width, without the padding.
 std::vector<std::string> read_texts(const Dataset& dataset,
                                     const H5::DataType& type,
@@ -261,25 +281,37 @@ struct FileNodes {
     }
 };
 
-// The type of each node in the first dump: 'X' is inactive, 'B' boundary, and
-// the others are diffusive.
-std::vector<char> read_node_types(const Groups& file, std::size_t rows) {
+// The type of the nodes in each dump: 'X' is inactive, 'B' boundary, and the
+// others are diffusive.
+struct NodeTypes {
+    Dataset texts;
+    std::size_t column = 0;
+
+    // The types of a box of dumps and rows.
+    [[nodiscard]] std::vector<char> read(
+        const std::array<hsize_t, 2>& first,
+        const std::array<hsize_t, 2>& count) const {
+        const H5::StrType text = texts.data.getStrType();
+        const auto characters = read_box<char>(
+            texts, text, {first[0], first[1], column}, {count[0], count[1], 1});
+        std::vector<char> types(count[0] * count[1]);
+        for (std::size_t entry = 0; entry < types.size(); ++entry) {
+            types[entry] = characters[entry * text.getSize()];
+        }
+        return types;
+    }
+};
+
+NodeTypes open_node_types(const Groups& file, std::size_t rows) {
     constexpr std::array<std::string_view, 2> usual{"Type", "Label"};
-    const Dataset texts = open_dumps(file, "thermalNodesStringData", rows);
+    Dataset texts = open_dumps(file, "thermalNodesStringData", rows);
     const auto column = find_column(
         read_column_names(file, "thermalNodesStringAttributes", usual), "Type",
         texts.dims[2]);
     if (!column.has_value()) {
         throw std::runtime_error("the types of the nodes are missing");
     }
-    const H5::StrType type = texts.data.getStrType();
-    const auto characters =
-        read_box<char>(texts, type, {0, 0, *column}, {1, rows, 1});
-    std::vector<char> types(rows);
-    for (std::size_t row = 0; row < rows; ++row) {
-        types[row] = characters[row * type.getSize()];
-    }
-    return types;
+    return {.texts = std::move(texts), .column = *column};
 }
 
 FileNodes read_nodes(const Groups& file) {
@@ -288,7 +320,8 @@ FileNodes read_nodes(const Groups& file) {
     // The number of each node and its model.
     const auto labels =
         read_box<int>(table, H5::PredType::NATIVE_INT, {0, 0}, {rows, 2});
-    const std::vector<char> types = read_node_types(file, rows);
+    const std::vector<char> types =
+        open_node_types(file, rows).read({0, 0}, {1, rows});
     const std::vector<std::string> models = read_model_names(file);
     std::vector<std::optional<std::size_t>> submodel_of(models.size());
     std::unordered_set<NodeKey> keys;
@@ -527,26 +560,14 @@ FileNetwork read_network(const Groups& file) {
             .gr = std::move(gr)};
 }
 
-// The size of the pieces that a file is compressed in; one that is not divided
-// is read by dumps.
-Extent chunk_size(const Dataset& dataset) {
-    const H5::DSetCreatPropList layout = dataset.data.getCreatePlist();
-    Extent chunk{1, dataset.dims[1], dataset.dims[2]};
-    if (layout.getLayout() == H5D_CHUNKED) {
-        layout.getChunk(static_cast<int>(chunk.size()), chunk.data());
-    }
-    return chunk;
-}
-
 // A column of the file and the matrix (dump, active node) where it goes.
 using SeriesTarget = std::pair<std::size_t, DenseTimeSeries::MatrixType*>;
 
-// Fills the matrices, sized before, in one pass over the file. Each compressed
-// piece has every quantity, so it is read only once.
+// Fills the matrices, sized before, in one pass over the file, since each piece
+// has every quantity.
 void read_series(const NodeValues& values, const FileNodes& nodes,
                  const std::vector<SeriesTarget>& targets) {
-    const Extent& dims = values.data.dims;
-    const Extent chunk = chunk_size(values.data);
+    const hsize_t width = values.data.dims[2];
     std::vector<double> box;
     // Stores one dump of the box, whose values start at `start`.
     const auto store = [&](hsize_t dump, hsize_t first_row, hsize_t rows,
@@ -559,20 +580,46 @@ void read_series(const NodeValues& values, const FileNodes& nodes,
                         box[start + column];
                 }
             }
-            start += dims[2];
+            start += width;
         }
     };
-    for (hsize_t dump = 0; dump < dims[0]; dump += chunk[0]) {
-        for (hsize_t row = 0; row < dims[1]; row += chunk[1]) {
-            const Extent count{std::min(chunk[0], dims[0] - dump),
-                               std::min(chunk[1], dims[1] - row), dims[2]};
-            read_box(values.data, H5::PredType::NATIVE_DOUBLE, {dump, row, 0},
-                     count, box);
-            for (hsize_t step = 0; step < count[0]; ++step) {
-                store(dump + step, row, count[1], step * count[1] * dims[2]);
+    for_each_piece(values.data, [&](const auto& first, const auto& count) {
+        read_box(values.data, H5::PredType::NATIVE_DOUBLE,
+                 {first[0], first[1], 0}, {count[0], count[1], width}, box);
+        for (hsize_t step = 0; step < count[0]; ++step) {
+            store(first[0] + step, first[1], count[1], step * count[1] * width);
+        }
+    });
+}
+
+// The label of the node of a row, active or not.
+std::string read_node_label(const Groups& file, hsize_t row) {
+    const auto label =
+        read_box<int>(open_table(file, "thermalNodes"),
+                      H5::PredType::NATIVE_INT, {row, 0}, {1, 2});
+    const std::vector<std::string> models = read_model_names(file);
+    const std::string& model = models[model_position(label[1], models)];
+    const std::string prefix =
+        model.empty()
+            ? ""
+            : SubmodelRegistry::normalize(model).value_or(model) + ":";
+    return prefix + std::to_string(label[0]);
+}
+
+// Raises if a node is inactive in some dumps and active in others: its column
+// would have values that mean nothing, or it would not have one.
+void check_inactive_nodes(const Groups& file, const FileNodes& nodes) {
+    const NodeTypes types = open_node_types(file, nodes.active_of_row.size());
+    for_each_piece(types.texts, [&](const auto& first, const auto& count) {
+        const std::vector<char> piece = types.read(first, count);
+        for (std::size_t entry = 0; entry < piece.size(); ++entry) {
+            const hsize_t row = first[1] + (entry % count[1]);
+            if ((piece[entry] == 'X') != (nodes.active_of_row[row] < 0)) {
+                throw std::runtime_error("node " + read_node_label(file, row) +
+                                         " is inactive only in some dumps");
             }
         }
-    }
+    });
 }
 
 // Gives `store` the names of the user constants of one type and the dataset of
@@ -624,6 +671,7 @@ struct FileResults {
 FileResults read_results(const Groups& file,
                          const std::vector<DataModelAttribute>& attributes) {
     FileNodes nodes = read_nodes(file);
+    check_inactive_nodes(file, nodes);
     NodeValues values = open_node_values(file, nodes.active_of_row.size());
     const Eigen::Map<const Eigen::VectorXd> times(values.times.data(),
                                                   to_idx(values.times.size()));

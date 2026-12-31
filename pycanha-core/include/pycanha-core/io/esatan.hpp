@@ -2,7 +2,7 @@
 /**
  * Both readers find the node quantities by their names in the file, take the
  * temperatures to kelvin with the offset that the file gives (TAbs), and leave
- * out the nodes that are inactive in the first dump, with their conductors.
+ * out the inactive nodes, with their conductors.
  *
  * The main model of the file is ROOT. A submodel keeps its name in lower case,
  * and one inside another has both names: BOX:INNER is "box__inner". A submodel
@@ -36,6 +36,9 @@ class ThermalMathematicalModel;
  * The columns have the submodel ids of the network of @p thermal_data, where
  * a submodel that is only in the file is added, empty. Without a network, the
  * ids follow the order of the file.
+ *
+ * A node that is inactive only in some dumps raises std::runtime_error with its
+ * label. One that changes between diffusive and boundary does not.
  *
  * @return The node number of each column. DataModel::node_submodels() has the
  * submodels.

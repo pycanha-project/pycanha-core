@@ -75,6 +75,9 @@ using Conductor = std::tuple<int, int, double>;
 struct Tmd {
     Texts models{"MAIN"};
     std::vector<Node> nodes{{1, 1, 'D'}, {2, 1, 'D'}, {99, 1, 'B'}};
+    // The types of the nodes in each dump after the first one, "DDB" for these.
+    // Without them, they do not change.
+    Texts later_types;
     Texts columns{temperature, capacitance, internal_load};
     std::vector<double> times{0.0};
     // By dump, node and column.
@@ -129,8 +132,8 @@ H5::StrType text_type(std::size_t width) {
 }
 
 void write_texts(H5::Group& group, const std::string& name, const Texts& texts,
-                 const Extent& dims) {
-    write(group, name, text_type(32), dims, padded(texts, 32));
+                 const Extent& dims, const Extent& chunk = {}) {
+    write(group, name, text_type(32), dims, padded(texts, 32), chunk);
 }
 
 void write_conductors(H5::Group& analysis, H5::Group& dumps,
@@ -192,27 +195,32 @@ void write_file(const std::filesystem::path& path, const Tmd& tmd) {
     write_table(analysis, "models", "modelPath", tmd.models, "parentId",
                 std::vector<int>(tmd.models.size(), 0));
     std::vector<int> labels;
-    Texts texts;
+    std::string first_types;
     for (const auto& [number, model, type] : tmd.nodes) {
         labels.insert(labels.end(), {number, model});
-        texts.insert(texts.end(), {"a label", std::string(1, type)});
+        first_types += type;
     }
-    Texts texts_of_dumps;
+    Texts texts;
     for (hsize_t dump = 0; dump < num_dumps; ++dump) {
-        texts_of_dumps.insert(texts_of_dumps.end(), texts.begin(), texts.end());
+        const bool later = dump > 0 && !tmd.later_types.empty();
+        for (const char type :
+             later ? tmd.later_types.at(dump - 1) : first_types) {
+            texts.insert(texts.end(), {"a label", std::string(1, type)});
+        }
     }
+    const hsize_t chunk_dumps = std::min(tmd.chunk[0], num_dumps);
+    const hsize_t chunk_nodes = std::min(tmd.chunk[1], num_nodes);
     write(analysis, "thermalNodes", H5::PredType::NATIVE_INT, {num_nodes, 2},
           labels);
     write_texts(analysis, "thermalNodesStringAttributes", {"Label", "Type"},
                 {2});
-    write_texts(dumps, "thermalNodesStringData", texts_of_dumps,
-                {num_dumps, num_nodes, 2});
+    write_texts(dumps, "thermalNodesStringData", texts,
+                {num_dumps, num_nodes, 2}, {chunk_dumps, chunk_nodes, 2});
     write_texts(analysis, "thermalNodesRealAttributes", tmd.columns,
                 {tmd.columns.size()});
     write(dumps, "thermalNodesRealData", H5::PredType::NATIVE_DOUBLE,
           {num_dumps, num_nodes, tmd.columns.size()}, tmd.values,
-          {std::min(tmd.chunk[0], num_dumps), std::min(tmd.chunk[1], num_nodes),
-           tmd.columns.size()});
+          {chunk_dumps, chunk_nodes, tmd.columns.size()});
     write(dumps, "times", H5::PredType::NATIVE_DOUBLE, {num_dumps}, tmd.times);
     write_conductors(analysis, dumps, "GL", tmd.gl, num_dumps);
     write_conductors(analysis, dumps, "GR", tmd.gr, num_dumps);
@@ -291,6 +299,20 @@ Tmd with_submodels() {
     // Not in the order of the nodes.
     tmd.gl = {{1, 3, 0.1}, {4, 5, 0.4}, {3, 4, 0.3}, {1, 3, 0.2}, {1, 6, 9.0}};
     tmd.gr = {{5, 2, 0.05}};
+    return tmd;
+}
+
+// with_submodels() with two dumps more, where its nodes have those types. The
+// pieces do not fill the file.
+Tmd with_later_types(const Texts& later_types) {
+    Tmd tmd = with_submodels();
+    tmd.times = {0.0, 60.0, 120.0};
+    tmd.later_types = later_types;
+    const std::vector<double> first = tmd.values;
+    for (std::size_t dump = 0; dump < later_types.size(); ++dump) {
+        tmd.values.insert(tmd.values.end(), first.begin(), first.end());
+    }
+    tmd.chunk = {2, 4};
     return tmd;
 }
 
@@ -633,6 +655,44 @@ TEST_CASE("read_tmd_transient reads every dump by pieces of any size",
                     Catch::Approx(value + 273.15));
         }
     }
+}
+
+TEST_CASE("read_tmd_transient raises for a node inactive only in some dumps",
+          "[tmm][esatan][thermaldata][submodels]") {
+    Tmd tmd;
+    std::string label;
+    SECTION("a node of the main model, in the second dump") {
+        tmd = with_later_types({"XBDDDX", "DBDDDX"});
+        label = "1";
+    }
+    SECTION("a node of a submodel, in the last dump") {
+        tmd = with_later_types({"DBDDDX", "DBDDXX"});
+        label = "box__inner:1";
+    }
+    SECTION("a node that is inactive in the first dump") {
+        tmd = with_later_types({"DBDDDB", "DBDDDB"});
+        label = "empty:7";
+    }
+    const TemporaryFile file("some_dumps", tmd);
+    ThermalData data;
+    REQUIRE_THROWS_MATCHES(
+        pycanha::read_tmd_transient(file.path(), data, "run"),
+        std::runtime_error,
+        MessageMatches(ContainsSubstring("'" + file.path() + "': node " +
+                                         label +
+                                         " is inactive only in some dumps")));
+    REQUIRE_FALSE(data.models().has_model("run"));
+    // The network is the one of the first dump.
+    REQUIRE(read(file)->nodes().get_num_nodes() == 5);
+}
+
+TEST_CASE("read_tmd_transient reads nodes that become boundary or diffusive",
+          "[tmm][esatan][thermaldata]") {
+    const TemporaryFile file("new_types",
+                             with_later_types({"BDDDDX", "DBDBDX"}));
+    ThermalData data;
+    REQUIRE(pycanha::read_tmd_transient(file.path(), data, "run") ==
+            std::vector<Index>{1, 99, 1, 2, 1});
 }
 
 TEST_CASE("read_tmd_transient finds the quantities by name",
