@@ -130,6 +130,27 @@ TEST_CASE("geometry submodels: the network of the same plates in the root",
             plain_couplings.get_coupling_value(1003, 2003));
 }
 
+TEST_CASE("geometry submodels: a face without a node has none in a submodel",
+          "[submodels][conduction][gmm]") {
+    // Numbers from -1 on: the first face of each side has no node.
+    ThermalModel model("plate");
+    const SubmodelId ctr = model.submodels().add("ctr");
+    ThermalMesh mesh = shell(NO_NODE, 101);
+    mesh.set_node1_submodel(ctr);
+    mesh.set_node2_numbers({101, 102, NO_NODE, 104, 105, 106});
+    mesh.set_node2_submodel(ctr);
+    add_plate(model, "plate", std::move(mesh), 0.0);
+
+    REQUIRE(model.build_tmm_from_gmm().nodes_created == 10U);
+    REQUIRE(model.tmm().nodes().is_node(4, ctr));
+    REQUIRE_FALSE(model.tmm().nodes().is_node(NO_NODE, ctr));
+    const auto [numbers, submodels] = model.gmm().mesh().node_numbers_sm();
+    REQUIRE(std::pair{numbers[0], submodels[0]} ==
+            std::pair{NO_NODE, ROOT_SUBMODEL});
+    REQUIRE(std::pair{numbers[5], submodels[5]} ==
+            std::pair{NO_NODE, ROOT_SUBMODEL});
+}
+
 TEST_CASE("geometry submodels: a rebuild after a rename is in place",
           "[submodels][conduction][gmm]") {
     Sides ids;
@@ -311,11 +332,12 @@ TEST_CASE("geometry submodels: a refused flatten changes nothing",
           "[submodels][gmm][flatten]") {
     Sides ids;
     const auto model = plates_in_submodels(ids);
-    static_cast<void>(model->build_tmm_from_gmm());
-    // ctr:1 on node 101 of the root; then plm without an offset.
+    // ctr:1 on node 101 of the root, with no network yet; then plm without an
+    // offset.
     REQUIRE_THROWS_AS(model->flatten(std::vector{ids.side_1, ids.side_2},
                                      std::vector<NodeNum>{100, 600}),
                       std::invalid_argument);
+    static_cast<void>(model->build_tmm_from_gmm());
     REQUIRE_THROWS_AS(
         model->flatten(std::vector{ids.side_1}, std::vector<NodeNum>{500}),
         std::invalid_argument);
