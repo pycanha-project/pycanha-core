@@ -31,7 +31,6 @@
 #include "pycanha-core/tmm/submodels.hpp"
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
 #include "pycanha-core/utils/logger.hpp"
-#include "pycanha-core/utils/profiling.hpp"
 
 namespace pycanha::solvers::sensitivity {
 
@@ -365,106 +364,70 @@ void JacobianPropagation::solve_jacobian_step() {
     }
 }
 
-void JacobianPropagation::solve() {
-    // Throws first when the solver is not initialised.
-    restart_solve();
-    check_formulas_unchanged({});
-    const auto start = Clock::now();
-    begin_solve_report();
-    refresh_live_settings();
-    _network->apply_live_settings(_resolved);
-    _network->begin_solve();
-    SPDLOG_LOGGER_INFO(get_logger(), "{} solving...", name());
+bool JacobianPropagation::begin_step() {
+    _damped = CrankNicolson::begin_step();
+    if (_damped) {
+        return true;
+    }
+    // Not those of the end of the last step: a callback may have written the
+    // loads, the couplings or the boundary temperatures since.
+    build_mk();
+    build_mq();
 
-    const FormulaExecutionGuard formula_execution(*this);
+    // (K + 2C/dt) Mt, with K = -A: the network holds A + 2C/dt.
+    _network->multiply(_mt, _mb);
+    _mb = (2.0 * (_capacity_diagonal.asDiagonal() * _mt)) - _mb;
+    _mb += _m_k + _m_q;
+    return false;
+}
 
-    auto& jacobian =
-        output_model().get_matrix_attribute(DataModelAttribute::JAC);
-    jacobian =
-        DenseMatrixTimeSeries(nd, to_idx(_derivative_parameter_names.size()));
-    jacobian.reserve(to_sizet(num_outputs));
-    _mt.setZero();
-    _mb.setZero();
+bool JacobianPropagation::iterate_until(double end, int& iterations) {
+    const bool converged = CrankNicolson::iterate_until(end, iterations);
 
-    callback_transient_time_change();
-    check_formulas_unchanged("time change");
-    callback_solver_loop();
-    check_formulas_unchanged("solver loop");
-    report_zero_capacity_nodes();
-    outputs_first_last();
-    save_jacobian_data();
-
-    for (time_iter = 0; time_iter < num_time_steps; ++time_iter) {
-        callback_solver_loop();
-        check_formulas_unchanged("solver loop");
-        begin_step();
-
-        // Not those of the end of the last step: a callback may have written
-        // the loads, the couplings or the boundary temperatures since.
-        build_mk();
-        build_mq();
-
-        // (K + 2C/dt) Mt, with K = -A: the network holds A + 2C/dt.
-        _network->multiply(_mt, _mb);
-        _mb = (2.0 * (_capacity_diagonal.asDiagonal() * _mt)) - _mb;
-        _mb += _m_k + _m_q;
-
-        time += _resolved.time_step;
-        tmm.time = time;
-        callback_transient_time_change();
-        check_formulas_unchanged("time change");
-
-        int iterations = 0;
-        bool converged = false;
-        for (solver_iter = 0; solver_iter < _resolved.max_iterations;
-             ++solver_iter) {
-            iterations = solver_iter + 1;
-            callback_solver_loop();
-            check_formulas_unchanged("solver loop");
-            build_conductance_matrix();
-            build_heat_flux();
-            solve_step();
-
-            converged = temperature_convergence_check();
-
-            {
-                PYCANHA_PROFILE_SCOPE("Write Td in TMM");
-                Td = Td_solver;
-            }
-
-            if (converged) {
-                break;
-            }
-        }
-        record_step_iterations(time_iter, time, iterations, converged);
-        _inside_step = false;
-
-        // The rows of the zero-capacity nodes read of the start of the step
-        // only the heat they stored, C/dt Mt.
+    // A half of a damped step, and a zero-capacity node in any step, read of
+    // the start only the heat stored: 2C/dt Mt, or C/dt Mt in those nodes.
+    if (_damped) {
+        _mb = _capacity_diagonal.asDiagonal() * _mt;
+    } else {
         for (Index column = 0; column < _mb.cols(); ++column) {
             for (const Index node : _zero_capacity_nodes) {
                 _mb(node, column) =
                     _capacity_diagonal[node] * _mt(node, column);
             }
         }
-        build_mc();
-        build_mk();
-        build_mq();
-
-        _mb += _m_c + _m_k + _m_q;
-        solve_jacobian_step();
-
-        callback_transient_after_timestep();
-        check_formulas_unchanged("after time step");
-        outputs();
-        if (((time_iter + 1) % wait_n_dtimes) == 0) {
-            save_jacobian_data();
-        }
     }
+    build_mc();
+    build_mk();
+    build_mq();
 
-    outputs_first_last();
+    _mb += _m_c + _m_k + _m_q;
+    solve_jacobian_step();
+    return converged;
+}
+
+void JacobianPropagation::solve() {
+    // Otherwise CrankNicolson::solve() throws, and the last results stay.
+    if (is_initialized()) {
+        auto& jacobian =
+            output_model().get_matrix_attribute(DataModelAttribute::JAC);
+        jacobian = DenseMatrixTimeSeries(
+            nd, to_idx(_derivative_parameter_names.size()));
+        jacobian.reserve(to_sizet(num_outputs));
+        _mt.setZero();
+    }
+    CrankNicolson::solve();
+}
+
+void JacobianPropagation::outputs() {
+    CrankNicolson::outputs();
+    if (((time_iter + 1) % wait_n_dtimes) == 0) {
+        save_jacobian_data();
+    }
+}
+
+void JacobianPropagation::outputs_first_last() {
+    CrankNicolson::outputs_first_last();
     save_jacobian_data();
-    finish_solve_report(start);
 }
 
 void JacobianPropagation::save_jacobian_data() {

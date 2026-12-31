@@ -277,7 +277,6 @@ std::string_view iparm_indices(const std::map<int, int>& value) {
 constexpr double default_tolerance = 1e-3;
 constexpr int default_max_iterations = 10;
 constexpr double default_relaxation = 1.0;
-constexpr RelaxationMode default_relaxation_mode = RelaxationMode::ADAPTIVE;
 constexpr bool default_reuse_factors = false;
 constexpr bool default_fixed_couplings = false;
 constexpr int default_threads = 0;
@@ -298,6 +297,15 @@ std::remove_cvref_t<decltype(Value)> constant(
     const Settings& /*settings*/, const ResolvedSettings& /*resolved*/,
     const ResolveContext& /*context*/) {
     return Value;
+}
+
+// The plain iteration, with relaxation = 1, where relaxation does not apply.
+RelaxationMode default_relaxation_mode(const Settings& /*settings*/,
+                                       const ResolvedSettings& /*resolved*/,
+                                       const ResolveContext& context) {
+    return context.solver_type == SolverType::JACOBIAN_PROPAGATION
+               ? RelaxationMode::FIXED
+               : RelaxationMode::ADAPTIVE;
 }
 
 // Dense when backend = LAPACK asks for it, sparse otherwise.
@@ -694,7 +702,7 @@ constexpr std::array<FieldEntry, field_count> field_table{
          .mutability = Mutability::LIVE,
          .solver_types = relaxation_types}),
     field<Path<&S::relaxation_mode>, Path<&R::relaxation_mode>,
-          &constant<default_relaxation_mode>, &any_value<RelaxationMode>>(
+          &default_relaxation_mode, &any_value<RelaxationMode>>(
         {.name = "relaxation_mode",
          .group = "",
          .doc = "FIXED: every iteration uses relaxation. ADAPTIVE: the first "

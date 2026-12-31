@@ -319,7 +319,7 @@ void CrankNicolson::prepare(bool log_warnings) {
     _capacity_diagonal = VectorXd::Zero(nd);
     _radiation_linear_term = VectorXd::Zero(nd);
     _kt_q_n0 = VectorXd::Zero(nd);
-    _kt_q_end = VectorXd::Zero(damps_oscillations() ? nd : 0);
+    _kt_q_end = VectorXd::Zero(_resolved.cn_oscillation_damping ? nd : 0);
     _a_times_t = VectorXd::Zero(nd);
     _ones_domain = VectorXd::Ones(nd);
     _ones_boundary = VectorXd::Ones(nb);
@@ -505,6 +505,7 @@ void CrankNicolson::restart_solve() {
 void CrankNicolson::solve() {
     // Throws first when the solver is not initialised.
     restart_solve();
+    check_formulas_unchanged({});
     const auto start = Clock::now();
     begin_solve_report();
     refresh_live_settings();
@@ -517,13 +518,16 @@ void CrankNicolson::solve() {
     begin_relaxation();
 
     callback_transient_time_change();
+    check_formulas_unchanged("time change");
     callback_solver_loop();
+    check_formulas_unchanged("solver loop");
     report_zero_capacity_nodes();
     outputs_first_last();
 
     int damped_later = 0;
     for (time_iter = 0; time_iter < num_time_steps; ++time_iter) {
         callback_solver_loop();
+        check_formulas_unchanged("solver loop");
         const bool damped = begin_step();
         const double end = time + _resolved.time_step;
 
@@ -547,12 +551,13 @@ void CrankNicolson::solve() {
         }
         converged = converged && end_converged;
         record_step_iterations(time_iter, time, iterations, converged);
-        if (damps_oscillations()) {
+        if (_resolved.cn_oscillation_damping) {
             store_heat_flux_at_end();
         }
         _inside_step = false;
 
         callback_transient_after_timestep();
+        check_formulas_unchanged("after time step");
         outputs();
     }
 
@@ -617,15 +622,9 @@ void CrankNicolson::report_zero_capacity_nodes() {
                        name(), count, nd, threshold, percent);
 }
 
-bool CrankNicolson::damps_oscillations() const noexcept {
-    // TODO(solvers): JacobianPropagation does plain steps only.
-    return _resolved.cn_oscillation_damping &&
-           solver_type() == SolverType::CRANK_NICOLSON;
-}
-
 bool CrankNicolson::begin_step() {
     find_zero_capacity_nodes();
-    const bool damping = damps_oscillations();
+    const bool damping = _resolved.cn_oscillation_damping;
     if (damping) {
         // Kept from the last step: build_capacities() writes the others.
         _capacities_n0.swap(_capacities);
@@ -686,12 +685,14 @@ bool CrankNicolson::iterate_until(double end, int& iterations) {
     time = end;
     tmm.time = time;
     callback_transient_time_change();
+    check_formulas_unchanged("time change");
 
     begin_relaxation_loop();
     for (solver_iter = 0; solver_iter < _resolved.max_iterations;
          ++solver_iter) {
         ++iterations;
         callback_solver_loop();
+        check_formulas_unchanged("solver loop");
         build_conductance_matrix();
         build_heat_flux();
         solve_step();

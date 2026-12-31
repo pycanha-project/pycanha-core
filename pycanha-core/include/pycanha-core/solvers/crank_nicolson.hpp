@@ -91,22 +91,25 @@ class CrankNicolson : public Solver {
     // Bytes of the output model the settings ask for.
     [[nodiscard]] std::int64_t output_bytes() const;
     void save_output_data();
-    void outputs();
-    void outputs_first_last();
+    virtual void outputs();
+    virtual void outputs_first_last();
     // Throws std::invalid_argument when the solver is not initialised;
     // otherwise rewinds the time to start_time.
     void restart_solve();
+    // Called at the start of solve(), with an empty name, and after each of its
+    // callbacks, with the name of the callback: for a solver whose results
+    // need the formulas initialize() read.
+    virtual void check_formulas_unchanged(std::string_view /*callback*/) const {
+    }
 
     // The nodes with C <= zero_capacity_threshold, for the step that starts.
     void find_zero_capacity_nodes();
     // One line per solve() on the nodes at or below the threshold.
     void report_zero_capacity_nodes();
-    // cn_oscillation_damping, for the solvers that do damped steps.
-    [[nodiscard]] bool damps_oscillations() const noexcept;
     // The zero-capacity nodes, the matrix and K T + Q at the start of a step.
     // Returns whether the step has to be damped: made of two implicit halves,
     // which do not read K T + Q at their start (zero in every node).
-    bool begin_step();
+    virtual bool begin_step();
     // Whether something written since the last step moves the balance of a
     // light node (C / G <= dt / 2) by more than cn_oscillation_tolerance. The
     // first step of a run counts as a jump when there are light nodes.
@@ -116,7 +119,7 @@ class CrankNicolson : public Solver {
     void store_start();
     // Iterates the step, or a half of it, that ends at `end` [s]. Adds its
     // iterations to `iterations`; false when max_iterations stopped it.
-    [[nodiscard]] bool iterate_until(double end, int& iterations);
+    [[nodiscard]] virtual bool iterate_until(double end, int& iterations);
     void build_capacities();
     void build_conductance_matrix();
     void build_heat_flux();

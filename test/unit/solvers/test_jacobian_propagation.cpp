@@ -306,6 +306,11 @@ void set_example_time(JacobianPropagation& solver) {
     solver.set_simulation_time(0.0, end_time, time_step, output_stride);
 }
 
+// Ten steps.
+void set_short_time(JacobianPropagation& solver) {
+    solver.set_simulation_time(0.0, output_stride, time_step, output_stride);
+}
+
 // The message of the ModelChangedError solve() throws, empty when it throws
 // none.
 std::string model_change_message(JacobianPropagation& solver) {
@@ -348,8 +353,10 @@ TEST_CASE("JacobianPropagation refuses formulas edited after initialize()",
     INFO((remove ? "a formula removed" : "a formula added"));
     auto model = make_python_example_model();
     JacobianPropagation solver(model);
-    set_example_time(solver);
+    set_short_time(solver);
     solver.initialize();
+    solver.solve();
+    const double dk = last_dk(*model);
     if (remove) {
         REQUIRE(model->formulas().remove_formula("C1"));
     } else {
@@ -359,21 +366,38 @@ TEST_CASE("JacobianPropagation refuses formulas edited after initialize()",
     const std::string message = model_change_message(solver);
     REQUIRE(message.contains("the formulas changed after initialize()"));
     REQUIRE(message.contains("call initialize() again"));
+    // The results of the last solve stay.
+    REQUIRE(last_dk(*model) == dk);
+}
+
+TEST_CASE("JacobianPropagation starts every solve from zero derivatives",
+          "[solver][transient][jacobian]") {
+    auto model = make_python_example_model();
+    JacobianPropagation solver(model);
+    set_short_time(solver);
+    solver.initialize();
+    solver.solve();
+    const double dk = last_dk(*model);
+    model->nodes().set_T(1, initial_temperature);
+    solver.solve();
+    REQUIRE(last_dk(*model) == dk);
+    REQUIRE(solver.output_model().jacobian().num_timesteps() == 2);
 }
 
 TEST_CASE("JacobianPropagation refuses formulas a callback edits",
           "[solver][transient][jacobian][model_changed]") {
     const auto callback = GENERATE(Callback::SOLVER_LOOP, Callback::TIME_CHANGE,
                                    Callback::AFTER_TIMESTEP);
-    INFO(name_of(callback));
+    // Before the first step, at its start and in its iterations.
+    const int edited_call = GENERATE(1, 2, 3);
+    INFO(name_of(callback) << ", call " << edited_call);
     auto model = make_python_example_model();
     JacobianPropagation solver(model);
-    set_example_time(solver);
+    set_short_time(solver);
     solver.initialize();
-    bool added = false;
-    const auto edit = [&model, &added] {
-        if (!added) {
-            added = true;
+    int calls = 0;
+    const auto edit = [&model, &calls, edited_call] {
+        if (++calls == edited_call) {
             add_load_formula(*model);
         }
     };
@@ -387,7 +411,7 @@ TEST_CASE("JacobianPropagation refuses formulas a callback edits",
     model->python_callbacks_active = true;
 
     const std::string message = model_change_message(solver);
-    REQUIRE(added);
+    REQUIRE(calls == edited_call);
     REQUIRE(message.contains("the formulas changed in the " +
                              std::string(name_of(callback)) + " callback"));
 }
@@ -526,18 +550,58 @@ namespace {
 
 // Node 1 (capacity 400 c) - 0.5 g - node 2 - 0.8 g - boundary node, with a
 // radiative coupling 0.05 r from node 2 to it and a load of 60 q on node 2,
-// which starts far from its balance. Node 2 has no capacity, or 2 s under a
-// threshold of 5 J/K.
-std::vector<std::string> light_parameters(bool light) {
+// which starts far from its balance. Node 2 has no capacity, or 2 s J/K under
+// a threshold of 5 J/K, or 2 s J/K without a threshold: it follows its balance
+// in about 1 s, with steps of 50 s.
+enum class Held : std::uint8_t { NOTHING, UNDER_THRESHOLD, SMALL_CAPACITY };
+
+struct LightCase {
+    Held held = Held::NOTHING;
+    // What a callback writes after the second step: 90 W more on node 2, or a
+    // boundary node 70 K hotter.
+    std::optional<Written> written;
+    bool damping = true;
+};
+
+std::string name_of(const LightCase& chosen) {
+    std::string text = "no capacity";
+    if (chosen.held != Held::NOTHING) {
+        text = chosen.held == Held::UNDER_THRESHOLD ? "under the threshold"
+                                                    : "a small capacity";
+    }
+    if (chosen.written.has_value()) {
+        text += chosen.written == Written::LOAD ? ", a load written"
+                                                : ", a temperature written";
+    }
+    return text + (chosen.damping ? ", damping" : ", no damping");
+}
+
+std::vector<std::string> light_parameters(const LightCase& chosen) {
     std::vector<std::string> names{"c", "g", "r", "q"};
-    if (light) {
+    if (chosen.held != Held::NOTHING) {
         names.emplace_back("s");
     }
     return names;
 }
 
+void write_after_second_step(pycanha::ThermalMathematicalModel& model,
+                             Written written) {
+    model.python_extern_callback_transient_after_timestep =
+        [written, step = 0, tmm = &model]() mutable {
+            if (++step != 2) {
+                return;
+            }
+            if (written == Written::LOAD) {
+                tmm->nodes().set_qs(2, 90.0);
+            } else {
+                tmm->nodes().set_T(3, 330.0);
+            }
+        };
+    model.python_callbacks_active = true;
+}
+
 std::shared_ptr<pycanha::ThermalMathematicalModel> make_light_model(
-    bool light, const Eigen::VectorXd& parameters) {
+    const LightCase& chosen, const Eigen::VectorXd& parameters) {
     auto model =
         std::make_shared<pycanha::ThermalMathematicalModel>("light_model");
     pycanha::Node first(1);
@@ -553,7 +617,7 @@ std::shared_ptr<pycanha::ThermalMathematicalModel> make_light_model(
     model->add_conductive_coupling(1, 2, 0.5);
     model->add_conductive_coupling(2, 3, 0.8);
     model->add_radiative_coupling(2, 3, 0.05);
-    const std::vector<std::string> names = light_parameters(light);
+    const std::vector<std::string> names = light_parameters(chosen);
     for (std::size_t index = 0; index < names.size(); ++index) {
         model->parameters().add_parameter(names[index],
                                           parameters[pycanha::to_idx(index)]);
@@ -563,54 +627,68 @@ std::shared_ptr<pycanha::ThermalMathematicalModel> make_light_model(
     model->formulas().add_formula("GL(2,3)", "0.8*g");
     model->formulas().add_formula("GR(2,3)", "0.05*r");
     model->formulas().add_formula("QI2", "60*q");
-    if (light) {
+    if (chosen.held != Held::NOTHING) {
         model->formulas().add_formula("C2", "2*s");
     }
     for (const std::string& name : names) {
         model->formulas().parameters_with_derivatives().add_parameter(name);
     }
+    if (chosen.written.has_value()) {
+        write_after_second_step(*model, *chosen.written);
+    }
     return model;
 }
 
-// The temperatures of the two nodes at the end of a run of three steps.
+// The temperatures of the two nodes at the end of a run of five steps. The
+// damped ones are the first and the one after what the callback writes.
 Eigen::Vector2d solve_light_model(
     pycanha::ThermalMathematicalModel& model,
-    pycanha::solvers::transient::CrankNicolson& solver, bool light) {
+    pycanha::solvers::transient::CrankNicolson& solver,
+    const LightCase& chosen) {
     pycanha::solvers::Settings settings;
     settings.max_iterations = 50;
     settings.tolerance = 1.0e-11;
-    // TODO(solvers): JacobianPropagation does not damp the first step yet.
-    settings.cn_oscillation_damping = false;
-    if (light) {
+    settings.cn_oscillation_damping = chosen.damping;
+    if (chosen.held == Held::UNDER_THRESHOLD) {
         settings.zero_capacity_threshold = 5.0;
     }
     solver.set_settings(settings);
-    solver.set_simulation_time(0.0, 150.0, 50.0, 150.0);
+    solver.set_simulation_time(0.0, 250.0, 50.0, 250.0);
     solver.initialize();
     solver.solve();
     REQUIRE(solver.converged());
+    const int jumps = chosen.written.has_value() ? 2 : 1;
+    REQUIRE(solver.report().damped_steps == (chosen.damping ? jumps : 0));
     return {model.nodes().get_T(1), model.nodes().get_T(2)};
 }
 
-Eigen::Vector2d light_temperatures(bool light,
+Eigen::Vector2d light_temperatures(const LightCase& chosen,
                                    const Eigen::VectorXd& parameters) {
-    auto model = make_light_model(light, parameters);
+    auto model = make_light_model(chosen, parameters);
     pycanha::solvers::transient::CrankNicolson solver(model);
-    return solve_light_model(*model, solver, light);
+    return solve_light_model(*model, solver, chosen);
 }
 
 }  // namespace
 
-TEST_CASE("JacobianPropagation with a zero-capacity node",
-          "[solver][transient][jacobian][capacity]") {
-    const bool light = GENERATE(false, true);
-    INFO((light ? "a capacity under the threshold" : "no capacity"));
-    const Eigen::Index count = pycanha::to_idx(light_parameters(light).size());
+TEST_CASE("JacobianPropagation with a light node and jumps",
+          "[solver][transient][jacobian][capacity][damping]") {
+    LightCase chosen;
+    chosen.held =
+        GENERATE(Held::NOTHING, Held::UNDER_THRESHOLD, Held::SMALL_CAPACITY);
+    chosen.written = GENERATE(
+        std::optional<Written>{}, std::optional<Written>{Written::LOAD},
+        std::optional<Written>{Written::BOUNDARY_TEMPERATURE});
+    // Without damping every step is plain: the first one starts far from the
+    // balance of node 2, which a damped one does not read.
+    chosen.damping = GENERATE(true, false);
+    INFO(name_of(chosen));
+    const Eigen::Index count = pycanha::to_idx(light_parameters(chosen).size());
     const Eigen::VectorXd parameters = Eigen::VectorXd::Ones(count);
-    auto model = make_light_model(light, parameters);
+    auto model = make_light_model(chosen, parameters);
     JacobianPropagation solver(model);
-    const Eigen::Vector2d t = solve_light_model(*model, solver, light);
-    REQUIRE((t - light_temperatures(light, parameters)).cwiseAbs().maxCoeff() <
+    const Eigen::Vector2d t = solve_light_model(*model, solver, chosen);
+    REQUIRE((t - light_temperatures(chosen, parameters)).cwiseAbs().maxCoeff() <
             1.0e-10);
     const auto& jacobian = solver.output_model().jacobian();
     const Eigen::MatrixXd propagated =
@@ -621,8 +699,8 @@ TEST_CASE("JacobianPropagation with a zero-capacity node",
         const Eigen::VectorXd change =
             1.0e-4 * Eigen::VectorXd::Unit(count, column);
         const Eigen::Vector2d central =
-            (light_temperatures(light, parameters + change) -
-             light_temperatures(light, parameters - change)) /
+            (light_temperatures(chosen, parameters + change) -
+             light_temperatures(chosen, parameters - change)) /
             2.0e-4;
         INFO("parameter " << column);
         REQUIRE((propagated.col(column) - central).cwiseAbs().maxCoeff() <

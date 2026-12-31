@@ -203,6 +203,8 @@ TEST_CASE("Relaxation applies to the steady state and Crank-Nicolson only",
     REQUIRE_FALSE(jacobian.applies("relaxation"));
     REQUIRE_FALSE(jacobian.applies("relaxation_mode"));
     REQUIRE(not_applied(jacobian, "relaxation"));
+    REQUIRE(jacobian.relaxation == 1.0);
+    REQUIRE(jacobian.relaxation_mode == RelaxationMode::FIXED);
     const ResolvedSettings transient =
         resolve_for(settings, SolverType::CRANK_NICOLSON);
     REQUIRE(transient.applies("relaxation"));
