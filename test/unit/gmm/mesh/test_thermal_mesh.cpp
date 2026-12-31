@@ -2,6 +2,7 @@
 #include <memory>
 #include <stdexcept>
 
+#include "pycanha-core/globals.hpp"
 #include "pycanha-core/gmm/ids.hpp"
 #include "pycanha-core/gmm/materials/bulk_material.hpp"
 #include "pycanha-core/gmm/mesh/thermal_mesh.hpp"
@@ -65,6 +66,41 @@ TEST_CASE("ThermalMesh node_of follows start + k * step", "[gmm][mesh]") {
     // Side 2 with step 0: every face shares node 200.
     REQUIRE(mesh.node_of(0U, 0U, 2U) == 200);
     REQUIRE(mesh.node_of(1U, 1U, 2U) == 200);
+}
+
+TEST_CASE("ThermalMesh node_of reads the list of a side that has one",
+          "[gmm][mesh]") {
+    ThermalMesh mesh({0.0, 0.5, 1.0}, {0.0, 0.5, 1.0});  // 2x2 face_pairs
+    mesh.set_node1_start(100);
+    mesh.set_node1_step(1);
+    mesh.set_node2_start(200);
+    mesh.set_node1_numbers({7, 3, pycanha::gmm::NO_NODE, 7});
+
+    REQUIRE(mesh.node_of(0U, 0U, 1U) == 7);
+    REQUIRE(mesh.node_of(1U, 0U, 1U) == 3);
+    REQUIRE(mesh.node_of(0U, 1U, 1U) == pycanha::gmm::NO_NODE);
+    REQUIRE(mesh.node_of(1U, 1U, 1U) == 7);
+    // The other side keeps its start and step.
+    REQUIRE(mesh.node_of(1U, 1U, 2U) == 200);
+
+    // An empty list goes back to the start and the step.
+    mesh.set_node1_numbers({});
+    REQUIRE(mesh.node_of(1U, 1U, 1U) == 103);
+}
+
+TEST_CASE("ThermalMesh refuses a list that does not fit its face pairs",
+          "[gmm][mesh]") {
+    ThermalMesh mesh({0.0, 0.5, 1.0}, {0.0, 0.5, 1.0});  // 2x2 face_pairs
+    REQUIRE_THROWS_AS(mesh.set_node1_numbers({1, 2, 3}), std::invalid_argument);
+    REQUIRE_THROWS_AS(
+        mesh.set_node2_numbers({1, 2, 3, pycanha::MAX_NODE_NUM + 1}),
+        std::invalid_argument);
+    REQUIRE(mesh.get_node1_numbers().empty());
+
+    mesh.set_node2_numbers({1, 2, 3, 4});
+    REQUIRE_THROWS_AS(mesh.set_dir1_mesh({0.0, 1.0}), std::invalid_argument);
+    REQUIRE(mesh.get_dir1_mesh().size() == 3);
+    REQUIRE(mesh.node_of(1U, 1U, 2U) == 4);
 }
 
 TEST_CASE("ThermalMesh node_of validates side and face_pair range",

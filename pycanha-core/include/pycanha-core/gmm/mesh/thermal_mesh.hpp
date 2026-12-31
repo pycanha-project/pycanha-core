@@ -48,8 +48,9 @@ enum class ActiveSide : std::uint8_t {
  *
  * Carries the UV cut vectors in the two parametric directions plus the two
  * per-physics active-side selectors and, per side (side 1 = front, side 2 =
- * back), thickness, color, bulk material and optical material. Adds four
- * NodeNum fields driving the face -> tmm-node assignment (see node_of()).
+ * back), thickness, color, bulk material and optical material. Adds, per
+ * side, the node numbers driving the face -> tmm-node assignment: a start and
+ * a step, or a list with one number per face pair (see node_of()).
  *
  * NOTE on the public surface: there is intentionally no `Side` enum and no
  * `face_id(i, j, side)` accessor. Internal face numbering (even = side 1,
@@ -181,6 +182,22 @@ class ThermalMesh {
     void set_node2_start(NodeNum value) noexcept { _node2_start = value; }
     void set_node2_step(NodeNum value) noexcept { _node2_step = value; }
 
+    // A list of node numbers, one per face pair in the order of k above, for
+    // the numberings a start and a step cannot give. NO_NODE is a face
+    // without a node. While a side has a list its start and step are not
+    // used; an empty list goes back to them.
+    [[nodiscard]] std::span<const NodeNum> get_node1_numbers() const noexcept {
+        return _node1_numbers;
+    }
+    [[nodiscard]] std::span<const NodeNum> get_node2_numbers() const noexcept {
+        return _node2_numbers;
+    }
+    /// Throws std::invalid_argument if a non-empty list does not have one
+    /// number per face pair, or holds a number no node can have. Changing the
+    /// cuts so that a list no longer fits throws too: empty the list first.
+    void set_node1_numbers(std::vector<NodeNum> numbers);
+    void set_node2_numbers(std::vector<NodeNum> numbers);
+
     /// Node number for face pair (i, j) on @p side (1 or 2).
     /// Throws std::invalid_argument if side is not 1/2 or if (i, j) is outside
     /// the face-pair grid ((dir1-1) x (dir2-1)).
@@ -216,6 +233,10 @@ class ThermalMesh {
     NodeNum _node1_step = 0;
     NodeNum _node2_start = NO_NODE;
     NodeNum _node2_step = 0;
+
+    // Empty, or one number per face pair.
+    std::vector<NodeNum> _node1_numbers;
+    std::vector<NodeNum> _node2_numbers;
 };
 
 }  // namespace pycanha::gmm

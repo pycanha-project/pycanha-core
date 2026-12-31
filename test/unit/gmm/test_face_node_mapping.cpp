@@ -61,6 +61,21 @@ TEST_CASE("GeometryModel reverse node -> face_ids from node_numbers",
     REQUIRE(model.faces_of_node(99).empty());
 }
 
+TEST_CASE("GeometryModel faces take the numbers of a list",
+          "[gmm][geometrymodel][mapping]") {
+    GeometryModel model("scene");
+    const auto panel = make_panel();
+    ThermalMesh thermal_mesh = panel->thermal_mesh();
+    thermal_mesh.set_node1_numbers({40, 40});
+    panel->set_thermal_mesh(std::move(thermal_mesh));
+    model.add(panel);
+
+    REQUIRE(as_raw(model.faces_of_node(40)) ==
+            std::vector<std::uint32_t>{0U, 2U});
+    REQUIRE(model.faces_of_node(100).empty());
+    REQUIRE(as_raw(model.faces_of_node(8)) == std::vector<std::uint32_t>{3U});
+}
+
 TEST_CASE("GeometryModel reverse mapping refreshes after structural change",
           "[gmm][geometrymodel][mapping]") {
     GeometryModel model("scene");

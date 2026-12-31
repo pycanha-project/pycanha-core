@@ -113,13 +113,39 @@ struct SideProperties {
     const gmm::BulkMaterial* bulk = nullptr;
     std::int64_t node_start = NO_NODE;
     std::int64_t node_step = 0;
+    /// One number per face pair, instead of the start and the step; empty for
+    /// a side that uses those.
+    std::span<const NodeNum> node_list;
 
     [[nodiscard]] bool contributes() const noexcept {
         return active && has_nodes;
     }
     [[nodiscard]] NodeNum node_of(std::size_t face_pair) const noexcept {
+        if (!node_list.empty()) {
+            return node_list[face_pair];
+        }
         return static_cast<NodeNum>(
             node_start + (static_cast<std::int64_t>(face_pair) * node_step));
+    }
+    /// The lowest and the highest number the side hands out; NO_NODE may be
+    /// inside, or be the start or the end of a stepped side.
+    [[nodiscard]] std::pair<std::int64_t, std::int64_t> node_range(
+        std::size_t face_pairs) const {
+        if (node_list.empty()) {
+            const std::int64_t last =
+                node_start +
+                (static_cast<std::int64_t>(face_pairs - 1U) * node_step);
+            return std::minmax({node_start, last});
+        }
+        std::int64_t lowest = std::numeric_limits<std::int64_t>::max();
+        std::int64_t highest = std::numeric_limits<std::int64_t>::min();
+        for (const NodeNum node : node_list) {
+            if (node != NO_NODE) {
+                lowest = std::min<std::int64_t>(lowest, node);
+                highest = std::max<std::int64_t>(highest, node);
+            }
+        }
+        return {lowest, highest};
     }
 };
 
@@ -155,12 +181,20 @@ void describe_side(const gmm::ThermalMesh& thermal_mesh, unsigned side,
                                        : thermal_mesh.get_node2_start();
     properties.node_step = side == 1U ? thermal_mesh.get_node1_step()
                                       : thermal_mesh.get_node2_step();
+    properties.node_list = side == 1U ? thermal_mesh.get_node1_numbers()
+                                      : thermal_mesh.get_node2_numbers();
     // Some face pair carries a node number: every one when the numbers step,
     // unless the single face pair is the unassigned one.
-    properties.has_nodes =
-        properties.node_step == 0
-            ? properties.node_start != NO_NODE
-            : face_pairs > 1U || properties.node_start != NO_NODE;
+    if (!properties.node_list.empty()) {
+        properties.has_nodes = std::ranges::any_of(
+            properties.node_list,
+            [](const NodeNum node) { return node != NO_NODE; });
+    } else if (properties.node_step == 0) {
+        properties.has_nodes = properties.node_start != NO_NODE;
+    } else {
+        properties.has_nodes =
+            face_pairs > 1U || properties.node_start != NO_NODE;
+    }
 
     // Only a side that carries node numbers can contribute, so has_nodes gates
     // every diagnostic below: a shell that is simply single-sided must not fill
@@ -275,11 +309,9 @@ class NodeIndex {
         std::int64_t lowest = std::numeric_limits<std::int64_t>::max();
         std::int64_t highest = std::numeric_limits<std::int64_t>::min();
         for (const SideProperties* side : sides) {
-            const std::int64_t last =
-                side->node_start +
-                (static_cast<std::int64_t>(face_pairs - 1U) * side->node_step);
-            lowest = std::min({lowest, side->node_start, last});
-            highest = std::max({highest, side->node_start, last});
+            const auto [first, last] = side->node_range(face_pairs);
+            lowest = std::min(lowest, first);
+            highest = std::max(highest, last);
         }
         _base = lowest;
         _dense = highest - lowest + 1 <=
