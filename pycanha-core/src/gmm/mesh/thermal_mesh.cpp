@@ -12,8 +12,6 @@
 #include <vector>
 
 #include "pycanha-core/globals.hpp"
-#include "pycanha-core/gmm/ids.hpp"
-#include "pycanha-core/tmm/submodels.hpp"
 
 namespace pycanha::gmm {
 
@@ -172,19 +170,6 @@ NodeNum ThermalMesh::node_of(MeshIndex i, MeshIndex j, unsigned side) const {
     const std::int64_t start = side == 2U ? _node2_start : _node1_start;
     const std::int64_t step = side == 2U ? _node2_step : _node1_step;
     return static_cast<NodeNum>(start + (face_pair * step));
-}
-
-NodeKey ThermalMesh::key_of(MeshIndex i, MeshIndex j, unsigned side) const {
-    const NodeNum number = node_of(i, j, side);
-    if (number == NO_NODE) {
-        return NO_NODE;
-    }
-    if (!is_valid_node_num(number)) {
-        throw std::invalid_argument("ThermalMesh: " + std::to_string(number) +
-                                    " cannot be a node number");
-    }
-    return node_key::make(number,
-                          side == 2U ? _node2_submodel : _node1_submodel);
 }
 
 void ThermalMesh::validate() const {

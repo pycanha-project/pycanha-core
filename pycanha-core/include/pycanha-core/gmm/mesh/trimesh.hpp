@@ -109,7 +109,8 @@ class TriMesh {
         out.vertices = vertices.template cast<Other>();
         out.triangles = triangles;
         out.face_ids = face_ids;
-        out.set_node_keys(_node_keys);
+        out._node_keys = _node_keys;
+        out._has_submodel_nodes = _has_submodel_nodes;
         out.num_faces = num_faces;
         out.primitives.reserve(primitives.size());
         for (const auto& range : primitives) {
@@ -120,6 +121,9 @@ class TriMesh {
     }
 
   private:
+    template <class Other>
+    friend class TriMesh;
+
     [[nodiscard]] std::size_t num_nodes() const noexcept {
         return static_cast<std::size_t>(_node_keys.size());
     }

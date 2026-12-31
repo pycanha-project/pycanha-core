@@ -24,6 +24,7 @@
 #include "pycanha-core/gmm/geometrymodel.hpp"
 #include "pycanha-core/gmm/ids.hpp"
 #include "pycanha-core/gmm/materials/bulk_material.hpp"
+#include "pycanha-core/gmm/mesh/side_nodes.hpp"
 #include "pycanha-core/gmm/mesh/thermal_mesh.hpp"
 #include "pycanha-core/gmm/mesh/trimesh.hpp"
 #include "pycanha-core/gmm/primitives/face_pair_geometry.hpp"
@@ -112,45 +113,10 @@ struct SideProperties {
     bool has_nodes = false;
     double capacitance_per_area = 0.0;
     const gmm::BulkMaterial* bulk = nullptr;
-    /// What turns a number into the key of its node, 0 in the root.
-    NodeKey key_offset = 0;
-    std::int64_t node_start = NO_NODE;
-    std::int64_t node_step = 0;
-    /// One number per face pair, instead of the start and the step; empty for
-    /// a side that uses those.
-    std::span<const NodeNum> node_list;
+    gmm::detail::SideNodes nodes;
 
     [[nodiscard]] bool contributes() const noexcept {
         return active && has_nodes;
-    }
-    /// The key of the node of a face pair, or NO_NODE.
-    [[nodiscard]] NodeKey key_of(std::size_t face_pair) const noexcept {
-        const NodeNum number =
-            node_list.empty()
-                ? node_start +
-                      (static_cast<std::int64_t>(face_pair) * node_step)
-                : node_list[face_pair];
-        return number == NO_NODE ? NO_NODE : number + key_offset;
-    }
-    /// The lowest and the highest number the side hands out; NO_NODE may be
-    /// inside, or be the start or the end of a stepped side.
-    [[nodiscard]] std::pair<std::int64_t, std::int64_t> number_range(
-        std::size_t face_pairs) const {
-        if (node_list.empty()) {
-            const std::int64_t last =
-                node_start +
-                (static_cast<std::int64_t>(face_pairs - 1U) * node_step);
-            return std::minmax({node_start, last});
-        }
-        std::int64_t lowest = std::numeric_limits<std::int64_t>::max();
-        std::int64_t highest = std::numeric_limits<std::int64_t>::min();
-        for (const NodeNum node : node_list) {
-            if (node != NO_NODE) {
-                lowest = std::min<std::int64_t>(lowest, node);
-                highest = std::max<std::int64_t>(highest, node);
-            }
-        }
-        return {lowest, highest};
     }
 };
 
@@ -179,31 +145,12 @@ class QuotedNodes {
 };
 
 void describe_side(const gmm::ThermalMesh& thermal_mesh, unsigned side,
-                   std::size_t face_pairs, const std::string& item_name,
-                   SideProperties& properties, TmmBuildReport& report) {
+                   const std::string& item_name, SideProperties& properties,
+                   TmmBuildReport& report) {
     properties.active = thermal_mesh.is_side_active(side);
     properties.conductive = thermal_mesh.is_conductive_active(side);
-    properties.node_start = side == 1U ? thermal_mesh.get_node1_start()
-                                       : thermal_mesh.get_node2_start();
-    properties.node_step = side == 1U ? thermal_mesh.get_node1_step()
-                                      : thermal_mesh.get_node2_step();
-    properties.node_list = side == 1U ? thermal_mesh.get_node1_numbers()
-                                      : thermal_mesh.get_node2_numbers();
-    properties.key_offset =
-        node_key::make(0, side == 1U ? thermal_mesh.get_node1_submodel()
-                                     : thermal_mesh.get_node2_submodel());
-    // Some face pair carries a node number: every one when the numbers step,
-    // unless the single face pair is the unassigned one.
-    if (!properties.node_list.empty()) {
-        properties.has_nodes = std::ranges::any_of(
-            properties.node_list,
-            [](const NodeNum node) { return node != NO_NODE; });
-    } else if (properties.node_step == 0) {
-        properties.has_nodes = properties.node_start != NO_NODE;
-    } else {
-        properties.has_nodes =
-            face_pairs > 1U || properties.node_start != NO_NODE;
-    }
+    properties.nodes = gmm::detail::SideNodes(thermal_mesh, side);
+    properties.has_nodes = properties.nodes.has_nodes();
 
     // Only a side that carries node numbers can contribute, so has_nodes gates
     // every diagnostic below: a shell that is simply single-sided must not fill
@@ -213,8 +160,7 @@ void describe_side(const gmm::ThermalMesh& thermal_mesh, unsigned side,
     }
     const std::string side_name =
         "'" + item_name + "' side " + std::to_string(side);
-    const auto [lowest, highest] = properties.number_range(face_pairs);
-    if (!is_valid_node_num(lowest) || !is_valid_node_num(highest)) {
+    if (!properties.nodes.has_valid_numbers()) {
         throw std::invalid_argument("build_network_part: " + side_name +
                                     " has numbers that no node can have");
     }
@@ -303,7 +249,7 @@ void for_each_side_node(std::span<const SideProperties* const> sides,
                         std::size_t face_pairs, const Visit& visit) {
     for (const SideProperties* side : sides) {
         for (std::size_t face_pair = 0; face_pair < face_pairs; ++face_pair) {
-            const NodeKey node = side->key_of(face_pair);
+            const NodeKey node = side->nodes.key_of(face_pair);
             if (node != NO_NODE) {
                 visit(node);
             }
@@ -323,13 +269,14 @@ class NodeIndex {
         std::int64_t lowest = std::numeric_limits<std::int64_t>::max();
         std::int64_t highest = std::numeric_limits<std::int64_t>::min();
         for (const SideProperties* side : sides) {
-            const auto [first, last] = side->number_range(face_pairs);
-            lowest = std::min(lowest, first + side->key_offset);
-            highest = std::max(highest, last + side->key_offset);
+            const auto [first, last] = side->nodes.key_range();
+            lowest = std::min(lowest, first);
+            highest = std::max(highest, last);
         }
         _base = lowest;
-        _dense = highest - lowest + 1 <=
-                 (8 * static_cast<std::int64_t>(face_pairs)) + 1024;
+        _dense = node_key::submodel(lowest) == node_key::submodel(highest) &&
+                 highest - lowest + 1 <=
+                     (8 * static_cast<std::int64_t>(face_pairs)) + 1024;
         if (_dense) {
             build_table(sides, face_pairs,
                         static_cast<std::size_t>(highest - lowest + 1));
@@ -350,17 +297,10 @@ class NodeIndex {
 
     // Local index of a node this index was built from.
     [[nodiscard]] std::int32_t operator()(NodeKey node) const {
-        const std::int32_t local =
-            _dense ? _table[offset(node)]
+        return _dense
+                   ? _table[offset(node)]
                    : static_cast<std::int32_t>(
                          std::ranges::lower_bound(_keys, node) - _keys.begin());
-        return _remap.empty() ? local : _remap[static_cast<std::size_t>(local)];
-    }
-
-    // Drops the nodes that received nothing; later lookups of the others
-    // return their new position.
-    void set_remap(std::vector<std::int32_t> remap) {
-        _remap = std::move(remap);
     }
 
   private:
@@ -386,7 +326,6 @@ class NodeIndex {
     bool _dense = true;
     std::vector<std::int32_t> _table;
     std::vector<NodeKey> _keys;
-    std::vector<std::int32_t> _remap;
 };
 
 // Sorts a row by column, keeping the order of equal columns: that is the order
@@ -579,6 +518,10 @@ class PartBuilder {
     std::size_t _dir1_face_pairs = 0;
     std::size_t _face_pairs = 0;
     NodeIndex _index;
+    // For each side that has nodes, the position in the part of the node of
+    // each face pair, or no_local.
+    static constexpr std::int32_t no_local = -1;
+    std::array<std::vector<std::int32_t>, 2> _local;
     std::vector<FacePairState> _states;
     // Through-thickness conductance of each face pair, kept only when both
     // sides conduct and can carry different nodes.
@@ -607,8 +550,7 @@ bool PartBuilder::describe() {
     }
 
     for (const unsigned side : {1U, 2U}) {
-        describe_side(mesh(), side, _face_pairs, name(), _sides.at(side - 1U),
-                      report);
+        describe_side(mesh(), side, name(), _sides.at(side - 1U), report);
     }
     if (!_sides[0].active && !_sides[1].active) {
         ++report.items_skipped;
@@ -655,6 +597,10 @@ void PartBuilder::index_nodes() {
         _sides[1].contributes() && _sides[0].conductive && _sides[1].conductive;
     _through.assign(through_thickness ? _face_pairs : 0U, 0.0);
     _states.assign(_face_pairs, FacePairState::WHOLE);
+    for (std::size_t side = 0; side < _sides.size(); ++side) {
+        _local.at(side).assign(_sides.at(side).contributes() ? _face_pairs : 0U,
+                               no_local);
+    }
 }
 
 // Exact geometry of every face pair, scaled by what survives of it.
@@ -683,13 +629,19 @@ void PartBuilder::accumulate_face_pair(std::size_t i, std::size_t j) {
         centroid = _to_root->inverse().apply(_centroid[face_pair]);
     }
     const double weight = face.area * std::min(fraction, 1.0);
+    std::array<std::int32_t, 2> locals{no_local, no_local};
     for (std::size_t side = 0; side < _sides.size(); ++side) {
         const SideProperties& properties = _sides.at(side);
-        const NodeKey node = properties.key_of(face_pair);
-        if (!properties.contributes() || node == NO_NODE) {
+        if (!properties.contributes()) {
             continue;
         }
-        const auto local = static_cast<std::size_t>(_index(node));
+        const NodeKey node = properties.nodes.key_of(face_pair);
+        if (node == NO_NODE) {
+            continue;
+        }
+        locals.at(side) = _index(node);
+        _local.at(side)[face_pair] = locals.at(side);
+        const auto local = static_cast<std::size_t>(locals.at(side));
         _part.thermal_capacity[local] +=
             properties.capacitance_per_area * weight;
         _part.position_weight[local] += weight;
@@ -698,10 +650,8 @@ void PartBuilder::accumulate_face_pair(std::size_t i, std::size_t j) {
         _part.position_z[local] += weight * centroid.z();
         _part.node_sides[local] |= static_cast<std::uint8_t>(1U << side);
     }
-    const NodeKey node_1 = _sides[0].key_of(face_pair);
-    const NodeKey node_2 = _sides[1].key_of(face_pair);
-    if (!_through.empty() && node_1 != NO_NODE && node_2 != NO_NODE &&
-        node_1 != node_2) {
+    if (!_through.empty() && locals[0] != no_local && locals[1] != no_local &&
+        locals[0] != locals[1]) {
         _through[face_pair] = through_thickness_conductance(mesh(), weight);
     }
 }
@@ -736,7 +686,14 @@ void PartBuilder::drop_empty_nodes() {
           &_part.position_z, &_part.position_weight}) {
         column->resize(kept);
     }
-    _index.set_remap(std::move(remap));
+    for (auto& local : _local) {
+        std::ranges::transform(
+            local, local.begin(), [&remap](std::int32_t entry) {
+                return entry == no_local
+                           ? no_local
+                           : remap[static_cast<std::size_t>(entry)];
+            });
+    }
 }
 
 // Positions to the root frame, and the nodes gathering two bulk materials.
@@ -779,20 +736,23 @@ void PartBuilder::collect_couplings() {
                     ++report.links_removed;
                     return;
                 }
-                const SideProperties& side = _sides.at(link.side - 1U);
-                const NodeKey node_a = side.key_of(link.face_pair_a);
-                const NodeKey node_b = side.key_of(link.face_pair_b);
-                if (node_a == NO_NODE || node_b == NO_NODE ||
+                const auto& local = _local.at(link.side - 1U);
+                if (local.empty()) {
+                    return;  // the side has no nodes
+                }
+                const std::int32_t node_a = local[link.face_pair_a];
+                const std::int32_t node_b = local[link.face_pair_b];
+                if (node_a == no_local || node_b == no_local ||
                     node_a == node_b) {
                     return;  // unassigned, or the same node on both ends
                 }
-                rows.add(_index(node_a), _index(node_b), link.conductance);
+                rows.add(node_a, node_b, link.conductance);
             });
     }
     for (std::size_t face_pair = 0; face_pair < _through.size(); ++face_pair) {
         if (_through[face_pair] > 0.0) {
-            rows.add(_index(_sides[0].key_of(face_pair)),
-                     _index(_sides[1].key_of(face_pair)), _through[face_pair]);
+            rows.add(_local[0][face_pair], _local[1][face_pair],
+                     _through[face_pair]);
         }
     }
     rows.reduce_into(_part);

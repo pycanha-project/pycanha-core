@@ -14,6 +14,7 @@
 #include "pycanha-core/globals.hpp"
 #include "pycanha-core/gmm/geometrymodel.hpp"
 #include "pycanha-core/gmm/ids.hpp"
+#include "pycanha-core/gmm/mesh/side_nodes.hpp"
 #include "pycanha-core/gmm/mesh/thermal_mesh.hpp"
 #include "pycanha-core/gmm/scene/geometry_item.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
@@ -26,32 +27,23 @@ namespace {
 class Side {
   public:
     Side(const ThermalMesh& mesh, unsigned side)
-        : _side(side),
-          _faces(mesh.get_number_of_pair_faces()),
-          _start(side == 1U ? mesh.get_node1_start() : mesh.get_node2_start()),
-          _step(side == 1U ? mesh.get_node1_step() : mesh.get_node2_step()),
-          _list(side == 1U ? mesh.get_node1_numbers()
-                           : mesh.get_node2_numbers()),
-          _submodel(side == 1U ? mesh.get_node1_submodel()
-                               : mesh.get_node2_submodel()) {}
+        : _side(side), _nodes(mesh, side) {}
 
-    [[nodiscard]] SubmodelId submodel() const noexcept { return _submodel; }
-
-    [[nodiscard]] bool has_nodes() const {
-        if (_list.empty()) {
-            return _start != NO_NODE || (_step != 0 && _faces > 1U);
-        }
-        return std::ranges::any_of(
-            _list, [](NodeNum number) { return number != NO_NODE; });
+    [[nodiscard]] SubmodelId submodel() const noexcept {
+        return _nodes.submodel();
     }
+    [[nodiscard]] bool has_nodes() const { return _nodes.has_nodes(); }
 
     // Calls visit(number) for the node of every face that has one.
     template <typename Visit>
     void for_each_number(const Visit& visit) const {
         // Without a list or a step, one face stands for all of them.
-        const std::size_t faces = _list.empty() && _step == 0 ? 1U : _faces;
+        const std::size_t faces = _nodes.list().empty() && _nodes.step() == 0
+                                      ? 1U
+                                      : _nodes.face_pairs();
         for (std::size_t face = 0; face < faces; ++face) {
-            if (const NodeNum number = number_of(face); number != NO_NODE) {
+            if (const NodeNum number = _nodes.number_of(face);
+                number != NO_NODE) {
                 visit(number);
             }
         }
@@ -63,9 +55,9 @@ class Side {
     void write_moved(ThermalMesh& mesh, NodeNum shift,
                      SubmodelId submodel) const {
         std::size_t with_node = 0;
-        std::vector<NodeNum> moved(_faces, NO_NODE);
-        for (std::size_t face = 0; face < _faces; ++face) {
-            const NodeNum number = number_of(face);
+        std::vector<NodeNum> moved(_nodes.face_pairs(), NO_NODE);
+        for (std::size_t face = 0; face < moved.size(); ++face) {
+            const NodeNum number = _nodes.number_of(face);
             if (number == NO_NODE) {
                 continue;
             }
@@ -78,11 +70,11 @@ class Side {
                                             std::to_string(moved[face]));
             }
         }
-        const bool stepped = _list.empty() && with_node == _faces;
+        const bool stepped = _nodes.list().empty() && with_node == moved.size();
         if (stepped || with_node == 0U) {
             moved.clear();
         }
-        const NodeNum start = stepped ? _start + shift : _start;
+        const NodeNum start = _nodes.start() + (stepped ? shift : 0);
         if (_side == 1U) {
             mesh.set_node1_start(start);
             mesh.set_node1_numbers(std::move(moved));
@@ -95,16 +87,8 @@ class Side {
     }
 
   private:
-    [[nodiscard]] NodeNum number_of(std::size_t face) const {
-        return _list.empty() ? _start + (to_idx(face) * _step) : _list[face];
-    }
-
     unsigned _side;
-    std::size_t _faces;
-    NodeNum _start;
-    NodeNum _step;
-    std::span<const NodeNum> _list;
-    SubmodelId _submodel;
+    SideNodes _nodes;
 };
 
 // Calls visit(item, side) for both sides of every item.

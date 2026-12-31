@@ -221,11 +221,6 @@ class ThermalMesh {
     [[nodiscard]] NodeNum node_of(MeshIndex i, MeshIndex j,
                                   unsigned side) const;
 
-    /// The same as the node's key, which also holds the submodel of the side
-    /// (see submodels.hpp); NO_NODE for a face without a node. Throws
-    /// std::invalid_argument for a number no node can have too.
-    [[nodiscard]] NodeKey key_of(MeshIndex i, MeshIndex j, unsigned side) const;
-
   private:
     void validate() const;
 
