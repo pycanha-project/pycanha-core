@@ -83,6 +83,9 @@ class EntitiesHelper {
 };
 
 class ThermalMathematicalModel {
+    // Flattens the network and the geometry with the same offsets.
+    friend class ThermalModel;
+
   public:
     ThermalMathematicalModel(const ThermalMathematicalModel&) = delete;
     ThermalMathematicalModel& operator=(const ThermalMathematicalModel&) =
@@ -349,6 +352,14 @@ class ThermalMathematicalModel {
     bool _time_synchronized{false};
 
     void associate_resources();
+    // The offset of each submodel id for flatten(): those of its default
+    // numbering, for numbers up to `largest` in absolute value besides those
+    // of the nodes, or the given ones, checked.
+    [[nodiscard]] std::vector<std::optional<NodeNum>> default_offsets(
+        NodeNum largest = 0) const;
+    [[nodiscard]] std::vector<std::optional<NodeNum>> given_offsets(
+        std::span<const SubmodelId> submodels,
+        std::span<const NodeNum> offsets) const;
     // Flattens with offsets[id] for the nodes of submodel id (none when it
     // was not given; one outside the node number range is refused).
     FlattenMapping flatten_with(

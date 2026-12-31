@@ -30,10 +30,6 @@
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
 #include "pycanha-core/tmm/thermalmodel.hpp"
 
-// Catch2's assertion macros expand to branches, which the complexity check
-// counts against every test case.
-// NOLINTBEGIN(readability-function-cognitive-complexity)
-
 using Catch::Matchers::ContainsSubstring;
 using pycanha::NodeNum;
 using pycanha::ROOT_SUBMODEL;
@@ -240,6 +236,93 @@ TEST_CASE("geometry submodels: the faces of a node of a submodel",
     REQUIRE(model->gmm().faces_of_node(101, ids.side_1).empty());
 }
 
+namespace {
+
+// The numbers and the submodel of side 1 of an item.
+[[nodiscard]] std::pair<std::vector<NodeNum>, SubmodelId> side_1(
+    ThermalModel& model, const std::string& name) {
+    const ThermalMesh& mesh = model.gmm().get_item(name)->thermal_mesh();
+    std::vector<NodeNum> numbers;
+    numbers.reserve(mesh.get_number_of_pair_faces());
+    for (pycanha::MeshIndex face = 0; face < mesh.get_number_of_pair_faces();
+         ++face) {
+        numbers.push_back(mesh.node_of(face % 3U, face / 3U, 1U));
+    }
+    return {numbers, mesh.get_node1_submodel()};
+}
+
+}  // namespace
+
+TEST_CASE("geometry submodels: flatten moves the geometry with the network",
+          "[submodels][gmm][flatten]") {
+    Sides ids;
+    const auto model = plates_in_submodels(ids);
+    static_cast<void>(model->build_tmm_from_gmm());
+    const auto mapping = model->flatten();
+
+    // The largest number is 106, so ctr:1 is 1001 and plm:1 is 2001.
+    REQUIRE(mapping.numbers.size() == 12U);
+    REQUIRE_FALSE(model->gmm().mesh().has_submodel_nodes());
+    REQUIRE(model->gmm().faces_of_node(2001).size() == 1U);
+    REQUIRE(model->build_tmm_from_gmm().existing.in_place);
+    REQUIRE(model->tmm().nodes().node_numbers().back() == 2006);
+
+    model->unflatten(mapping);
+    REQUIRE(side_1(*model, "second") ==
+            std::pair{std::vector<NodeNum>{1, 2, 3, 4, 5, 6}, ids.side_1});
+    REQUIRE(model->tmm().nodes().is_node(1, ids.side_1));
+    REQUIRE(model->build_tmm_from_gmm().existing.in_place);
+}
+
+TEST_CASE("geometry submodels: flatten a geometry without a network",
+          "[submodels][gmm][flatten]") {
+    // A start and a step that skip a face, and a list.
+    Sides ids;
+    const auto model = plates_in_submodels(ids);
+    const auto item = model->gmm().get_item("second");
+    ThermalMesh mesh = item->thermal_mesh();
+    mesh.set_node1_start(-2);
+    mesh.set_node2_numbers({5, 5, NO_NODE, 7, 8, 9});
+    item->set_thermal_mesh(std::move(mesh));
+    ThermalMesh without_nodes;
+    without_nodes.set_node1_submodel(ids.side_1);
+    add_plate(*model, "without nodes", std::move(without_nodes), 2.0);
+
+    const std::vector<SubmodelId> submodels{ids.side_1, ids.side_2};
+    const std::vector<NodeNum> offsets{500, 600};
+    const auto mapping = model->flatten(submodels, offsets);
+    REQUIRE(side_1(*model, "second").first ==
+            std::vector<NodeNum>{498, NO_NODE, 500, 501, 502, 503});
+    REQUIRE(model->gmm().faces_of_node(605).size() == 2U);
+    REQUIRE(model->gmm().faces_of_node(599).empty());
+
+    model->unflatten(mapping);
+    REQUIRE(
+        side_1(*model, "second") ==
+        std::pair{std::vector<NodeNum>{-2, NO_NODE, 0, 1, 2, 3}, ids.side_1});
+    REQUIRE(model->gmm().faces_of_node(5, ids.side_2).size() == 2U);
+    REQUIRE(model->gmm()
+                .get_item("without nodes")
+                ->thermal_mesh()
+                .get_node1_submodel() == ids.side_1);
+}
+
+TEST_CASE("geometry submodels: a refused flatten changes nothing",
+          "[submodels][gmm][flatten]") {
+    Sides ids;
+    const auto model = plates_in_submodels(ids);
+    static_cast<void>(model->build_tmm_from_gmm());
+    // ctr:1 on node 101 of the root; then plm without an offset.
+    REQUIRE_THROWS_AS(model->flatten(std::vector{ids.side_1, ids.side_2},
+                                     std::vector<NodeNum>{100, 600}),
+                      std::invalid_argument);
+    REQUIRE_THROWS_AS(
+        model->flatten(std::vector{ids.side_1}, std::vector<NodeNum>{500}),
+        std::invalid_argument);
+    REQUIRE(side_1(*model, "second").second == ids.side_1);
+    REQUIRE(model->tmm().nodes().is_node(1, ids.side_1));
+}
+
 TEST_CASE("geometry submodels: numbers no node can have are refused",
           "[submodels][conduction][gmm]") {
     // In the root, the key of node 1 of submodel 1 would name that node.
@@ -250,5 +333,3 @@ TEST_CASE("geometry submodels: numbers no node can have are refused",
     REQUIRE_THROWS_AS(model.build_tmm_from_gmm(), std::invalid_argument);
     REQUIRE_THROWS_AS(model.gmm().mesh(), std::invalid_argument);
 }
-
-// NOLINTEND(readability-function-cognitive-complexity)

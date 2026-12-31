@@ -525,8 +525,12 @@ ThermalMathematicalModel::flattened(std::span<const SubmodelId> submodels,
 }
 
 FlattenMapping ThermalMathematicalModel::flatten() {
+    return flatten_with(default_offsets());
+}
+
+std::vector<std::optional<NodeNum>> ThermalMathematicalModel::default_offsets(
+    NodeNum largest) const {
     const Nodes& stored = nodes();
-    NodeNum largest = 0;
     for (const auto* block :
          {&stored._diff_node_keys, &stored._bound_node_keys}) {
         for (const NodeKey key : *block) {
@@ -550,11 +554,17 @@ FlattenMapping ThermalMathematicalModel::flatten() {
                 ? position * block_size
                 : std::numeric_limits<NodeNum>::max();
     }
-    return flatten_with(offsets);
+    return offsets;
 }
 
 FlattenMapping ThermalMathematicalModel::flatten(
     std::span<const SubmodelId> submodels, std::span<const NodeNum> offsets) {
+    return flatten_with(given_offsets(submodels, offsets));
+}
+
+std::vector<std::optional<NodeNum>> ThermalMathematicalModel::given_offsets(
+    std::span<const SubmodelId> submodels,
+    std::span<const NodeNum> offsets) const {
     if (submodels.size() != offsets.size()) {
         throw std::invalid_argument(
             "flatten: " + std::to_string(submodels.size()) + " submodels but " +
@@ -577,7 +587,7 @@ FlattenMapping ThermalMathematicalModel::flatten(
         }
         offset = offsets[entry];
     }
-    return flatten_with(by_id);
+    return by_id;
 }
 
 FlattenMapping ThermalMathematicalModel::flatten_with(

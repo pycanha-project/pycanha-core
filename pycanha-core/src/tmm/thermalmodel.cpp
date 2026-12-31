@@ -1,12 +1,18 @@
 #include "pycanha-core/tmm/thermalmodel.hpp"
 
+#include <spdlog/spdlog.h>
+
+#include <algorithm>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <span>
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <vector>
 
+#include "../gmm/scene/renumber_sides.hpp"
 #include "pycanha-core/conduction/builder.hpp"
 #include "pycanha-core/conduction/options.hpp"
 #include "pycanha-core/globals.hpp"
@@ -19,6 +25,7 @@
 #include "pycanha-core/tmm/nodes.hpp"
 #include "pycanha-core/tmm/submodels.hpp"
 #include "pycanha-core/tmm/thermalmathematicalmodel.hpp"
+#include "pycanha-core/utils/logger.hpp"
 
 namespace pycanha {
 
@@ -141,15 +148,82 @@ conduction::TmmBuildReport ThermalModel::build_tmm_from_gmm(
     return conduction::build_tmm_from_gmm(*this, options);
 }
 
-FlattenMapping ThermalModel::flatten() { return _tmm->flatten(); }
+FlattenMapping ThermalModel::flatten() {
+    if (!gmm::detail::has_submodel_sides(*_gmm)) {
+        return _tmm->flatten();
+    }
+    return flatten_with(
+        _tmm->default_offsets(gmm::detail::largest_node_number(*_gmm)));
+}
 
 FlattenMapping ThermalModel::flatten(std::span<const SubmodelId> submodels,
                                      std::span<const NodeNum> offsets) {
-    return _tmm->flatten(submodels, offsets);
+    if (!gmm::detail::has_submodel_sides(*_gmm)) {
+        return _tmm->flatten(submodels, offsets);
+    }
+    return flatten_with(_tmm->given_offsets(submodels, offsets));
+}
+
+FlattenMapping ThermalModel::flatten_with(
+    std::span<const std::optional<NodeNum>> offsets) {
+    auto geometry = gmm::detail::plan_flatten(*_gmm, offsets);
+
+    // Two nodes that would get the same number, one of them maybe only in the
+    // geometry. Those of the network alone are checked by its own flatten.
+    auto keys = geometry.keys;
+    for (const NodeKey key : _tmm->nodes().node_keys()) {
+        const auto& offset =
+            offsets[std::to_underlying(node_key::submodel(key))];
+        // A submodel of the network without an offset is refused below.
+        if (offset.has_value() || !node_key::in_submodel(key)) {
+            keys.emplace_back(node_key::number(key) + offset.value_or(0), key);
+        }
+    }
+    std::ranges::sort(keys);
+    const auto same_number = std::ranges::adjacent_find(
+        keys, [](const auto& first, const auto& second) {
+            return first.first == second.first && first.second != second.second;
+        });
+    if (same_number != keys.end()) {
+        const SubmodelRegistry& names = submodels();
+        throw std::invalid_argument(
+            "flatten: nodes " +
+            detail::node_key_label(names, same_number->second) + " and " +
+            detail::node_key_label(names, std::next(same_number)->second) +
+            " would both be node " + std::to_string(same_number->first));
+    }
+
+    FlattenMapping mapping = _tmm->flatten_with(offsets);
+    std::vector<std::pair<NodeNum, NodeKey>> moved(mapping.numbers.size());
+    std::ranges::transform(
+        mapping.numbers, mapping.keys, moved.begin(),
+        [](NodeNum number, NodeKey key) { return std::pair{number, key}; });
+    std::ranges::copy_if(
+        geometry.keys, std::back_inserter(moved),
+        [](const auto& entry) { return node_key::in_submodel(entry.second); });
+    std::ranges::sort(moved);
+    const auto repeated = std::ranges::unique(moved);
+    moved.erase(repeated.begin(), repeated.end());
+    mapping.numbers.resize(moved.size());
+    mapping.keys.resize(moved.size());
+    std::ranges::transform(moved, mapping.numbers.begin(),
+                           [](const auto& entry) { return entry.first; });
+    std::ranges::transform(moved, mapping.keys.begin(),
+                           [](const auto& entry) { return entry.second; });
+    geometry.apply();
+    return mapping;
 }
 
 void ThermalModel::unflatten(const FlattenMapping& mapping) {
     _tmm->unflatten(mapping);
+    auto geometry = gmm::detail::plan_unflatten(*_gmm, mapping);
+    geometry.apply();
+    if (geometry.sides_left > 0U) {
+        SPDLOG_LOGGER_WARN(get_logger(),
+                           "unflatten: {} sides of the geometry stay in ROOT: "
+                           "their faces do not all go back to one submodel",
+                           geometry.sides_left);
+    }
 }
 
 std::shared_ptr<ThermalModel> ThermalModel::copy(
