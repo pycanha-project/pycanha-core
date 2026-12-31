@@ -21,10 +21,19 @@ TEST_CASE("DenseTimeSeries stores rows and interpolates",
     const Eigen::VectorXd mid = series.interpolate(0.5);
     REQUIRE(mid(0) == Catch::Approx(5.0));
     REQUIRE(mid(1) == Catch::Approx(15.0));
+}
 
-    const Eigen::VectorXd extrapolated = series.interpolate(-0.5);
-    REQUIRE(extrapolated(0) == Catch::Approx(-5.0));
-    REQUIRE(extrapolated(1) == Catch::Approx(5.0));
+TEST_CASE("DenseTimeSeries holds its first and last value outside its times",
+          "[thermaldata][dense]") {
+    DenseTimeSeries series(3, 1);
+    series.set_row(0, 0.0, Eigen::VectorXd::Constant(1, 0.0));
+    series.set_row(1, 100.0, Eigen::VectorXd::Constant(1, 10.0));
+    series.set_row(2, 200.0, Eigen::VectorXd::Constant(1, 4.0));
+
+    REQUIRE(series.interpolate(-50.0)(0) == 0.0);
+    REQUIRE(series.interpolate(0.0)(0) == 0.0);
+    REQUIRE(series.interpolate(200.0)(0) == 4.0);
+    REQUIRE(series.interpolate(250.0)(0) == 4.0);
 }
 
 TEST_CASE("DenseTimeSeries resizes resets and handles single row",

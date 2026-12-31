@@ -23,6 +23,8 @@ class DenseTimeSeries {
     void set_row(Index row_idx, double time,
                  const Eigen::Ref<const Eigen::VectorXd>& row_values);
 
+    /// Linear between the stored times; the first value before them and the
+    /// last one after them.
     [[nodiscard]] Eigen::VectorXd interpolate(double query_time) const;
 
     [[nodiscard]] Index num_timesteps() const noexcept;

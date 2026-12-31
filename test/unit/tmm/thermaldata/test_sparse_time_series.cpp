@@ -33,6 +33,10 @@ TEST_CASE("SparseTimeSeries validates patterns and interpolates",
     REQUIRE(interpolated.coeff(0, 0) == Catch::Approx(2.0));
     REQUIRE(interpolated.coeff(1, 1) == Catch::Approx(3.0));
 
+    // The first and the last matrix outside the times.
+    REQUIRE(series.interpolate(-0.5).coeff(0, 0) == 1.0);
+    REQUIRE(series.interpolate(1.5).coeff(0, 0) == 3.0);
+
     SparseTimeSeries::SparseMatrixType mismatched(2, 2);
     mismatched.insert(0, 1) = 1.0;
     mismatched.makeCompressed();
