@@ -23,6 +23,8 @@ class SparseTimeSeries {
     [[nodiscard]] SparseMatrixType& at(Index i);
     [[nodiscard]] double time_at(Index i) const;
 
+    /// Linear between the stored times; the first value before them and the
+    /// last one after them.
     [[nodiscard]] SparseMatrixType interpolate(double query_time) const;
 
     [[nodiscard]] Index num_timesteps() const noexcept;

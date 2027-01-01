@@ -122,7 +122,7 @@ SparseTimeSeries::SparseMatrixType SparseTimeSeries::interpolate(
     }
 
     const detail::InterpLocation location =
-        detail::locate(_times.data(), _times.size(), query_time);
+        detail::locate_held(_times.data(), _times.size(), query_time);
     const Index lower_index = location.lower_index;
     const Index upper_index = lower_index + 1;
 

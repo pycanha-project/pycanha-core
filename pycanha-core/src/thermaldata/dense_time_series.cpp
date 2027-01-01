@@ -49,7 +49,7 @@ Eigen::VectorXd DenseTimeSeries::interpolate(double query_time) const {
     }
 
     const detail::InterpLocation location =
-        detail::locate(_times.data(), num_timesteps(), query_time);
+        detail::locate_held(_times.data(), num_timesteps(), query_time);
     const Index lower_index = location.lower_index;
     const Index upper_index = lower_index + 1;
 

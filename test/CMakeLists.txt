@@ -121,6 +121,7 @@ set(UNIT_TEST_SOURCES
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_thermal_network.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_thermal_mathematical_model.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_esatan_reader.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/test_tmd_files.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/parameters/test_parameters.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/parameters/test_internal_parameters.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/unit/tmm/parameters/test_formulas.cpp"

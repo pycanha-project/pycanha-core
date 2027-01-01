@@ -99,4 +99,11 @@ struct InterpLocation {
             .above_range = false};
 }
 
+// locate() for data that hold their first and last value outside their range.
+// They must have at least one value.
+[[nodiscard]] inline InterpLocation locate_held(const double* x_data,
+                                                Index size, double query) {
+    return locate(x_data, size, std::clamp(query, x_data[0], x_data[size - 1]));
+}
+
 }  // namespace pycanha::detail

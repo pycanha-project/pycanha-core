@@ -24,6 +24,10 @@ TEST_CASE("DenseMatrixTimeSeries stores matrices and interpolates",
     REQUIRE(series.cols() == 2);
     REQUIRE(midpoint(0, 0) == Catch::Approx(3.0));
     REQUIRE(midpoint(1, 1) == Catch::Approx(6.0));
+
+    // The first and the last matrix outside the times.
+    REQUIRE(series.interpolate(-5.0)(0, 0) == 1.0);
+    REQUIRE(series.interpolate(15.0)(0, 0) == 5.0);
 }
 
 TEST_CASE("DenseMatrixTimeSeries validates dimensions and time ordering",
