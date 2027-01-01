@@ -340,7 +340,8 @@ class Solver {
     /// Starts the relaxation of a solve(): call after
     /// refresh_live_settings().
     void begin_relaxation();
-    /// Starts an iteration loop: the steady state, or one time step.
+    /// Starts an iteration loop: the steady state, a time step, or a half of a
+    /// damped one.
     void begin_relaxation_loop() noexcept;
     /// Sizes the vectors of the adaptive relaxation for relaxation_mode.
     void size_relaxation();

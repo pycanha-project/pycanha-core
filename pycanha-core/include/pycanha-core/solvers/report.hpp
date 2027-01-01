@@ -74,12 +74,25 @@ using ReportValue =
                  std::vector<double>>;
 using ReportDict = std::map<std::string, ReportValue, std::less<>>;
 
+/// One entry per time step of the last solve(); empty for the steady state.
+struct StepHistory {
+    std::vector<double> time;     ///< End of the step [s].
+    std::vector<int> iterations;  ///< Of both halves in a damped step.
+    std::vector<double> max_dT;   ///< Largest change of the last iteration [K].
+    std::vector<std::uint8_t> converged;  ///< 1 when it met the tolerance.
+    std::vector<std::uint8_t> damped;     ///< 1 when it was made of two halves.
+    /// Heat stored minus heat that entered, over the time step [W] (see the
+    /// setting energy_balance); empty without it.
+    std::vector<double> energy_balance;
+};
+
 /// What the last solve() did. initialize() clears it.
 /**
  * The counters are aggregates kept during the run (a few additions per
  * iteration and two clock reads around each callback); the text is built
  * only by to_string(). Only the first max_listed_steps non-converged steps
- * are listed, all of them are counted.
+ * are listed, all of them are counted. The data of each step are in history,
+ * which to_string() and to_dict() leave out.
  */
 struct SolverReport {
     static constexpr std::size_t max_listed_steps = 100;
@@ -89,11 +102,15 @@ struct SolverReport {
 
     /// Time steps done; 0 for the steady state.
     int steps = 0;
+    /// Those made of two implicit halves (see the setting
+    /// cn_oscillation_damping). The first step of a run is one of them whenever
+    /// some node responds faster than the time step.
+    int damped_steps = 0;
     /// Iterations of every loop, added up.
     int iterations = 0;
-    /// The longest iteration loop.
+    /// The most iterations of a step, both halves of a damped one added up.
     int max_step_iterations = 0;
-    /// Loops that stopped at max_iterations.
+    /// Steps with a loop that stopped at max_iterations.
     int nonconverged_steps = 0;
     /// The first max_listed_steps of them.
     std::vector<NonConvergedStep> nonconverged;
@@ -107,6 +124,11 @@ struct SolverReport {
     /// where it adds up over the steps, can leave a few times more. Rounding
     /// errors, the same as a direct solve's, come on top.
     double reuse_error = 0.0;
+    /// The largest absolute value of history.energy_balance [W]; 0 without
+    /// the setting energy_balance.
+    double energy_balance = 0.0;
+    /// The data of each time step.
+    StepHistory history;
 
     /// The smallest relaxation factor an iteration used (see the setting
     /// relaxation), and the factor of the last iteration that did not take

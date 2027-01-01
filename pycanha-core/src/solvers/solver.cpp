@@ -122,7 +122,7 @@ class ScopeTimer {
     std::chrono::steady_clock::time_point _start;
 };
 
-constexpr int explain_name_width = 19;
+constexpr int explain_name_width = 26;
 constexpr int explain_value_width = 21;
 
 std::string explain_line(std::string_view name, std::string_view value,
@@ -516,6 +516,10 @@ void Solver::record_step_iterations(int step, double time, int iterations,
     _report.max_step_iterations =
         std::max(_report.max_step_iterations, iterations);
     _report.max_dT = max_dT;
+    _report.history.time.push_back(time);
+    _report.history.iterations.push_back(iterations);
+    _report.history.max_dT.push_back(max_dT);
+    _report.history.converged.push_back(static_cast<std::uint8_t>(converged));
     record_reuse_error();
     if (!converged) {
         // The report counts time steps from 1.

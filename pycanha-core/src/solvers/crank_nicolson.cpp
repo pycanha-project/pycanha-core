@@ -9,7 +9,9 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <memory>
+#include <numeric>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -218,6 +220,27 @@ void append_or_replace_sparse_sample(SparseTimeSeries& series, double time,
     series.push_back(time, std::move(matrix));
 }
 
+// Calls visit(row, column, value) for every coupling that is not zero.
+template <typename Visit>
+void for_each_coupling(const SpMatRow& couplings, const Visit& visit) {
+    for (Index row = 0; row < couplings.outerSize(); ++row) {
+        for (SpMatRow::InnerIterator it(couplings, row); it; ++it) {
+            if (it.value() != 0.0) {
+                visit(row, it.col(), it.value());
+            }
+        }
+    }
+}
+
+void reserve(StepHistory& history, std::size_t steps, bool energy_balance) {
+    history.time.reserve(steps);
+    history.iterations.reserve(steps);
+    history.max_dT.reserve(steps);
+    history.converged.reserve(steps);
+    history.damped.reserve(steps);
+    history.energy_balance.reserve(energy_balance ? steps : 0);
+}
+
 }  // namespace
 
 CrankNicolson::CrankNicolson(
@@ -295,23 +318,24 @@ void CrankNicolson::prepare(bool log_warnings) {
                              {.symmetric = _symmetric,
                               .radiation = has_radiation(),
                               .skip_unchanged = false,
-                              .keep_matrix = keeps_matrix_after_solve(),
                               .fixed_couplings = _resolved.fixed_couplings});
 
     _rhs = VectorXd::Zero(nd);
     _capacities_n0 = VectorXd::Zero(nd);
     _t_n0 = VectorXd::Zero(nd);
     _capacities = VectorXd::Zero(nd);
-    _capacities_inverse = VectorXd::Zero(nd);
     _capacity_diagonal = VectorXd::Zero(nd);
     _radiation_linear_term = VectorXd::Zero(nd);
     _kt_q_n0 = VectorXd::Zero(nd);
+    _kt_q_end = VectorXd::Zero(_resolved.cn_oscillation_damping ? nd : 0);
     _a_times_t = VectorXd::Zero(nd);
     _ones_domain = VectorXd::Ones(nd);
     _ones_boundary = VectorXd::Ones(nb);
     _t3_domain = VectorXd::Zero(nd);
     _t4_domain = VectorXd::Zero(nd);
     _t4_boundary = VectorXd::Zero(nb);
+    // Here, so that estimate_memory() counts them.
+    find_zero_capacity_nodes();
 
     if (!_network->analyze()) {
         throw std::runtime_error(std::string(name()) + ": analysis failed (" +
@@ -328,14 +352,14 @@ SolverMemory CrankNicolson::memory_now() const {
         memory.exact = _network->factor_bytes_exact();
         memory.matrix = _network->matrix_bytes();
     }
-    memory.matrix += bytes_of(_rhs) + bytes_of(_capacities_n0) +
-                     bytes_of(_t_n0) + bytes_of(_capacities) +
-                     bytes_of(_capacities_inverse) +
-                     bytes_of(_capacity_diagonal) + bytes_of(_t3_domain) +
-                     bytes_of(_t4_domain) + bytes_of(_t4_boundary) +
-                     bytes_of(_radiation_linear_term) + bytes_of(_kt_q_n0) +
-                     bytes_of(_a_times_t) + bytes_of(_ones_domain) +
-                     bytes_of(_ones_boundary) + common_bytes();
+    memory.matrix +=
+        bytes_of(_rhs) + bytes_of(_capacities_n0) + bytes_of(_t_n0) +
+        bytes_of(_capacities) + bytes_of(_capacity_diagonal) +
+        bytes_of(_zero_capacity_nodes) + bytes_of(_t3_domain) +
+        bytes_of(_t4_domain) + bytes_of(_t4_boundary) +
+        bytes_of(_radiation_linear_term) + bytes_of(_kt_q_n0) +
+        bytes_of(_kt_q_end) + bytes_of(_a_times_t) + bytes_of(_ones_domain) +
+        bytes_of(_ones_boundary) + common_bytes();
     memory.output = output_bytes();
     return memory;
 }
@@ -489,6 +513,7 @@ void CrankNicolson::restart_solve() {
 void CrankNicolson::solve() {
     // Throws first when the solver is not initialised.
     restart_solve();
+    check_formulas_unchanged({});
     const auto start = Clock::now();
     begin_solve_report();
     refresh_live_settings();
@@ -497,62 +522,68 @@ void CrankNicolson::solve() {
     SPDLOG_LOGGER_INFO(get_logger(), "{} solving...", name());
 
     const FormulaExecutionGuard formula_execution(*this);
+    reserve(_report.history, to_sizet(num_time_steps),
+            _resolved.energy_balance);
     begin_retracer();
     begin_relaxation();
 
     callback_transient_time_change();
+    check_formulas_unchanged("time change");
     callback_solver_loop();
+    check_formulas_unchanged("solver loop");
+    report_zero_capacity_nodes();
     outputs_first_last();
 
+    int damped_later = 0;
     for (time_iter = 0; time_iter < num_time_steps; ++time_iter) {
         callback_solver_loop();
-        build_conductance_matrix();
-        build_heat_flux();
-        store_heat_flux_at_n0();
-
-        time += _resolved.time_step;
-        tmm.time = time;
-        callback_transient_time_change();
+        check_formulas_unchanged("solver loop");
+        const bool damped = begin_step();
+        const double end = time + _resolved.time_step;
 
         int iterations = 0;
-        bool converged = false;
-        begin_relaxation_loop();
-        for (solver_iter = 0; solver_iter < _resolved.max_iterations;
-             ++solver_iter) {
-            iterations = solver_iter + 1;
-            callback_solver_loop();
-            build_conductance_matrix();
-            build_heat_flux();
-            solve_step();
-
-            // On the whole change dTd, whatever the relaxation.
-            converged = temperature_convergence_check();
-
-            {
-                PYCANHA_PROFILE_SCOPE("Write Td in TMM");
-                const double factor = relaxation_factor(converged);
-                if (factor < 1.0) {
-                    Td += factor * dTd;
-                } else {
-                    Td = Td_solver;
-                }
+        bool converged = true;
+        VectorXd middle_change;
+        if (damped) {
+            ++_report.damped_steps;
+            damped_later += time_iter > 0 ? 1 : 0;
+            converged =
+                iterate_until(time + (0.5 * _resolved.time_step), iterations);
+            if (!converged) {
+                middle_change = dTd;
             }
-            // The retracer judges the temperatures this solve produced
-            // against the trace whose couplings it used.
-            converged = converged && retracer_accepts();
-
-            if (converged) {
-                break;
+            if (_resolved.energy_balance) {
+                add_to_energy_balance();
             }
+            store_start();
         }
+        const bool end_converged = iterate_until(end, iterations);
+        if (end_converged && !converged) {
+            // The report lists the change of the half that did not converge.
+            dTd = middle_change;
+            max_dT = dTd.cwiseAbs().maxCoeff();
+        }
+        converged = converged && end_converged;
         record_step_iterations(time_iter, time, iterations, converged);
+        _report.history.damped.push_back(static_cast<std::uint8_t>(damped));
+        if (_resolved.energy_balance) {
+            add_to_energy_balance();
+            _report.history.energy_balance.push_back(_energy_balance);
+            _report.energy_balance =
+                std::max(_report.energy_balance, std::abs(_energy_balance));
+        }
+        if (_resolved.cn_oscillation_damping) {
+            store_heat_flux_at_end();
+        }
         _inside_step = false;
 
         callback_transient_after_timestep();
+        check_formulas_unchanged("after time step");
         outputs();
     }
 
     outputs_first_last();
+    report_damped_steps(damped_later);
     record_retracer();
     finish_solve_report(start);
     end_retracer();
@@ -567,11 +598,155 @@ void CrankNicolson::release() noexcept {
     _initialized = false;
 }
 
+void CrankNicolson::find_zero_capacity_nodes() {
+    _zero_capacity_nodes.clear();
+    const double threshold = _resolved.zero_capacity_threshold;
+    if (!_resolved.zero_capacity_handling || (Cd.array() > threshold).all()) {
+        return;
+    }
+    for (Index node = 0; node < nd; ++node) {
+        if (Cd[node] <= threshold) {
+            _zero_capacity_nodes.push_back(node);
+        }
+    }
+}
+
+void CrankNicolson::report_zero_capacity_nodes() {
+    const double threshold = _resolved.zero_capacity_threshold;
+    const Index count = (Cd.array() <= threshold).count();
+    if (count == 0) {
+        return;
+    }
+    if (!_resolved.zero_capacity_handling) {
+        warn(std::format(
+            "{} of {} nodes have no capacity and zero_capacity_handling = "
+            "false: their temperatures can alternate from step to step "
+            "without settling",
+            count, nd));
+        return;
+    }
+    const double total = Cd.sum();
+    const double held = (Cd.array() <= threshold).select(Cd, 0.0).sum();
+    const double percent = total > 0.0 ? 100.0 * held / total : 0.0;
+    constexpr double large_percent = 1.0;
+    if (percent > large_percent) {
+        warn(std::format(
+            "{} of {} nodes have C <= zero_capacity_threshold = {} J/K and "
+            "hold {:.3g} % of the capacity of the model: their steps are "
+            "first order in time; a lower threshold takes fewer nodes",
+            count, nd, threshold, percent));
+        return;
+    }
+    SPDLOG_LOGGER_INFO(get_logger(),
+                       "{}: {} of {} nodes are zero-capacity nodes (C <= {} "
+                       "J/K), with {:.3g} % of the capacity of the model.",
+                       name(), count, nd, threshold, percent);
+}
+
+bool CrankNicolson::begin_step() {
+    find_zero_capacity_nodes();
+    const bool damping = _resolved.cn_oscillation_damping;
+    if (damping) {
+        // Kept from the last step: build_capacities() writes the others.
+        _capacities_n0.swap(_capacities);
+    }
+    build_conductance_matrix();
+    build_heat_flux();
+    store_heat_flux_at_n0();
+    const bool damped = damping && starts_with_jump();
+    if (_resolved.energy_balance) {
+        // Half of what enters at the start of a plain step: the exchange
+        // between the nodes cancels in the sum.
+        _energy_balance = damped ? 0.0 : -0.5 * _kt_q_n0.sum();
+    }
+    if (damped) {
+        _kt_q_n0.setZero();
+    } else {
+        for (const Index node : _zero_capacity_nodes) {
+            _kt_q_n0[node] = 0.0;
+        }
+    }
+    store_start();
+    _inside_step = true;
+    return damped;
+}
+
+bool CrankNicolson::starts_with_jump() {
+    PYCANHA_PROFILE_SCOPE("Jump test");
+    // build_rhs() writes it later.
+    VectorXd& diagonal = _rhs;
+    _network->diagonal(diagonal);
+    // Below this C / G a plain step changes the sign of what is left of a
+    // jump instead of only making it smaller.
+    const double light = 0.5 * _resolved.time_step;
+    const double tolerance = _resolved.cn_oscillation_tolerance;
+    for (Index node = 0; node < nd; ++node) {
+        const double conductance = diagonal[node] - _capacity_diagonal[node];
+        const double capacity = _capacities[node];
+        if (capacity > light * conductance) {
+            continue;
+        }
+        if (time_iter == 0) {
+            return true;
+        }
+        // What goes on from step to step is the rate of change f / C: with a
+        // capacity that falls, the same heat flow is out of balance.
+        const double capacity_end = _capacities_n0[node];
+        const double kept =
+            capacity < capacity_end ? capacity / capacity_end : 1.0;
+        if (std::abs(_kt_q_n0[node] - (kept * _kt_q_end[node])) >
+            tolerance * conductance) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void CrankNicolson::store_start() {
+    _capacities_n0 = _capacities;
+    _t_n0 = Td;
+}
+
+bool CrankNicolson::iterate_until(double end, int& iterations) {
+    time = end;
+    tmm.time = time;
+    callback_transient_time_change();
+    check_formulas_unchanged("time change");
+
+    begin_relaxation_loop();
+    for (solver_iter = 0; solver_iter < _resolved.max_iterations;
+         ++solver_iter) {
+        ++iterations;
+        callback_solver_loop();
+        check_formulas_unchanged("solver loop");
+        build_conductance_matrix();
+        build_heat_flux();
+        solve_step();
+
+        // On the whole change dTd, whatever the relaxation.
+        const bool converged = temperature_convergence_check();
+
+        {
+            PYCANHA_PROFILE_SCOPE("Write Td in TMM");
+            const double factor = relaxation_factor(converged);
+            if (factor < 1.0) {
+                Td += factor * dTd;
+            } else {
+                Td = Td_solver;
+            }
+        }
+        // The retracer judges the temperatures this solve produced against
+        // the trace whose couplings it used.
+        if (converged && retracer_accepts()) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void CrankNicolson::build_capacities() {
     PYCANHA_PROFILE_SCOPE("Build C");
     _capacities = Cd;
-    _capacities.array() += _resolved.capacity_delta;
-    _capacities_inverse = _capacities.cwiseInverse();
     if (_inside_step &&
         _resolved.capacity_scheme == CapacityScheme::AVERAGE_CAPACITY) {
         // (C^n + C)/2 on the change T - T^n.
@@ -580,10 +755,15 @@ void CrankNicolson::build_capacities() {
     } else {
         _capacity_diagonal = (2.0 / _resolved.time_step) * _capacities;
     }
+    // C/dt (T - T^n) = f: implicit Euler, the heat flow at the end only.
+    for (const Index node : _zero_capacity_nodes) {
+        _capacity_diagonal[node] *= 0.5;
+    }
 }
 
 // -K + 2C/dt at the current temperatures, couplings and capacities (with
-// capacity_scheme = AVERAGE_CAPACITY, inside a step, the mean of C and C^n).
+// capacity_scheme = AVERAGE_CAPACITY, inside a step, the mean of C and C^n;
+// C/dt in the zero-capacity nodes).
 void CrankNicolson::build_conductance_matrix() {
     build_capacities();
     PYCANHA_PROFILE_SCOPE("Linearization");
@@ -606,9 +786,61 @@ void CrankNicolson::store_heat_flux_at_n0() {
     // K Td + Qd, with K = -A: the network holds A + 2C/dt.
     _network->multiply(Td, _kt_q_n0);
     _kt_q_n0 = Qd - _kt_q_n0 + _capacity_diagonal.cwiseProduct(Td);
-    _capacities_n0 = _capacities;
-    _t_n0 = Td;
-    _inside_step = true;
+}
+
+void CrankNicolson::store_heat_flux_at_end() {
+    PYCANHA_PROFILE_SCOPE("Store Q_end");
+    // f in D (T - T^n) = f + f^n, with f^n weighed as in build_rhs(): it needs
+    // no matrix.
+    _kt_q_end = _capacity_diagonal.cwiseProduct(Td - _t_n0);
+    if (_resolved.capacity_scheme == CapacityScheme::AVERAGE_CAPACITY) {
+        _kt_q_end -= _kt_q_n0;
+    } else {
+        _kt_q_end.array() -=
+            (_capacities_n0.array() > 0.0)
+                .select(_capacities.array() / _capacities_n0.array(), 1.0) *
+            _kt_q_n0.array();
+    }
+}
+
+void CrankNicolson::add_to_energy_balance() {
+    PYCANHA_PROFILE_SCOPE("Energy balance");
+    const double stored = 0.5 * (_capacities + _capacities_n0).dot(Td - _t_n0) /
+                          _resolved.time_step;
+    _energy_balance += stored - (0.5 * heat_entering());
+}
+
+double CrankNicolson::heat_entering() {
+    sum_loads();
+    double heat = Q.head(nd).sum();
+    for_each_coupling(KLdb,
+                      [this, &heat](Index node, Index boundary, double value) {
+                          heat += value * (Tb[boundary] - Td[node]);
+                      });
+    for_each_coupling(
+        KRdb, [this, &heat](Index node, Index boundary, double value) {
+            const double squared = Td[node] * Td[node];
+            heat += value *
+                    (_t4_boundary[boundary] - (STF_BOLTZ * squared * squared));
+        });
+    return heat;
+}
+
+void CrankNicolson::report_damped_steps(int damped) {
+    // Up to a share of 10 % the error the damped steps add stays small.
+    constexpr int least = 10;
+    if (damped < least || 10 * damped <= num_time_steps - 1) {
+        return;
+    }
+    warn(std::format(
+        "{} of {} time steps ({:.3g} %) were damped; each one costs about as "
+        "much as two and is first order in time. Write what depends on the "
+        "time in the time-change callback and not after each step; or raise "
+        "cn_oscillation_tolerance ({} K); or take a shorter time step, only if "
+        "the loads really change that fast",
+        _report.damped_steps, _report.steps,
+        100.0 * _report.damped_steps / _report.steps,
+        _resolved.cn_oscillation_tolerance));
 }
 
 void CrankNicolson::build_rhs() {
@@ -621,16 +853,71 @@ void CrankNicolson::build_rhs() {
     }
     // 2C/dt (T - T^n) = C (f^n / C^n) + f: the rates of change at both ends,
     // thesis eq. 4.24. A node without capacity at the start of the step
-    // keeps f^n, as when C is constant.
+    // keeps f^n, as when C is constant (it is zero in a zero-capacity node).
     _rhs = Qd + (2.0 / _resolved.time_step) * _capacities.cwiseProduct(_t_n0);
     _rhs.array() +=
         (_capacities_n0.array() > 0.0)
             .select(_capacities.array() / _capacities_n0.array(), 1.0) *
         _kt_q_n0.array();
+    // C/dt (T - T^n) = f. Also with a threshold of 0: a capacity that is zero
+    // at the start of the step may grow in it.
+    for (const Index node : _zero_capacity_nodes) {
+        _rhs[node] = Qd[node] + (_capacity_diagonal[node] * _t_n0[node]);
+    }
+}
+
+void CrankNicolson::check_isolated_nodes() const {
+    if ((_capacity_diagonal.array() > 0.0).all()) {
+        return;
+    }
+    // The nodes joined by a coupling, each group known by one of its nodes.
+    std::vector<Index> parent(to_sizet(nd));
+    std::ranges::iota(parent, Index{0});
+    const auto group_of = [&parent](Index node) {
+        while (parent[to_sizet(node)] != node) {
+            const Index next = parent[to_sizet(node)];
+            parent[to_sizet(node)] = parent[to_sizet(next)];
+            node = parent[to_sizet(node)];
+        }
+        return node;
+    };
+    const auto join = [&parent, &group_of](Index row, Index column,
+                                           double /*value*/) {
+        parent[to_sizet(group_of(row))] = group_of(column);
+    };
+    for_each_coupling(KLdd, join);
+    for_each_coupling(KRdd, join);
+    // A capacity or a boundary node holds the whole group.
+    std::vector<bool> held(to_sizet(nd), false);
+    const auto hold = [&held, &group_of](Index row, Index /*column*/,
+                                         double /*value*/) {
+        held[to_sizet(group_of(row))] = true;
+    };
+    for (Index node = 0; node < nd; ++node) {
+        if (_capacity_diagonal[node] > 0.0) {
+            held[to_sizet(group_of(node))] = true;
+        }
+    }
+    for_each_coupling(KLdb, hold);
+    for_each_coupling(KRdb, hold);
+    for (Index node = 0; node < nd; ++node) {
+        if (!held[to_sizet(group_of(node))]) {
+            throw std::runtime_error(std::format(
+                "{}: the matrix is singular: node {} has no capacity, and no "
+                "conductive or radiative path to a node with capacity or to a "
+                "boundary node",
+                name(), tmm.nodes().node_label_from_idx(node)));
+        }
+    }
 }
 
 void CrankNicolson::solve_step() {
     PYCANHA_PROFILE_SCOPE("Solver Step");
+    if (_report.solves == 0) {
+        // From the couplings, because rounding hides most singular matrices
+        // from a Cholesky factorization and from Eigen's sparse ones.
+        check_isolated_nodes();
+    }
     build_rhs();
     if (_resolved.reuse_factors) {
         // Solved for the change from the last inner iteration: the residual
@@ -651,6 +938,13 @@ void CrankNicolson::solve_step() {
     // The network holds -K + 2C/dt, with a positive diagonal.
     const auto start = Clock::now();
     const detail::SolveOutcome outcome = _network->solve(_rhs, Td_solver);
+    // A capacity or a coupling may have become zero since the first step.
+    // PARDISO replaces a tiny pivot and goes on.
+    if (outcome.succeeded
+            ? outcome.factorized && _network->perturbed_pivots() > 0
+            : _network->zero_pivot()) {
+        check_isolated_nodes();
+    }
     if (!outcome.succeeded) {
         throw std::runtime_error(std::string(name()) + ": solve failed (" +
                                  _network->error_message() + ")");

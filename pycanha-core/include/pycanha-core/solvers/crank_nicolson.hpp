@@ -5,6 +5,7 @@
 #include <string_view>
 #include <vector>
 
+#include "pycanha-core/globals.hpp"
 #include "pycanha-core/solvers/settings.hpp"
 #include "pycanha-core/solvers/solver.hpp"
 
@@ -28,7 +29,19 @@ namespace pycanha::solvers::transient {
  * radiative couplings (see Settings: factorization). Every inner iteration
  * reads the couplings and the capacities again, so formulas and callbacks
  * may change them during the run; capacity_scheme sets how a capacity that
- * changes over a step is integrated. With fixed_couplings they are read once
+ * changes over a step is integrated. A node without capacity needs nothing
+ * special: it is in balance at the end of every step (see Settings:
+ * zero_capacity_handling), and solve() throws std::runtime_error when a group
+ * of such nodes has no path to a node with capacity or to a boundary node.
+ * A step that starts with a jump, something a callback wrote after the last
+ * step, is made of two implicit halves (see Settings:
+ * cn_oscillation_damping), and so is the first step of a run when some node
+ * responds faster than the time step. The time-change callback runs twice in
+ * such a step: with the time at its middle and the temperatures at its start,
+ * and with the time at its end and the temperatures at its middle. What counts
+ * calls or adds something up in every step belongs in the after-time-step
+ * callback, which runs once.
+ * With fixed_couplings the couplings and the capacities are read once
  * per solve() and the matrix is factorized again only when the temperatures
  * change it. With reuse_factors each inner iteration solves for the
  * temperature change, so the residual of the iteration on old factors does
@@ -71,10 +84,6 @@ class CrankNicolson : public Solver {
 
     void prepare(bool log_warnings) override;
     [[nodiscard]] SolverMemory memory_now() const override;
-    // Whether the matrix is used after the solve of a step (its products).
-    [[nodiscard]] virtual bool keeps_matrix_after_solve() const noexcept {
-        return false;
-    }
 
     // Time steps and outputs from the resolved settings.
     void compute_output_schedule();
@@ -83,19 +92,55 @@ class CrankNicolson : public Solver {
     // Bytes of the output model the settings ask for.
     [[nodiscard]] std::int64_t output_bytes() const;
     void save_output_data();
-    void outputs();
-    void outputs_first_last();
+    virtual void outputs();
+    virtual void outputs_first_last();
     // Throws std::invalid_argument when the solver is not initialised;
     // otherwise rewinds the time to start_time.
     void restart_solve();
+    // Called at the start of solve(), with an empty name, and after each of its
+    // callbacks, with the name of the callback: for a solver whose results
+    // need the formulas initialize() read.
+    virtual void check_formulas_unchanged(std::string_view /*callback*/) const {
+    }
 
+    // The nodes with C <= zero_capacity_threshold, for the step that starts.
+    void find_zero_capacity_nodes();
+    // One line per solve() on the nodes at or below the threshold.
+    void report_zero_capacity_nodes();
+    // The zero-capacity nodes, the matrix and K T + Q at the start of a step.
+    // Returns whether the step has to be damped: made of two implicit halves,
+    // which do not read K T + Q at their start (zero in every node).
+    virtual bool begin_step();
+    // Whether something written since the last step moves the balance of a
+    // light node (C / G <= dt / 2) by more than cn_oscillation_tolerance. The
+    // first step of a run counts as a jump when there are light nodes.
+    [[nodiscard]] bool starts_with_jump();
+    // The temperatures and the capacities now are those at the start of the
+    // step, or of its second half.
+    void store_start();
+    // Iterates the step, or a half of it, that ends at `end` [s]. Adds its
+    // iterations to `iterations`; false when max_iterations stopped it.
+    [[nodiscard]] virtual bool iterate_until(double end, int& iterations);
     void build_capacities();
     void build_conductance_matrix();
     void build_heat_flux();
-    // K T + Q at the start of the step, with its capacities and temperatures.
+    // K T + Q at the start of the step.
     void store_heat_flux_at_n0();
+    // K T + Q at the end of the step, from the equation the step solved.
+    void store_heat_flux_at_end();
+    // At the end of a step or of a half of it: adds the heat stored since its
+    // start, and takes away half of what enters now.
+    void add_to_energy_balance();
+    // The loads and the heat from the boundary nodes at the temperatures now
+    // [W]. Writes the loads again in Q.
+    [[nodiscard]] double heat_entering();
+    // One WARN when many steps after the first one were damped.
+    void report_damped_steps(int damped);
     // The right-hand side of the step for capacity_scheme.
     void build_rhs();
+    // Throws std::runtime_error when nodes without capacity in the matrix see
+    // only each other: nothing sets their temperatures.
+    void check_isolated_nodes() const;
     void solve_step();
     void release() noexcept;
 
@@ -114,24 +159,34 @@ class CrankNicolson : public Solver {
     bool _symmetric = false;
     VectorXd _rhs;
 
-    // The capacities and the temperatures at the start of the step.
+    // The capacities and the temperatures at the start of the step. While
+    // begin_step() looks for a jump, the capacities at the end of the last one.
     VectorXd _capacities_n0;
     VectorXd _t_n0;
-    // From store_heat_flux_at_n0() to the end of the step's iterations: with
+    // From store_start() to the end of the step's iterations: with
     // capacity_scheme = AVERAGE_CAPACITY the diagonal then holds the mean
     // capacity.
     bool _inside_step = false;
     VectorXd _capacities;
-    VectorXd _capacities_inverse;
-    // 2C/dt
+    // 2C/dt, or C/dt in the zero-capacity nodes.
     VectorXd _capacity_diagonal;
+    // The zero-capacity nodes of the step, chosen at its start: a capacity
+    // that crosses the threshold in the iterations does not change the
+    // equation of its node.
+    std::vector<Index> _zero_capacity_nodes;
 
     VectorXd _t3_domain;
     VectorXd _t4_domain;
     VectorXd _t4_boundary;
 
     VectorXd _radiation_linear_term;
+    // K T + Q at the start of the step; zero in the nodes that do not read it:
+    // the zero-capacity nodes, and every node of a damped step.
     VectorXd _kt_q_n0;
+    // K T + Q at the end of the last step; empty without damping.
+    VectorXd _kt_q_end;
+    // Of the current step [W], see the setting energy_balance.
+    double _energy_balance = 0.0;
     // (A + 2C/dt) T, subtracted from the right-hand side when reuse_factors
     // solves for the change.
     VectorXd _a_times_t;

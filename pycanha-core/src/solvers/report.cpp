@@ -160,6 +160,10 @@ std::string SolverReport::to_string() const {
     }
     if (steps > 0) {
         line("time steps", std::format("{}", steps));
+        line("damped steps",
+             std::format("{} of {} ({:.3g} %)", damped_steps, steps,
+                         percent * static_cast<double>(damped_steps) /
+                             static_cast<double>(steps)));
         line("iterations", std::format("{} (up to {} per step, mean {:.3g})",
                                        iterations, max_step_iterations,
                                        static_cast<double>(iterations) /
@@ -172,6 +176,10 @@ std::string SolverReport::to_string() const {
         line("reuse error",
              std::format("{:.3g} K (estimated: reuse_tolerance x max. dT)",
                          reuse_error));
+    }
+    if (!history.energy_balance.empty()) {
+        line("energy balance",
+             std::format("{:.3g} W (largest of a time step)", energy_balance));
     }
     if (min_relaxation < 1.0) {
         line("relaxation", std::format("smallest {:.3g}, last {:.3g}",
@@ -241,6 +249,7 @@ ReportDict SolverReport::to_dict() const {
         {"status", std::string(solvers::to_string(status))},
         {"converged", converged()},
         {"steps", std::int64_t{steps}},
+        {"damped_steps", std::int64_t{damped_steps}},
         {"iterations", std::int64_t{iterations}},
         {"max_step_iterations", std::int64_t{max_step_iterations}},
         {"nonconverged_steps", std::int64_t{nonconverged_steps}},
@@ -252,6 +261,7 @@ ReportDict SolverReport::to_dict() const {
         {"nonconverged.submodel", submodels},
         {"max_dT", max_dT},
         {"reuse_error", reuse_error},
+        {"energy_balance", energy_balance},
         {"min_relaxation", min_relaxation},
         {"last_relaxation", last_relaxation},
         {"factorizations", std::int64_t{factorizations}},

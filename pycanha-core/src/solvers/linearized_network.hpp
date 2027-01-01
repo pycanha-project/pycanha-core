@@ -38,10 +38,6 @@ struct NetworkOptions {
     /// the factors when they are equal. Not needed with fixed_couplings,
     /// which knows when the matrix changes.
     bool skip_unchanged = false;
-    /// The matrix is still needed after solve() (multiply()); otherwise a
-    /// dense factorization may overwrite it, and the next linearize()
-    /// rebuilds it.
-    bool keep_matrix = false;
     /// The couplings and the diagonal passed to linearize() stay as they are
     /// at the first linearize() of each solve(): the user's promise, trusted
     /// and never checked.
@@ -92,6 +88,9 @@ class LinearizedNetwork {
     virtual void linearize(const Eigen::VectorXd& t3, const Eigen::VectorXd& t,
                            const Eigen::VectorXd& diagonal,
                            Eigen::VectorXd& radiation) = 0;
+    /// The diagonal of A + D. As multiply(), for the matrix linearize()
+    /// wrote: a factorization may overwrite it.
+    virtual void diagonal(Eigen::VectorXd& out) const = 0;
     /// y = (A + D) x.
     virtual void multiply(const Eigen::VectorXd& x,
                           Eigen::VectorXd& y) const = 0;

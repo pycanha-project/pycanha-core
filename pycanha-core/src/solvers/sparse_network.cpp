@@ -52,6 +52,10 @@ class SparseNetwork final : public LinearizedNetwork {
         }
     }
 
+    void diagonal(Eigen::VectorXd& out) const override {
+        out = _matrix.diagonal();
+    }
+
     void multiply(const Eigen::VectorXd& x, Eigen::VectorXd& y) const override {
         if (_options.symmetric) {
             y.noalias() = _matrix.selfadjointView<Eigen::Upper>() * x;

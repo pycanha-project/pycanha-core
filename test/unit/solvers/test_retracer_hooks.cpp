@@ -236,6 +236,23 @@ TEST_CASE("Crank-Nicolson calls the retracer before every callback",
     REQUIRE(std::ranges::count(calls, 'A') == solver.report().steps);
 }
 
+TEST_CASE("Both halves of a damped step ask the retracer",
+          "[solver][retracer][damping]") {
+    auto model = models::make_small_radiative_model();
+    // Light with steps of 10 s, so the first step is damped.
+    model->nodes().set_C(15, 1.0);
+    auto retracer = std::make_shared<FakeRetracer>();
+    log_callbacks(model, retracer);
+    CrankNicolson solver(model);
+    set_transient(solver);
+    solver.set_retracer(retracer);
+    solver.initialize();
+    solver.solve();
+    REQUIRE(solver.report().damped_steps == 1);
+    REQUIRE(std::ranges::count(retracer->calls, 'A') ==
+            solver.report().steps + 1);
+}
+
 TEST_CASE("A formula on a radiative coupling wins over the retracer",
           "[solver][retracer]") {
     auto model = models::make_small_radiative_model();

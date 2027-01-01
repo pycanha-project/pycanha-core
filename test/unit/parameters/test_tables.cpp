@@ -85,6 +85,17 @@ TEST_CASE("Table values follow the interpolation and extrapolation",
     REQUIRE(std::isnan(held.evaluate(std::nan(""))));
 }
 
+TEST_CASE("A table gives its exact values at its breakpoints", "[tables]") {
+    // 1 + 49 (-1 / 49) is not zero in floating point.
+    const Table table("ends_at_zero",
+                      LookupTable1D(Eigen::Vector3d(-1.0, 0.0, 49.0),
+                                    Eigen::Vector3d(0.3, 1.0, 0.0)),
+                      Origin::user, "");
+    REQUIRE(table.evaluate(-1.0) == 0.3);
+    REQUIRE(table.evaluate(0.0) == 1.0);
+    REQUIRE(table.evaluate(49.0) == 0.0);
+}
+
 TEST_CASE("Stepped tables hold values between breakpoints", "[tables]") {
     const Table lower(
         "lower",

@@ -19,7 +19,9 @@ namespace pycanha::solvers::sensitivity {
 /**
  * The derivatives are stored as the JAC attribute of the output model, at the
  * same output times as the temperatures. The sensitivity solve uses the
- * factors of the last step's matrix, so reuse_factors does not apply.
+ * factors of the last step's matrix, so reuse_factors does not apply. The time
+ * steps are those of CrankNicolson, and a damped one propagates the
+ * derivatives through both of its halves.
  * initialize() throws std::invalid_argument when no derivative parameter is
  * selected, when a selected parameter is read by no formula that reads only
  * parameters, and when a formula that also reads entities reads it: that
@@ -63,12 +65,18 @@ class JacobianPropagation : public transient::CrankNicolson {
   protected:
     void prepare(bool log_warnings) override;
     [[nodiscard]] SolverMemory memory_now() const override;
-    // The sensitivity products read the matrix of the last solve.
-    [[nodiscard]] bool keeps_matrix_after_solve() const noexcept override {
-        return true;
-    }
     // Its derivatives come from the formulas initialize() read.
     [[nodiscard]] bool fits_model() const noexcept override;
+    // Throws ModelChangedError when the formulas changed since initialize();
+    // `callback` names the callback that ran last, empty before the first.
+    void check_formulas_unchanged(std::string_view callback) const override;
+
+    // Also the terms of the derivatives at the start of a plain step.
+    bool begin_step() override;
+    // Also the derivatives at the end of the step or of its half.
+    [[nodiscard]] bool iterate_until(double end, int& iterations) override;
+    void outputs() override;
+    void outputs_first_last() override;
 
   private:
     using DenseJacobian = Eigen::MatrixXd;
@@ -77,14 +85,12 @@ class JacobianPropagation : public transient::CrankNicolson {
     void collect_parameter_names();
     // No formula was added, removed or moved since initialize().
     [[nodiscard]] bool formulas_unchanged() const noexcept;
-    // Throws ModelChangedError when the formulas changed since initialize();
-    // `callback` names the callback that ran last, empty before the first.
-    void check_formulas_unchanged(std::string_view callback) const;
     [[noreturn]] void throw_formulas_changed(std::string_view callback) const;
     void fill_matrices(const Entity& entity, Index parameter_index,
                        double derivative_value);
     void build_mk();
     void build_mq();
+    // -dC/dx times the temperature change of the step or of the half.
     void build_mc();
     void solve_jacobian_step();
     void save_jacobian_data();
@@ -104,6 +110,9 @@ class JacobianPropagation : public transient::CrankNicolson {
     DenseJacobian _m_c;
     DenseJacobian _mt;
     DenseJacobian _mb;
+    // The step is made of two halves, which do not read the terms of the
+    // derivatives at their start.
+    bool _damped = false;
 };
 
 }  // namespace pycanha::solvers::sensitivity
