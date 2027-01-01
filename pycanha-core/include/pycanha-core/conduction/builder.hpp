@@ -70,7 +70,7 @@ namespace pycanha::conduction {
  *
  * A formula of the user or a file on something the builder writes stays, and
  * its target holds the builder's value until the formulas run again: at the
- * start of the next solve, or at Formulas::apply_formulas().
+ * next Solver::initialize() or solve(), or at Formulas::apply_formulas().
  *
  * A radiative::RadiativeRetracer reads the geometry when it is made. After a
  * change of shape, position or optical properties, make a new one.

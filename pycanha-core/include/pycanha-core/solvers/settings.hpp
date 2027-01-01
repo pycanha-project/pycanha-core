@@ -260,6 +260,7 @@ struct Settings {
     std::optional<bool> cn_oscillation_damping;
     std::optional<double> cn_oscillation_tolerance;
     std::optional<bool> energy_balance;
+    std::optional<bool> check_isolated_nodes;
     PardisoSettings pardiso;
     EigenSettings eigen;
     AccelerateSettings accelerate;
@@ -371,6 +372,7 @@ struct ResolvedSettings {
     bool cn_oscillation_damping = true;
     double cn_oscillation_tolerance = 1.0;
     bool energy_balance = false;
+    bool check_isolated_nodes = false;
     ResolvedPardiso pardiso;
     ResolvedEigen eigen;
     ResolvedAccelerate accelerate;

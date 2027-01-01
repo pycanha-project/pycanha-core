@@ -90,6 +90,7 @@ ResolveContext crank_nicolson_with_radiation() {
 
 Settings with_time_step() {
     Settings settings;
+    settings.end_time = 100.0;
     settings.time_step = 10.0;
     return settings;
 }
@@ -150,6 +151,7 @@ Settings fully_set() {
     settings.cn_oscillation_damping = false;
     settings.cn_oscillation_tolerance = 2.0;
     settings.energy_balance = true;
+    settings.check_isolated_nodes = true;
     settings.pardiso.ordering = PardisoOrdering::MIN_DEGREE;
     settings.pardiso.level = PardisoLevel::ONE_LEVEL;
     settings.pardiso.iparm = std::map<int, int>{{3, 61}};
@@ -707,7 +709,7 @@ TEST_CASE("Live settings may change while a solver is initialized",
     before.reuse_factors = true;
     Settings after = before;
     after.tolerance = 1e-5;
-    after.threads = 3;
+    after.check_isolated_nodes = true;
     after.pardiso.verbose = true;
     REQUIRE(solvers::changed_init_fields(before, after, steady()).empty());
     REQUIRE_NOTHROW(solvers::check_settings_change(before, after, steady(),
@@ -770,6 +772,7 @@ TEST_CASE("Explaining settings gives each applicable field a reason",
           "[solver][settings]") {
     Settings settings;
     settings.reuse_factors = true;
+    settings.end_time = 100.0;
     settings.time_step = 1.0;
     const auto explanation =
         solvers::explain_settings(settings, crank_nicolson());

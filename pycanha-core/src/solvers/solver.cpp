@@ -14,6 +14,7 @@
 #include <iterator>
 #include <limits>
 #include <memory>
+#include <numeric>
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -22,6 +23,7 @@
 #include <utility>
 #include <vector>
 
+#include "../tmm/isolated_groups.hpp"
 #include "auto_configure.hpp"
 #include "factorizer.hpp"
 #include "memory.hpp"
@@ -40,6 +42,7 @@
 #include "pycanha-core/utils/logger.hpp"
 #include "pycanha-core/utils/profiling.hpp"
 #include "pycanha-core/utils/thread_pool.hpp"
+#include "pycanha-core/utils/threads.hpp"
 
 namespace pycanha::solvers {
 
@@ -245,6 +248,10 @@ void Solver::initialize_common(bool log_warnings) {
         }
     }
     _initialized_status = tmm.status();
+    _threads = _resolved.applies("threads") ? threads_now() : 0;
+    _warned_threads = _threads;
+    _resolved.threads = _threads;
+    _connected_zeros.reset();
 
     ltcs.compress();
     rtcs.compress();
@@ -278,6 +285,102 @@ void Solver::refresh_live_settings() {
     // The INIT fields cannot have changed while the solver is initialised,
     // so resolving again only picks up the LIVE ones.
     _resolved = resolve(_settings, resolve_context(_solver_type, tmm));
+
+    if (_threads == 0) {
+        return;
+    }
+    // PARDISO's analysis divides the work for a number of threads, and the
+    // later phases do not work with another one.
+    const int now = threads_now();
+    if (now < _threads) {
+        throw std::runtime_error(std::format(
+            "{}: the global setting is {} solver threads now, and initialize() "
+            "prepared this solver for {}; call initialize() again",
+            name(), now, _threads));
+    }
+    if (now > _warned_threads) {
+        _warned_threads = now;
+        warn(std::format(
+            "the global setting is {} solver threads now; this solver goes on "
+            "with the {} of its initialize(). Call it again to use more",
+            now, _threads));
+    }
+    _resolved.threads = _threads;
+}
+
+int Solver::threads_now() const noexcept {
+    const int chosen = _settings.threads.value_or(0);
+    return chosen > 0 ? chosen : pycanha::solver_threads();
+}
+
+void Solver::check_temperatures() const {
+    Index coldest = 0;
+    if (nd == 0 || Td.minCoeff(&coldest) >= -_resolved.tolerance) {
+        return;
+    }
+    throw std::runtime_error(std::format(
+        "{}: node {} ends at {:.6g} K, below absolute zero. {}", name(),
+        tmm.nodes().node_label_from_idx(coldest), Td[coldest],
+        has_radiation() ? "The equations of a radiative model have negative "
+                          "roots too: start from higher temperatures, or "
+                          "check the loads"
+                        : "Check the loads, and that the temperatures are in "
+                          "kelvin"));
+}
+
+std::vector<std::vector<Index>> Solver::find_isolated_groups(
+    const VectorXd& capacity) {
+    if (capacity.size() > 0 && (capacity.array() > 0.0).all()) {
+        return {};
+    }
+    std::vector<std::size_t> zeros =
+        pycanha::detail::zero_positions(ltcs, rtcs, capacity);
+    if (_connected_zeros == zeros) {
+        return {};
+    }
+    _connected_zeros.reset();
+    auto groups = pycanha::detail::isolated_groups(ltcs, rtcs, capacity);
+    if (groups.empty()) {
+        _connected_zeros = std::move(zeros);
+    }
+    return groups;
+}
+
+void Solver::warn_isolated_nodes(const VectorXd& capacity) {
+    const auto groups = find_isolated_groups(capacity);
+    if (groups.empty()) {
+        return;
+    }
+    const std::size_t count =
+        std::accumulate(groups.begin(), groups.end(), std::size_t{0},
+                        [](std::size_t sum, const std::vector<Index>& group) {
+                            return sum + group.size();
+                        });
+    const bool transient = capacity.size() > 0;
+    warn(std::format(
+        "{} of {} nodes have {}no conductive or radiative path to {}a boundary "
+        "node (isolated groups: {}, the first one with node {}). Nothing sets "
+        "their temperatures: unless a path opens before the solve needs it, "
+        "the matrix is singular and they are wrong. "
+        "ThermalNetwork::isolated_groups() lists the groups, and "
+        "check_isolated_nodes = true stops a solve that ends with one",
+        count, nd, transient ? "no capacity, and " : "",
+        transient ? "a node with capacity or to " : "", groups.size(),
+        tmm.nodes().node_label_from_idx(groups.front().front())));
+}
+
+void Solver::check_isolated_nodes(const VectorXd& capacity) {
+    const auto groups = find_isolated_groups(capacity);
+    if (groups.empty()) {
+        return;
+    }
+    const bool transient = capacity.size() > 0;
+    throw std::runtime_error(std::format(
+        "{}: the matrix is singular: node {} has {}no conductive or radiative "
+        "path to {}a boundary node",
+        name(), tmm.nodes().node_label_from_idx(groups.front().front()),
+        transient ? "no capacity, and " : "",
+        transient ? "a node with capacity or to " : ""));
 }
 
 void Solver::check_model_unchanged(std::string_view callback) const {
@@ -308,7 +411,8 @@ bool Solver::is_initialized() const noexcept {
 // prepare_formulas_for_execution().
 bool Solver::fits_model() const noexcept {
     return tmm.structure_versions() == _initialized_status.structure &&
-           tmm.formulas().is_compiled_current();
+           tmm.formulas().is_compiled_current() &&
+           (_threads == 0 || threads_now() >= _threads);
 }
 
 void Solver::apply_formulas() {
@@ -462,6 +566,7 @@ void Solver::mark_prepared() {
 bool Solver::preparation_matches() const {
     return _prepared &&
            tmm.structure_versions() == _initialized_status.structure &&
+           (_threads == 0 || threads_now() == _threads) &&
            changed_init_fields(_prepared_settings, _settings,
                                resolve_context(_solver_type, tmm))
                .empty();

@@ -69,6 +69,18 @@ class ThermalNetwork {
     /// containers.
     [[nodiscard]] StructureVersions structure_versions() const noexcept;
 
+    /// The groups of diffusive nodes whose temperatures nothing sets, because
+    /// no path of couplings joins them to a boundary node. Empty in a good
+    /// model.
+    /**
+     * With `transient`, a node with capacity also holds its group. A coupling
+     * of 0 is no path. The couplings and the capacities count as they are now:
+     * what a formula gives, once it ran (Formulas::apply_formulas, which
+     * Solver::initialize() also calls).
+     */
+    [[nodiscard]] std::vector<std::vector<std::pair<NodeNum, SubmodelId>>>
+    isolated_groups(bool transient = false);
+
     [[nodiscard]] Nodes& nodes() noexcept;
     [[nodiscard]] const Nodes& nodes() const noexcept;
 

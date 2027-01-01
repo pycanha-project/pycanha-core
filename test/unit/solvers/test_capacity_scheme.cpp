@@ -535,6 +535,7 @@ TEST_CASE("A group of nodes without capacity needs a path to the rest",
           "[solver][transient][capacity]") {
     Settings settings = GENERATE(from_range(configurations()));
     settings.zero_capacity_handling = GENERATE(true, false);
+    settings.check_isolated_nodes = true;
     INFO(settings.to_string());
     const bool radiation = settings.factorization == Factorization::LU;
     const std::string never = solve_error(

@@ -25,14 +25,18 @@ namespace pycanha::solvers::steady {
  * A dT = b - A T, so the residual of the iteration on old factors stays in a
  * change that shrinks as the solve converges.
  *
- * The formulas run once before the first linear solve and then after each
- * one, before the user's callbacks. A value written by hand on something a
- * formula writes is therefore replaced when the solve starts.
+ * The formulas run once in initialize(), once before the first linear solve
+ * and then after each one, before the user's callbacks. A value written by
+ * hand on something a formula writes is therefore replaced when the solve
+ * starts. The user's callbacks first run after the first linear solve.
  *
- * A singular matrix (a group of diffusive nodes without a path to a boundary
- * node) is reported as an ERROR and leaves the temperatures of that solve
- * untouched; a solve that does not converge within max_iterations logs a
- * WARN and keeps the temperatures of its last iteration.
+ * solve() throws std::runtime_error when a factorization shows that the matrix
+ * is singular, and when a temperature ends below 0 K. A Cholesky
+ * factorization, and Eigen's sparse ones, do not always see that a group of
+ * diffusive nodes has no path to a boundary node: initialize() warns about
+ * such a group, and check_isolated_nodes looks for it in every solve. A solve
+ * that does not converge within max_iterations logs a WARN and keeps the
+ * temperatures of its last iteration.
  */
 class SteadyState : public Solver {
   public:
@@ -81,7 +85,8 @@ class SteadyState : public Solver {
     bool _radiation = false;
 
     void assemble_rhs();
-    [[nodiscard]] bool factorize_and_solve_step();
+    // Throws std::runtime_error when the linear solve fails.
+    void factorize_and_solve_step();
     void release() noexcept;
 };
 

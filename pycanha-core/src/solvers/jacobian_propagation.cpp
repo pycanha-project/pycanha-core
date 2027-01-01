@@ -348,7 +348,7 @@ void JacobianPropagation::build_mq() {
 void JacobianPropagation::build_mc() {
     // The derivative of 2C/dt (T - T^n), C/dt in the zero-capacity nodes, on
     // the right-hand side. It never divides by the capacity.
-    VectorXd rate = (2.0 / _resolved.time_step) * (_t_n0 - Td);
+    VectorXd rate = (2.0 / _step) * (_t_n0 - Td);
     for (const Index node : _zero_capacity_nodes) {
         rate[node] *= 0.5;
     }

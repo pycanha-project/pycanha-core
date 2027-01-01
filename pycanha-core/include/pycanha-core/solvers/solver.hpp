@@ -49,6 +49,13 @@ class Solver {
     Solver(Solver&&) = delete;
     Solver& operator=(Solver&&) = delete;
 
+    /// Resolves the settings, builds the matrix, and applies the formulas.
+    /**
+     * It fixes the number of threads (see Settings: threads) until the next
+     * initialize(). It logs a WARN when nothing sets the temperatures of a
+     * group of nodes (see ThermalNetwork::isolated_groups): a callback may
+     * still open a path for them.
+     */
     virtual void initialize() = 0;
     virtual void solve() = 0;
     virtual void deinitialize() = 0;
@@ -83,6 +90,8 @@ class Solver {
      * JacobianPropagation, which reads the formulas in its initialize(),
      * also needs their list unchanged. New values (of couplings,
      * capacities, temperatures, loads or parameters) never make it false.
+     * A global number of solver threads below the one initialize() fixed
+     * does (see Settings: threads).
      *
      * An attached retracer has its own initialize() and its own reasons
      * (see Retracer::is_initialized): it is false while the retracer needs
@@ -309,7 +318,8 @@ class Solver {
     // True from a successful prepare() until initialize() completes or the
     // solver is released.
     bool _prepared = false;
-    /// Refreshes the LIVE fields of the resolved settings; checks the model.
+    /// Refreshes the LIVE fields of the resolved settings; checks the model
+    /// and the thread count.
     void refresh_live_settings();
 
     void callback_solver_loop();
@@ -336,6 +346,19 @@ class Solver {
     void apply_formulas();
 
     [[nodiscard]] bool temperature_convergence_check();
+
+    /// A WARN when nothing sets the temperatures of a group of nodes, see
+    /// ThermalNetwork::isolated_groups. `capacity`: of the diffusive nodes, or
+    /// empty in the steady state.
+    void warn_isolated_nodes(const VectorXd& capacity);
+    /// Throws std::runtime_error when there is such a group: the matrix is
+    /// singular.
+    void check_isolated_nodes(const VectorXd& capacity);
+
+    /// Throws std::runtime_error when a diffusive node is below 0 K by more
+    /// than the tolerance. Only for the temperatures a loop ends with: an
+    /// iteration may pass below 0 K on the way to the solution.
+    void check_temperatures() const;
 
     /// Starts the relaxation of a solve(): call after
     /// refresh_live_settings().
@@ -367,6 +390,13 @@ class Solver {
     [[nodiscard]] bool has_radiation() const noexcept;
 
   private:
+    // The threads the settings ask for now: this solver's, or the global one.
+    [[nodiscard]] int threads_now() const noexcept;
+    // The groups of ThermalNetwork::isolated_groups(), by internal index. It
+    // only searches again when a coupling or a capacity became zero, or
+    // stopped being zero, since it last found none.
+    [[nodiscard]] std::vector<std::vector<Index>> find_isolated_groups(
+        const VectorXd& capacity);
     void prepare_formulas_for_execution();
     void release_formulas_after_execution() noexcept;
     void report_table_ranges();
@@ -389,6 +419,12 @@ class Solver {
     std::vector<std::string> _initialize_warnings;
     // The model's status when initialize() last ran.
     ModelStatus _initialized_status;
+    // The threads of initialize(), which every solve() uses (0 when the
+    // backend takes no count), and the higher one already warned about.
+    int _threads = 0;
+    int _warned_threads = 0;
+    // Where the zeros were when find_isolated_groups() last found none.
+    std::optional<std::vector<std::size_t>> _connected_zeros;
 
     // The adaptive relaxation: the change of the previous iteration of the
     // loop, a work vector, and the factor that iteration applied.

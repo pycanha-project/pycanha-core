@@ -11,12 +11,12 @@
 #include <cstdint>
 #include <format>
 #include <memory>
-#include <numeric>
 #include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "../tmm/isolated_groups.hpp"
 #include "factorizer.hpp"
 #include "linearized_network.hpp"
 #include "memory.hpp"
@@ -220,18 +220,6 @@ void append_or_replace_sparse_sample(SparseTimeSeries& series, double time,
     series.push_back(time, std::move(matrix));
 }
 
-// Calls visit(row, column, value) for every coupling that is not zero.
-template <typename Visit>
-void for_each_coupling(const SpMatRow& couplings, const Visit& visit) {
-    for (Index row = 0; row < couplings.outerSize(); ++row) {
-        for (SpMatRow::InnerIterator it(couplings, row); it; ++it) {
-            if (it.value() != 0.0) {
-                visit(row, it.col(), it.value());
-            }
-        }
-    }
-}
-
 void reserve(StepHistory& history, std::size_t steps, bool energy_balance) {
     history.time.reserve(steps);
     history.iterations.reserve(steps);
@@ -291,6 +279,10 @@ void CrankNicolson::initialize() {
         prepare(/*log_warnings=*/true);
     }
     compile_formulas();
+    // They give the couplings and the capacities their values.
+    tmm.time = _resolved.start_time;
+    apply_formulas();
+    warn_isolated_nodes(Cd);
     _network->allocate();
     if (const auto hint = _network->hint(_resolved)) {
         warn(*hint);
@@ -386,9 +378,30 @@ std::int64_t CrankNicolson::output_bytes() const {
 
 void CrankNicolson::compute_output_schedule() {
     const double total_sim_time = _resolved.end_time - _resolved.start_time;
+    _short_steps = 0;
+    if (total_sim_time <= 0.0) {
+        // No time to integrate: the start is the only output.
+        num_time_steps = 0;
+        wait_n_dtimes = 1;
+        num_outputs = 1;
+        return;
+    }
+    // A remainder below this is rounding, and the last step a whole one.
+    const double rounding = std::min(eps_time, 1.0e-3 * _resolved.time_step);
     num_time_steps = static_cast<int>(
-        std::ceil((total_sim_time - eps_time) / _resolved.time_step));
+        std::ceil((total_sim_time - rounding) / _resolved.time_step));
     num_time_steps = std::max(num_time_steps, 1);
+    // From the whole run, not from the time of the step before: that is a sum
+    // of time steps, and its rounding grows with their number.
+    const double last =
+        total_sim_time - ((num_time_steps - 1) * _resolved.time_step);
+    if (std::abs(last - _resolved.time_step) > rounding) {
+        // The last two steps share what is left in equal parts, so that none
+        // is shorter than half a time_step.
+        _short_steps = std::min(num_time_steps, 2);
+        _short_step =
+            _short_steps == 2 ? 0.5 * (last + _resolved.time_step) : last;
+    }
 
     if (_resolved.output_interval <= 0.0) {
         wait_n_dtimes = num_time_steps;
@@ -506,8 +519,20 @@ void CrankNicolson::restart_solve() {
 
     time_iter = -1;
     idata_out = 0;
+    _step = _resolved.time_step;
 
     SPDLOG_LOGGER_DEBUG(pycanha::get_logger(), "(Re)starting solve...");
+}
+
+void CrankNicolson::set_step_length() {
+    const double step = time_iter >= num_time_steps - _short_steps
+                            ? _short_step
+                            : _resolved.time_step;
+    if (step != _step) {
+        // With fixed_couplings the network reads 2C/dt once.
+        _network->begin_solve();
+    }
+    _step = step;
 }
 
 void CrankNicolson::solve() {
@@ -536,10 +561,12 @@ void CrankNicolson::solve() {
 
     int damped_later = 0;
     for (time_iter = 0; time_iter < num_time_steps; ++time_iter) {
+        set_step_length();
         callback_solver_loop();
         check_formulas_unchanged("solver loop");
         const bool damped = begin_step();
-        const double end = time + _resolved.time_step;
+        const double end =
+            time_iter == num_time_steps - 1 ? _resolved.end_time : time + _step;
 
         int iterations = 0;
         bool converged = true;
@@ -547,8 +574,7 @@ void CrankNicolson::solve() {
         if (damped) {
             ++_report.damped_steps;
             damped_later += time_iter > 0 ? 1 : 0;
-            converged =
-                iterate_until(time + (0.5 * _resolved.time_step), iterations);
+            converged = iterate_until(time + (0.5 * _step), iterations);
             if (!converged) {
                 middle_change = dTd;
             }
@@ -678,7 +704,7 @@ bool CrankNicolson::starts_with_jump() {
     _network->diagonal(diagonal);
     // Below this C / G a plain step changes the sign of what is left of a
     // jump instead of only making it smaller.
-    const double light = 0.5 * _resolved.time_step;
+    const double light = 0.5 * _step;
     const double tolerance = _resolved.cn_oscillation_tolerance;
     for (Index node = 0; node < nd; ++node) {
         const double conductance = diagonal[node] - _capacity_diagonal[node];
@@ -714,6 +740,7 @@ bool CrankNicolson::iterate_until(double end, int& iterations) {
     check_formulas_unchanged("time change");
 
     begin_relaxation_loop();
+    bool accepted = false;
     for (solver_iter = 0; solver_iter < _resolved.max_iterations;
          ++solver_iter) {
         ++iterations;
@@ -738,10 +765,15 @@ bool CrankNicolson::iterate_until(double end, int& iterations) {
         // The retracer judges the temperatures this solve produced against
         // the trace whose couplings it used.
         if (converged && retracer_accepts()) {
-            return true;
+            accepted = true;
+            break;
         }
     }
-    return false;
+    if (_resolved.check_isolated_nodes) {
+        check_isolated_nodes(_capacity_diagonal);
+    }
+    check_temperatures();
+    return accepted;
 }
 
 void CrankNicolson::build_capacities() {
@@ -750,10 +782,9 @@ void CrankNicolson::build_capacities() {
     if (_inside_step &&
         _resolved.capacity_scheme == CapacityScheme::AVERAGE_CAPACITY) {
         // (C^n + C)/2 on the change T - T^n.
-        _capacity_diagonal =
-            (_capacities + _capacities_n0) / _resolved.time_step;
+        _capacity_diagonal = (_capacities + _capacities_n0) / _step;
     } else {
-        _capacity_diagonal = (2.0 / _resolved.time_step) * _capacities;
+        _capacity_diagonal = (2.0 / _step) * _capacities;
     }
     // C/dt (T - T^n) = f: implicit Euler, the heat flow at the end only.
     for (const Index node : _zero_capacity_nodes) {
@@ -805,19 +836,19 @@ void CrankNicolson::store_heat_flux_at_end() {
 
 void CrankNicolson::add_to_energy_balance() {
     PYCANHA_PROFILE_SCOPE("Energy balance");
-    const double stored = 0.5 * (_capacities + _capacities_n0).dot(Td - _t_n0) /
-                          _resolved.time_step;
+    const double stored =
+        0.5 * (_capacities + _capacities_n0).dot(Td - _t_n0) / _step;
     _energy_balance += stored - (0.5 * heat_entering());
 }
 
 double CrankNicolson::heat_entering() {
     sum_loads();
     double heat = Q.head(nd).sum();
-    for_each_coupling(KLdb,
-                      [this, &heat](Index node, Index boundary, double value) {
-                          heat += value * (Tb[boundary] - Td[node]);
-                      });
-    for_each_coupling(
+    pycanha::detail::for_each_coupling(
+        KLdb, [this, &heat](Index node, Index boundary, double value) {
+            heat += value * (Tb[boundary] - Td[node]);
+        });
+    pycanha::detail::for_each_coupling(
         KRdb, [this, &heat](Index node, Index boundary, double value) {
             const double squared = Td[node] * Td[node];
             heat += value *
@@ -854,7 +885,7 @@ void CrankNicolson::build_rhs() {
     // 2C/dt (T - T^n) = C (f^n / C^n) + f: the rates of change at both ends,
     // thesis eq. 4.24. A node without capacity at the start of the step
     // keeps f^n, as when C is constant (it is zero in a zero-capacity node).
-    _rhs = Qd + (2.0 / _resolved.time_step) * _capacities.cwiseProduct(_t_n0);
+    _rhs = Qd + (2.0 / _step) * _capacities.cwiseProduct(_t_n0);
     _rhs.array() +=
         (_capacities_n0.array() > 0.0)
             .select(_capacities.array() / _capacities_n0.array(), 1.0) *
@@ -866,58 +897,8 @@ void CrankNicolson::build_rhs() {
     }
 }
 
-void CrankNicolson::check_isolated_nodes() const {
-    if ((_capacity_diagonal.array() > 0.0).all()) {
-        return;
-    }
-    // The nodes joined by a coupling, each group known by one of its nodes.
-    std::vector<Index> parent(to_sizet(nd));
-    std::ranges::iota(parent, Index{0});
-    const auto group_of = [&parent](Index node) {
-        while (parent[to_sizet(node)] != node) {
-            const Index next = parent[to_sizet(node)];
-            parent[to_sizet(node)] = parent[to_sizet(next)];
-            node = parent[to_sizet(node)];
-        }
-        return node;
-    };
-    const auto join = [&parent, &group_of](Index row, Index column,
-                                           double /*value*/) {
-        parent[to_sizet(group_of(row))] = group_of(column);
-    };
-    for_each_coupling(KLdd, join);
-    for_each_coupling(KRdd, join);
-    // A capacity or a boundary node holds the whole group.
-    std::vector<bool> held(to_sizet(nd), false);
-    const auto hold = [&held, &group_of](Index row, Index /*column*/,
-                                         double /*value*/) {
-        held[to_sizet(group_of(row))] = true;
-    };
-    for (Index node = 0; node < nd; ++node) {
-        if (_capacity_diagonal[node] > 0.0) {
-            held[to_sizet(group_of(node))] = true;
-        }
-    }
-    for_each_coupling(KLdb, hold);
-    for_each_coupling(KRdb, hold);
-    for (Index node = 0; node < nd; ++node) {
-        if (!held[to_sizet(group_of(node))]) {
-            throw std::runtime_error(std::format(
-                "{}: the matrix is singular: node {} has no capacity, and no "
-                "conductive or radiative path to a node with capacity or to a "
-                "boundary node",
-                name(), tmm.nodes().node_label_from_idx(node)));
-        }
-    }
-}
-
 void CrankNicolson::solve_step() {
     PYCANHA_PROFILE_SCOPE("Solver Step");
-    if (_report.solves == 0) {
-        // From the couplings, because rounding hides most singular matrices
-        // from a Cholesky factorization and from Eigen's sparse ones.
-        check_isolated_nodes();
-    }
     build_rhs();
     if (_resolved.reuse_factors) {
         // Solved for the change from the last inner iteration: the residual
@@ -938,12 +919,11 @@ void CrankNicolson::solve_step() {
     // The network holds -K + 2C/dt, with a positive diagonal.
     const auto start = Clock::now();
     const detail::SolveOutcome outcome = _network->solve(_rhs, Td_solver);
-    // A capacity or a coupling may have become zero since the first step.
     // PARDISO replaces a tiny pivot and goes on.
     if (outcome.succeeded
             ? outcome.factorized && _network->perturbed_pivots() > 0
             : _network->zero_pivot()) {
-        check_isolated_nodes();
+        check_isolated_nodes(_capacity_diagonal);
     }
     if (!outcome.succeeded) {
         throw std::runtime_error(std::string(name()) + ": solve failed (" +

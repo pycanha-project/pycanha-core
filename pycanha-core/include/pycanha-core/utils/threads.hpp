@@ -6,11 +6,11 @@ namespace pycanha {
 // that is usually fastest for its work, until it is set:
 //
 // - The solver threads: the solvers (MKL and OpenMP inside them) and the
-//   formulas. A solver's `threads` setting overrides it for that solver. The
-//   default is MKL's own setting in builds with MKL (MKL_NUM_THREADS, else the
-//   physical cores), the physical cores otherwise: logical cores beyond the
-//   physical ones share a core's arithmetic units and memory bandwidth, so they
-//   add little here.
+//   formulas. A solver's `threads` setting overrides it for that solver, and a
+//   solver keeps the count of its initialize(). The default is MKL's own
+//   setting in builds with MKL (MKL_NUM_THREADS, else the physical cores), the
+//   physical cores otherwise: logical cores beyond the physical ones share a
+//   core's arithmetic units and memory bandwidth, so they add little here.
 // - The application threads: the rest, which is the boolean cuts of the
 //   geometry, the conduction network built from it, the node areas and the
 //   assembly of the radiative matrices. The default is every logical CPU: the

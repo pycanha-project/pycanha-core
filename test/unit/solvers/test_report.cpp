@@ -2,6 +2,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <cstdint>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -193,7 +194,7 @@ TEST_CASE("A failed solve is reported as FAILED", "[solver][report]") {
     const auto model = models::make_floating_model(/*radiation=*/false);
     SteadyState solver(model);
     solver.initialize();
-    solver.solve();
+    REQUIRE_THROWS_AS(solver.solve(), std::runtime_error);
     REQUIRE(solver.report().status == SolveStatus::FAILED);
     REQUIRE_FALSE(solver.converged());
 }
