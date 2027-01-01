@@ -132,10 +132,13 @@ jobs:
         # default (needs -D_GLIBCXX_SANITIZE_VECTOR). This disables ONLY container-overflow; all
         # other ASan/UBSan checks stay active. Revisit if symengine is ever built with ASan.
         ASAN_OPTIONS: ${{ (matrix.config.os == 'macos' || matrix.config.compiler == 'clang22') && 'detect_container_overflow=0' || '' }}
+      # Conan applies the -s:h patterns in order and the last match wins: "&"
+      # (this package) must come after "*" (everything), or the debug jobs
+      # build Release.
       run: >
         conan create . --build=missing
         -pr:h=${{matrix.config.profile_base}} -pr:h=build-${{matrix.build_type}} -pr:h=options-ci
         -pr:b=${{matrix.config.profile_base}} -pr:b=build-${{matrix.build_type}} -pr:b=options-ci
-        -s:h "&:build_type=${{ matrix.build_type == 'debug' && 'Debug' || 'Release' }}"
         -s:h "*:build_type=Release"
+        -s:h "&:build_type=${{ matrix.build_type == 'debug' && 'Debug' || 'Release' }}"
         -o PYCANHA_OPTION_USE_MKL=${{ matrix.config.mkl_option }}

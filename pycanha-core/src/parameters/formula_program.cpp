@@ -6,7 +6,7 @@
 #include <symengine/dict.h>
 #include <symengine/eval_double.h>
 #include <symengine/functions.h>
-#include <symengine/lambda_double.h>
+#include <symengine/logic.h>
 #include <symengine/mul.h>
 #include <symengine/number.h>
 #include <symengine/pow.h>
@@ -14,6 +14,18 @@
 #include <symengine/symengine_casts.h>
 #include <symengine/symengine_rcp.h>
 #include <symengine/visitor.h>
+
+// In Debug, MSVC finds unreachable code in this header (a throw after an
+// endless loop). The warning comes from the code generator, which ignores
+// that the header is external.
+#ifdef _MSC_VER
+#pragma warning(push)
+#pragma warning(disable : 4702)
+#endif
+#include <symengine/lambda_double.h>
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
 
 #include <algorithm>
 #include <array>
@@ -189,16 +201,10 @@ struct Action {
     }
 }
 
-// Whether `tree` calls a function the evaluator resolves itself (a table
-// call or its derivative), which SymEngine's evaluator cannot run.
-[[nodiscard]] bool has_table_call(const Basic& tree) {
-    const auto is_call = [](const Basic& node) {
-        const auto type = node.get_type_code();
-        return (type == SymEngine::SYMENGINE_FUNCTIONSYMBOL) ||
-               (type == SymEngine::SYMENGINE_DERIVATIVE) ||
-               (type == SymEngine::SYMENGINE_SUBS);
-    };
-    if (is_call(tree)) {
+// Whether `matches` holds for `tree` or any node below it.
+template <typename Predicate>
+[[nodiscard]] bool any_node(const Basic& tree, const Predicate& matches) {
+    if (matches(tree)) {
         return true;
     }
     // Owning pointers: get_args() builds some arguments on the spot (the
@@ -207,13 +213,38 @@ struct Action {
     while (!pending.empty()) {
         const auto current = pending.back();
         pending.pop_back();
-        if (is_call(*current)) {
+        if (matches(*current)) {
             return true;
         }
         const auto arguments = current->get_args();
         pending.insert(pending.end(), arguments.begin(), arguments.end());
     }
     return false;
+}
+
+// Whether `tree` calls a function the evaluator resolves itself (a table
+// call or its derivative), which SymEngine's evaluator cannot run.
+[[nodiscard]] bool has_table_call(const Basic& tree) {
+    return any_node(tree, [](const Basic& node) {
+        const auto type = node.get_type_code();
+        return (type == SymEngine::SYMENGINE_FUNCTIONSYMBOL) ||
+               (type == SymEngine::SYMENGINE_DERIVATIVE) ||
+               (type == SymEngine::SYMENGINE_SUBS);
+    });
+}
+
+// Whether `tree` has a Piecewise whose last condition is not True.
+// SymEngine's evaluator reads past the cases when no condition holds.
+[[nodiscard]] bool has_open_piecewise(const Basic& tree) {
+    return any_node(tree, [](const Basic& node) {
+        return (node.get_type_code() == SymEngine::SYMENGINE_PIECEWISE) &&
+               !SymEngine::eq(
+                   *SymEngine::down_cast<const SymEngine::Piecewise&>(node)
+                        .get_vec()
+                        .back()
+                        .second,
+                   *SymEngine::boolTrue);
+    });
 }
 
 [[nodiscard]] Op coefficient_op(double coefficient, std::uint32_t number) {
@@ -616,6 +647,11 @@ class Lowering {
             throw std::invalid_argument(
                 "Cannot evaluate '" + node.__str__() +
                 "': a table call is not supported inside this function");
+        }
+        if (has_open_piecewise(node)) {
+            throw std::invalid_argument(
+                "Cannot evaluate '" + node.__str__() +
+                "': the last condition of a Piecewise must be True");
         }
         LoweredEscape lowered;
         SymEngine::vec_basic symbols;
