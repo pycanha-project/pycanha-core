@@ -8,6 +8,7 @@
 #include <Eigen/Core>
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <functional>
 #include <iterator>
@@ -471,8 +472,8 @@ struct Conductor {
     }
 };
 
-// The conductors of one kind, "GL" or "GR", between active nodes in the first
-// dump, with the parallel ones added into one.
+// The conductors of one kind, "GL" or "GR", that are on and between active
+// nodes in the first dump, with the parallel ones added into one.
 std::vector<Conductor> read_conductors(const Groups& file,
                                        const std::string& kind,
                                        const FileNodes& nodes) {
@@ -486,9 +487,11 @@ std::vector<Conductor> read_conductors(const Groups& file,
     // Rows of thermalNodes, from 1.
     const auto ends =
         read_box<int>(table, H5::PredType::NATIVE_INT, {0, 0}, {rows, 2});
-    const auto values =
-        read_box<double>(open_dumps(file, "conductorData" + kind, rows),
-                         H5::PredType::NATIVE_DOUBLE, {0, 0, 0}, {1, rows, 1});
+    // The value of each one and its status: 1 is on and -2 is off.
+    const Dataset data = open_dumps(file, "conductorData" + kind, rows);
+    const std::size_t width = data.dims[2];
+    const auto values = read_box<double>(data, H5::PredType::NATIVE_DOUBLE,
+                                         {0, 0, 0}, {1, rows, width});
 
     std::vector<Conductor> conductors;
     conductors.reserve(rows);
@@ -501,10 +504,11 @@ std::vector<Conductor> read_conductors(const Groups& file,
         }
         const Index node_1 = nodes.active_of_row[to_sizet(low) - 1];
         const Index node_2 = nodes.active_of_row[to_sizet(high) - 1];
-        if (node_1 >= 0 && node_2 >= 0) {
+        const bool is_on = width < 2 || values[(row * width) + 1] > 0.0;
+        if (node_1 >= 0 && node_2 >= 0 && is_on) {
             conductors.push_back({.node_1 = to_sizet(node_1),
                                   .node_2 = to_sizet(node_2),
-                                  .value = values[row],
+                                  .value = values[row * width],
                                   .count = 1});
         }
     }
@@ -535,6 +539,8 @@ struct FileNetwork {
     std::vector<double> first_dump;
     std::vector<Conductor> gl;
     std::vector<Conductor> gr;
+    // The one-way conductors, which a model cannot have.
+    std::size_t num_gf = 0;
 };
 
 FileNetwork read_network(const Groups& file) {
@@ -553,11 +559,16 @@ FileNetwork read_network(const Groups& file) {
     }
     auto gl = read_conductors(file, "GL", nodes);
     auto gr = read_conductors(file, "GR", nodes);
+    const std::size_t num_gf =
+        file.analysis.nameExists("conductorsGF")
+            ? std::size_t{open_table(file, "conductorsGF").dims[0]}
+            : 0;
     return {.nodes = std::move(nodes),
             .values = std::move(values),
             .first_dump = std::move(first_dump),
             .gl = std::move(gl),
-            .gr = std::move(gr)};
+            .gr = std::move(gr),
+            .num_gf = num_gf};
 }
 
 // A column of the file and the matrix (dump, active node) where it goes.
@@ -734,7 +745,10 @@ auto read_file(const std::string& filepath, const Read& read) {
         return read(Groups{.analysis = file.openGroup("AnalysisSet1"),
                            .dumps = file.openGroup("AnalysisSet1/DataGroup1")});
     } catch (const H5::FileIException&) {
-        throw failure("it does not exist or it is not an HDF5 file");
+        // A file without its end still has the mark of HDF5 at the start.
+        throw failure(H5Fis_accessible(filepath.c_str(), H5P_DEFAULT) > 0
+                          ? "it is not complete, or another program is using it"
+                          : "it does not exist or it is not an HDF5 file");
     } catch (const H5::Exception& error) {
         throw failure(error.getDetailMsg());
     } catch (const std::runtime_error& error) {
@@ -752,6 +766,16 @@ std::vector<SubmodelId> network_submodels(const std::vector<std::string>& names,
         ids.push_back(known.has_value() ? *known : nodes.add_submodel(name));
     }
     return ids;
+}
+
+// The value of a quantity in a model. A file has NaN for the emissivity and the
+// absorptivity that are not defined, as those of a node with two coatings: -1,
+// since zero is a value they can have.
+double model_value(std::size_t quantity, double value) {
+    const bool is_optical =
+        quantity == quantity_index(DataModelAttribute::EPS) ||
+        quantity == quantity_index(DataModelAttribute::APH);
+    return is_optical && std::isnan(value) ? -1.0 : value;
 }
 
 // Adds the nodes of `type` that the model does not have. Returns the others.
@@ -778,8 +802,8 @@ std::vector<std::string> add_new_nodes(ThermalMathematicalModel& model,
         for (std::size_t index = 0; index < values.size(); ++index) {
             const auto column = file.values.columns.at(index);
             if (column.has_value()) {
-                values.at(index).push_back(
-                    file.first_dump[(node.row * width) + *column]);
+                values.at(index).push_back(model_value(
+                    index, file.first_dump[(node.row * width) + *column]));
             }
         }
     }
@@ -812,12 +836,12 @@ std::vector<std::string> add_new_nodes(ThermalMathematicalModel& model,
 }
 
 // Writes the conductors into the conductive or the radiative couplings, over
-// the ones of the same nodes.
+// the ones of the same nodes. Returns how many of them are valid couplings.
 template <typename Couplings>
-void add_conductors(Couplings& couplings,
-                    const std::vector<Conductor>& conductors,
-                    const FileNodes& nodes,
-                    const std::vector<SubmodelId>& ids) {
+std::size_t add_conductors(Couplings& couplings,
+                           const std::vector<Conductor>& conductors,
+                           const FileNodes& nodes,
+                           const std::vector<SubmodelId>& ids) {
     std::array<std::vector<NodeNum>, 2> numbers;
     std::array<std::vector<SubmodelId>, 2> submodels;
     std::vector<double> values;
@@ -830,11 +854,13 @@ void add_conductors(Couplings& couplings,
         submodels[1].push_back(ids[node_2.submodel]);
         values.push_back(conductor.value);
     }
-    if (!values.empty()) {
-        static_cast<void>(couplings.add_couplings(
-            numbers[0], numbers[1], values, CouplingMerge::OVERWRITE,
-            submodels[0], submodels[1], Origin::esatan_tmm_reader));
+    if (values.empty()) {
+        return 0;
     }
+    return couplings
+        .add_couplings(numbers[0], numbers[1], values, CouplingMerge::OVERWRITE,
+                       submodels[0], submodels[1], Origin::esatan_tmm_reader)
+        .accepted;
 }
 
 void log_parallel(const FileNetwork& file) {
@@ -942,8 +968,10 @@ void ESATANReader::build_from_tmd(const std::string& filepath) {
     std::vector<std::string> known = add_new_nodes(_model, file, ids, 'D');
     std::ranges::move(add_new_nodes(_model, file, ids, 'B'),
                       std::back_inserter(known));
-    add_conductors(_model.conductive_couplings(), file.gl, file.nodes, ids);
-    add_conductors(_model.radiative_couplings(), file.gr, file.nodes, ids);
+    const std::size_t num_gl =
+        add_conductors(_model.conductive_couplings(), file.gl, file.nodes, ids);
+    const std::size_t num_gr =
+        add_conductors(_model.radiative_couplings(), file.gr, file.nodes, ids);
 
     using enum DataModelAttribute;
     constexpr std::array all{T, C, QS, QA, QE, QI, QR, A, APH, EPS, FX, FY, FZ};
@@ -957,13 +985,19 @@ void ESATANReader::build_from_tmd(const std::string& filepath) {
             "conductors are read: {}",
             known.size(), file.nodes.active.size(), filepath, join(known));
     }
+    if (file.num_gf > 0) {
+        SPDLOG_LOGGER_WARN(get_logger(),
+                           "build_from_tmd: the one-way conductors (GF) of "
+                           "'{}' are ignored, {} in all",
+                           filepath, file.num_gf);
+    }
     log_parallel(file);
     SPDLOG_LOGGER_INFO(
         get_logger(),
         "build_from_tmd: {} nodes, {} GL and {} GR read from dump 1 of {} "
         "(time {} s) of '{}'",
-        file.nodes.active.size(), file.gl.size(), file.gr.size(),
-        file.values.times.size(), file.values.times.front(), filepath);
+        file.nodes.active.size(), num_gl, num_gr, file.values.times.size(),
+        file.values.times.front(), filepath);
 }
 
 }  // namespace pycanha

@@ -67,10 +67,13 @@ class ESATANReader {
      * Parallel conductors, several between the same two nodes, are added into
      * one coupling. It replaces the one that the model has between those
      * nodes, unless the user gave it. So reading a file twice changes nothing.
+     * The conductors that are off are left out, and the one-way ones (GF) too,
+     * with a warning.
      *
      * A node that the model already has keeps its type and its values, with a
      * warning. A quantity that the file does not have is zero in the new
-     * nodes, with a warning.
+     * nodes, with a warning. An emissivity or an absorptivity that the file has
+     * as not defined is -1.
      */
     void build_from_tmd(const std::string& filepath);
 

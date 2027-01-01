@@ -17,6 +17,7 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <numeric>
 #include <stdexcept>
@@ -64,6 +65,8 @@ using Texts = std::vector<std::string>;
 constexpr const char* temperature = "Temperature";
 constexpr const char* capacitance = "Capacitance";
 constexpr const char* internal_load = "Total_Internal_Heat_Source";
+constexpr const char* emissivity = "Infra-Red_Emissivity";
+constexpr const char* absorptivity = "Solar_Absorptivity";
 
 // Its number, the row of its model (from 1) and its type.
 using Node = std::tuple<int, int, char>;
@@ -86,6 +89,10 @@ struct Tmd {
                                -270.0, 0.0, 0.0};  //
     std::vector<Conductor> gl{{1, 2, 0.5}, {2, 3, 1.0}};
     std::vector<Conductor> gr{{1, 3, 0.1}};
+    std::vector<Conductor> gf;
+    // Whether each one is on (1) or off (-2). Without them, all are on.
+    std::vector<double> gl_status;
+    std::vector<double> gr_status;
     // The user constants, the rows of their models, and their values by dump.
     Texts constants;
     std::vector<int> constant_models;
@@ -139,6 +146,7 @@ void write_texts(H5::Group& group, const std::string& name, const Texts& texts,
 void write_conductors(H5::Group& analysis, H5::Group& dumps,
                       const std::string& kind,
                       const std::vector<Conductor>& conductors,
+                      const std::vector<double>& status,
                       std::size_t num_dumps) {
     if (conductors.empty()) {
         return;
@@ -151,8 +159,10 @@ void write_conductors(H5::Group& analysis, H5::Group& dumps,
     // They are doubled in each dump, to tell one from the next.
     double factor = 1.0;
     for (std::size_t dump = 0; dump < num_dumps; ++dump) {
-        for (const auto& [node_1, node_2, value] : conductors) {
-            values.insert(values.end(), {factor * value, 1.0});
+        for (std::size_t row = 0; row < conductors.size(); ++row) {
+            values.insert(values.end(),
+                          {factor * std::get<2>(conductors[row]),
+                           status.empty() ? 1.0 : status.at(row)});
         }
         factor *= 2.0;
     }
@@ -222,8 +232,9 @@ void write_file(const std::filesystem::path& path, const Tmd& tmd) {
           {num_dumps, num_nodes, tmd.columns.size()}, tmd.values,
           {chunk_dumps, chunk_nodes, tmd.columns.size()});
     write(dumps, "times", H5::PredType::NATIVE_DOUBLE, {num_dumps}, tmd.times);
-    write_conductors(analysis, dumps, "GL", tmd.gl, num_dumps);
-    write_conductors(analysis, dumps, "GR", tmd.gr, num_dumps);
+    write_conductors(analysis, dumps, "GL", tmd.gl, tmd.gl_status, num_dumps);
+    write_conductors(analysis, dumps, "GR", tmd.gr, tmd.gr_status, num_dumps);
+    write_conductors(analysis, dumps, "GF", tmd.gf, {}, num_dumps);
     if (!tmd.constants.empty()) {
         write_table(analysis, "userConstantsReal", "name", tmd.constants,
                     "modelId", tmd.constant_models);
@@ -359,6 +370,61 @@ TEST_CASE("build_from_tmd adds parallel conductors into one coupling",
             "build_from_tmd: 3 nodes, 2 GL and 1 GR read from dump 1 of 1 "
             "(time 0 s) of '" +
                 file.path() + "'");
+}
+
+TEST_CASE("build_from_tmd leaves out the conductors that are off",
+          "[tmm][esatan]") {
+    Tmd tmd;
+    // One of two parallel ones, and the only one between two nodes.
+    tmd.gl = {{1, 2, 0.5}, {1, 2, 4.0}, {2, 3, 1.0}};
+    tmd.gl_status = {1.0, -2.0, -2.0};
+    tmd.gr = {{1, 3, 0.1}, {2, 3, 0.2}};
+    tmd.gr_status = {1.0, -2.0};
+    const TemporaryFile file("off", tmd);
+    const auto model = read(file);
+    REQUIRE(gl(*model, 1, 2) == 0.5);
+    REQUIRE(model->conductive_couplings().to_arrays().values.size() == 1U);
+    REQUIRE(gr(*model, 1, 99) == 0.1);
+    REQUIRE(model->radiative_couplings().to_arrays().values.size() == 1U);
+}
+
+TEST_CASE("build_from_tmd warns about the conductors that it does not read",
+          "[tmm][esatan]") {
+    Tmd tmd;
+    tmd.columns = {temperature};
+    tmd.values = {20.0, 10.0, -270.0};
+    tmd.gl = {{1, 2, 0.5}, {2, 3, -1.0}};
+    tmd.gf = {{1, 2, 0.3}, {2, 1, 0.3}};
+    const TemporaryFile file("one_way", tmd);
+    std::shared_ptr<ThermalMathematicalModel> model;
+    const Texts records =
+        records_of(spdlog::level::info, [&] { model = read(file); });
+
+    REQUIRE(gl(*model, 1, 2) == 0.5);
+    REQUIRE(records.size() == 4U);
+    REQUIRE_THAT(records.at(0), ContainsSubstring("1 of 2 couplings rejected"));
+    REQUIRE(records.at(2) ==
+            "build_from_tmd: the one-way conductors (GF) of '" + file.path() +
+                "' are ignored, 2 in all");
+    // The negative one is not in the count.
+    REQUIRE_THAT(records.at(3), ContainsSubstring("3 nodes, 1 GL and 1 GR"));
+}
+
+TEST_CASE("build_from_tmd gives -1 to optical properties that are not defined",
+          "[tmm][esatan]") {
+    constexpr double undefined = std::numeric_limits<double>::quiet_NaN();
+    Tmd tmd;
+    tmd.columns = {temperature, absorptivity, emissivity};
+    tmd.values = {20.0, undefined, undefined, 10.0, 0.0, 0.8, -270.0, 0.3, 0.0};
+    const TemporaryFile file("undefined", tmd);
+    const auto model = read(file);
+    auto& nodes = model->nodes();
+    REQUIRE(nodes.get_aph(1) == -1.0);
+    REQUIRE(nodes.get_eps(1) == -1.0);
+    REQUIRE(nodes.get_aph(2) == 0.0);
+    REQUIRE(nodes.get_eps(2) == 0.8);
+    REQUIRE(nodes.get_aph(99) == 0.3);
+    REQUIRE(nodes.get_eps(99) == 0.0);
 }
 
 TEST_CASE("build_from_tmd reads files without conductors of a kind",
@@ -568,6 +634,17 @@ TEST_CASE("a .TMD file that lacks something says what", "[tmm][esatan]") {
                            std::runtime_error,
                            MessageMatches(ContainsSubstring(problem)));
     REQUIRE(model.nodes().get_num_nodes() == 0);
+}
+
+TEST_CASE("a .TMD file that was not written to its end says so",
+          "[tmm][esatan]") {
+    const TemporaryFile file("cut", Tmd{});
+    std::filesystem::resize_file(file.path(),
+                                 std::filesystem::file_size(file.path()) / 2);
+    ThermalMathematicalModel model("cut");
+    REQUIRE_THROWS_MATCHES(
+        ESATANReader(model).build_from_tmd(file.path()), std::runtime_error,
+        MessageMatches(ContainsSubstring("it is not complete")));
 }
 
 TEST_CASE("the errors of HDF5 are std::runtime_error, and it does not print",
