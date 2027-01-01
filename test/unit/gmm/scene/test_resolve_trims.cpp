@@ -258,8 +258,8 @@ TEST_CASE("A trim leaves face ids and node numbers where they were",
     REQUIRE(mesh_ops::has_consistent_face_ids(mesh));
     REQUIRE(has_face_areas(
         mesh, Eigen::VectorXd{{0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0}}));
-    const std::vector<pycanha::NodeNum> nodes(mesh.node_numbers.begin(),
-                                              mesh.node_numbers.end());
+    const std::vector<pycanha::NodeNum> nodes(mesh.node_numbers().begin(),
+                                              mesh.node_numbers().end());
     REQUIRE(nodes == std::vector<pycanha::NodeNum>{NO_NODE, NO_NODE, 101, 201,
                                                    102, 202, NO_NODE, NO_NODE});
 }

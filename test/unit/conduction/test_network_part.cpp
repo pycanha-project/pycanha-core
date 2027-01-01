@@ -21,6 +21,7 @@
 #include "pycanha-core/globals.hpp"
 #include "pycanha-core/gmm/cutting/cutter.hpp"
 #include "pycanha-core/gmm/geometrymodel.hpp"
+#include "pycanha-core/gmm/ids.hpp"
 #include "pycanha-core/gmm/materials/bulk_material.hpp"
 #include "pycanha-core/gmm/mesh/thermal_mesh.hpp"
 #include "pycanha-core/gmm/primitives/cube.hpp"
@@ -186,15 +187,15 @@ TEST_CASE("network part: one item's part is what the builder commits",
     const auto item = unit_plate("plate", mesh);
     const NetworkPart part =
         pycanha::conduction::build_network_part(*item, transform);
-    REQUIRE(std::ranges::is_sorted(part.node_numbers));
-    REQUIRE(part.node_numbers.size() == 48U);
+    REQUIRE(std::ranges::is_sorted(part.node_numbers()));
+    REQUIRE(part.node_numbers().size() == 48U);
     ThermalMathematicalModel committed("committed");
     const std::vector<NetworkPart> parts{part};
     const TmmBuildReport direct =
         pycanha::conduction::commit_network_parts(committed, parts);
     REQUIRE(direct.nodes_created == report.nodes_created);
     REQUIRE(couplings(committed) == couplings(built.tmm()));
-    for (const NodeNum node : part.node_numbers) {
+    for (const NodeNum node : part.node_numbers()) {
         REQUIRE(committed.nodes().get_C(node) ==
                 built.tmm().nodes().get_C(node));
         REQUIRE(committed.nodes().get_fz(node) ==
@@ -211,6 +212,66 @@ TEST_CASE("network part: one item's part is what the builder commits",
         {still.position_x[3], still.position_y[3], still.position_z[3]});
     REQUIRE(std::abs(moved.x() - part.position_x[3]) <= 1e-14);
     REQUIRE(std::abs(moved.z() - part.position_z[3]) <= 1e-14);
+}
+
+TEST_CASE("network part: a list of node numbers gives the network it numbers",
+          "[conduction][network_part]") {
+    // The plate numbered 1..12 by a start and a step, by the same numbers in
+    // a list, and by a list with a step of its own in each direction.
+    const auto build = [](const std::vector<NodeNum>& numbers) {
+        ThermalMesh mesh = shared_shell(3, 4, 1);
+        mesh.set_node1_numbers(numbers);
+        mesh.set_node2_numbers(numbers);
+        auto model = std::make_unique<ThermalModel>("plate");
+        model->gmm().add(unit_plate("plate", std::move(mesh)));
+        static_cast<void>(model->build_tmm_from_gmm());
+        return model;
+    };
+    std::vector<NodeNum> same(12);
+    std::ranges::iota(same, NodeNum{1});
+    const auto renumbered = [](NodeNum node) {
+        return ((node - 1) % 3) + (1000 * ((node - 1) / 3)) + 500;
+    };
+    std::vector<NodeNum> two_steps(12);
+    std::ranges::transform(same, two_steps.begin(), renumbered);
+
+    const auto stepped = build({});
+    const auto listed = build(same);
+    REQUIRE(couplings(listed->tmm()) == couplings(stepped->tmm()));
+    REQUIRE(listed->tmm().nodes().C_vector == stepped->tmm().nodes().C_vector);
+
+    const auto other = build(two_steps);
+    REQUIRE(other->tmm().nodes().C_vector == stepped->tmm().nodes().C_vector);
+    PairValues expected;
+    for (const auto& [pair, value] : couplings(stepped->tmm())) {
+        expected[{renumbered(pair.first), renumbered(pair.second)}] = value;
+    }
+    REQUIRE(expected.size() == 17U);
+    REQUIRE(couplings(other->tmm()) == expected);
+}
+
+TEST_CASE("network part: a face without a number in the list has no node",
+          "[conduction][network_part]") {
+    // Side 1 of a row of four face pairs. The third has no node, so the nodes
+    // around it are not coupled; the first and the last share node 7.
+    ThermalMesh mesh = shared_shell(4, 1, 1);
+    mesh.set_node1_numbers({7, 1000000, pycanha::gmm::NO_NODE, 7});
+    mesh.set_node2_start(pycanha::gmm::NO_NODE);
+    mesh.set_node2_step(0);
+    const auto item = unit_plate("row", mesh);
+    const NetworkPart part = pycanha::conduction::build_network_part(*item, {});
+    REQUIRE(part.node_numbers() == std::vector<NodeNum>{7, 1000000});
+    REQUIRE(part.conductance.size() == 1U);
+    REQUIRE(part.thermal_capacity[0] ==
+            Catch::Approx(2.0 * part.thermal_capacity[1]));
+
+    // A list of faces without a node is a side without nodes.
+    mesh.set_node1_numbers(
+        std::vector<NodeNum>(4U, NodeNum{pycanha::gmm::NO_NODE}));
+    const NetworkPart none =
+        pycanha::conduction::build_network_part(*unit_plate("none", mesh), {});
+    REQUIRE(none.node_numbers().empty());
+    REQUIRE(none.report.items_skipped == 1U);
 }
 
 TEST_CASE("network part: parts sharing nodes are merged by summing",

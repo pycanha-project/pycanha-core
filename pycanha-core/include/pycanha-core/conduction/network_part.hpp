@@ -3,6 +3,7 @@
 #include <array>
 #include <cstdint>
 #include <span>
+#include <utility>
 #include <vector>
 
 #include "pycanha-core/conduction/options.hpp"
@@ -11,6 +12,7 @@
 #include "pycanha-core/gmm/scene/coordinate_transformation.hpp"
 #include "pycanha-core/gmm/scene/geometry_item.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
+#include "pycanha-core/tmm/submodels.hpp"
 
 namespace pycanha {
 class ThermalMathematicalModel;
@@ -28,13 +30,16 @@ namespace pycanha::conduction {
  * Nothing in it depends on other items, so parts are built independently and
  * merged by commit_network_parts.
  *
- * Nodes are sorted by number and unique. Couplings join two nodes of the
- * part by their position in node_numbers (index_1 < index_2), sorted by
- * (index_1, index_2) and unique: exactly the order the coupling matrices
- * store, so a part is committed without translating or sorting anything.
+ * Nodes are sorted by key and unique: those of the root by number, then those
+ * of each submodel. Couplings join two nodes of the part by their position in
+ * node_keys (index_1 < index_2), sorted by (index_1, index_2) and unique:
+ * exactly the order the coupling matrices store, so a part is committed
+ * without translating or sorting anything.
  */
 struct NetworkPart {
-    std::vector<NodeNum> node_numbers;
+    /// The nodes, as keys (see submodels.hpp); the key of a node of the root
+    /// is its number.
+    std::vector<NodeKey> node_keys;
     /// [J/K]
     std::vector<double> thermal_capacity;
     /// Area-weighted centroid of each node's faces, in the root frame.
@@ -60,6 +65,17 @@ struct NetworkPart {
     /// This item's share of the build report: whether it was processed,
     /// its diagnostics, the face-pair links computed, and the cut accounting.
     TmmBuildReport report;
+
+    [[nodiscard]] bool has_submodel_nodes() const noexcept {
+        return !node_keys.empty() && node_key::in_submodel(node_keys.back());
+    }
+    /// The node numbers. Throws std::logic_error when some node is in a
+    /// submodel, which its number alone does not identify: use
+    /// node_numbers_sm.
+    [[nodiscard]] const std::vector<NodeNum>& node_numbers() const;
+    /// The node numbers and the submodel of each node.
+    [[nodiscard]] std::pair<std::vector<NodeNum>, std::vector<SubmodelId>>
+    node_numbers_sm() const;
 };
 
 /**
@@ -79,7 +95,8 @@ struct NetworkPart {
  * counted: a cut face pair has no parametric neighbour to integrate to.
  *
  * @throws std::invalid_argument if a non-empty fraction or centroid span does
- *         not have one entry per face pair.
+ *         not have one entry per face pair, or if a side hands out a number
+ *         no node can have.
  */
 [[nodiscard]] NetworkPart build_network_part(
     const gmm::GeometryItem& item, const gmm::CoordinateTransformation& to_root,
@@ -102,7 +119,8 @@ struct NetworkPart {
  * build_tmm_from_gmm describes, with options.existing.
  *
  * @throws std::invalid_argument when a rebuild is refused: see
- *         ExistingDataOptions.
+ *         ExistingDataOptions; or when a node is in a submodel that the tmm
+ *         does not have. Nothing is written then.
  */
 [[nodiscard]] TmmBuildReport commit_network_parts(
     ThermalMathematicalModel& tmm, std::span<const NetworkPart> parts,

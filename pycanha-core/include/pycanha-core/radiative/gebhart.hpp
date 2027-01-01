@@ -5,6 +5,7 @@
 
 #include "pycanha-core/globals.hpp"
 #include "pycanha-core/radiative/results.hpp"
+#include "pycanha-core/tmm/submodels.hpp"
 
 namespace pycanha::radiative {
 
@@ -49,6 +50,13 @@ namespace pycanha::radiative {
 [[nodiscard]] SparseMatrix gebhart_node_factors(
     const SparseMatrix& vf, const Eigen::VectorXd& emissivity,
     std::span<const NodeNum> node_numbers, std::span<const double> face_areas,
+    double space_fraction_policy = 1.0);
+// The same for faces of nodes in submodels, one submodel per face; rows and
+// columns by position in aggregate_nodes(node_numbers, submodels).
+[[nodiscard]] SparseMatrix gebhart_node_factors(
+    const SparseMatrix& vf, const Eigen::VectorXd& emissivity,
+    std::span<const NodeNum> node_numbers,
+    std::span<const SubmodelId> submodels, std::span<const double> face_areas,
     double space_fraction_policy = 1.0);
 
 }  // namespace pycanha::radiative

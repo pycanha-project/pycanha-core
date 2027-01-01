@@ -61,6 +61,28 @@ void check_side(unsigned side, const char* who) {
     }
 }
 
+// A list of node numbers is empty or has one number per face pair.
+void check_length(std::span<const NodeNum> numbers, MeshIndex face_pairs,
+                  unsigned side) {
+    if (!numbers.empty() && numbers.size() != face_pairs) {
+        throw std::invalid_argument(
+            "ThermalMesh: side " + std::to_string(side) + " has " +
+            std::to_string(numbers.size()) + " node numbers for " +
+            std::to_string(face_pairs) + " face pairs");
+    }
+}
+
+void check_numbers(std::span<const NodeNum> numbers, MeshIndex face_pairs,
+                   unsigned side) {
+    check_length(numbers, face_pairs, side);
+    const auto invalid = std::ranges::find_if_not(numbers, is_valid_node_num);
+    if (invalid != numbers.end()) {
+        throw std::invalid_argument(
+            "ThermalMesh: side " + std::to_string(side) + ": " +
+            std::to_string(*invalid) + " cannot be a node number");
+    }
+}
+
 }  // namespace
 
 bool ThermalMesh::is_radiative_active(unsigned side) const {
@@ -93,6 +115,16 @@ void ThermalMesh::set_side2_thick(double thick) {
             "ThermalMesh: side2 thickness must be >= 0");
     }
     _side2_thick = thick;
+}
+
+void ThermalMesh::set_node1_numbers(std::vector<NodeNum> numbers) {
+    check_numbers(numbers, get_number_of_pair_faces(), 1U);
+    _node1_numbers = std::move(numbers);
+}
+
+void ThermalMesh::set_node2_numbers(std::vector<NodeNum> numbers) {
+    check_numbers(numbers, get_number_of_pair_faces(), 2U);
+    _node2_numbers = std::move(numbers);
 }
 
 bool ThermalMesh::is_valid() const noexcept {
@@ -131,6 +163,10 @@ NodeNum ThermalMesh::node_of(MeshIndex i, MeshIndex j, unsigned side) const {
     const auto face_pair = (static_cast<std::int64_t>(j) *
                             static_cast<std::int64_t>(_dir1_mesh.size() - 1U)) +
                            static_cast<std::int64_t>(i);
+    const auto& numbers = side == 2U ? _node2_numbers : _node1_numbers;
+    if (!numbers.empty()) {
+        return numbers[static_cast<std::size_t>(face_pair)];
+    }
     const std::int64_t start = side == 2U ? _node2_start : _node1_start;
     const std::int64_t step = side == 2U ? _node2_step : _node1_step;
     return static_cast<NodeNum>(start + (face_pair * step));
@@ -142,6 +178,8 @@ void ThermalMesh::validate() const {
             "Invalid ThermalMesh: UV cuts must be sorted, span [0, 1], and "
             "have at least 2 entries per direction");
     }
+    check_length(_node1_numbers, get_number_of_pair_faces(), 1U);
+    check_length(_node2_numbers, get_number_of_pair_faces(), 2U);
 }
 
 }  // namespace pycanha::gmm

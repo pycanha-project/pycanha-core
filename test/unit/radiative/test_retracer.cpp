@@ -135,7 +135,7 @@ double box_gebhart_deviation(rad::Device& device, int divisions,
     rad::TraceSettings trace = options.trace;
     trace.seed = 11;
     scene.accumulate_vf(view_factors, trace);
-    const auto& node_numbers = gmm->mesh().node_numbers;
+    const auto& node_numbers = gmm->mesh().node_numbers();
     const std::vector<pycanha::NodeNum> face_nodes(node_numbers.begin(),
                                                    node_numbers.end());
     Eigen::VectorXd emissivity =

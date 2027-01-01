@@ -18,6 +18,7 @@
 #include "pycanha-core/gmm/scene/geometry_item.hpp"
 #include "pycanha-core/radiative/materials.hpp"
 #include "pycanha-core/radiative/scene_part.hpp"
+#include "pycanha-core/tmm/submodels.hpp"
 
 namespace pycanha {
 class ThermalModel;
@@ -39,6 +40,13 @@ class GeometryModel {
     GeometryModel& operator=(GeometryModel&&) noexcept = default;
 
     [[nodiscard]] const std::string& name() const noexcept;
+
+    // Names and ids of the submodels the sides of the items refer to. A
+    // geometry has its own until a ThermalModel joins it with a network; from
+    // then on both have the same one.
+    [[nodiscard]] SubmodelRegistry& submodels() noexcept;
+    [[nodiscard]] const SubmodelRegistry& submodels() const noexcept;
+    [[nodiscard]] std::shared_ptr<SubmodelRegistry> submodels_ptr() noexcept;
 
     // Registers `object` (and its whole unregistered subtree) under
     // `parent_name` (root when empty). Assigns fresh GeometryIds, sets the
@@ -92,8 +100,10 @@ class GeometryModel {
     [[nodiscard]] const std::shared_ptr<GeometryGroup>& root_group()
         const noexcept;
 
-    // Reverse node -> face_ids lookup, rebuilt from node_numbers at mesh build.
-    [[nodiscard]] std::span<const FaceId> faces_of_node(NodeNum node_num) const;
+    // Reverse node -> face_ids lookup, rebuilt from the nodes of the faces at
+    // mesh build.
+    [[nodiscard]] std::span<const FaceId> faces_of_node(
+        NodeNum node_num, SubmodelId submodel = ROOT_SUBMODEL) const;
 
     // Splits the model mesh into rigid parts for the raytracer: one part per
     // named geometry in `split` (group, cut group or item — its whole subtree
@@ -142,6 +152,7 @@ class GeometryModel {
 
     std::string _name;
     std::shared_ptr<GeometryGroup> _root;
+    std::shared_ptr<SubmodelRegistry> _submodels;
 
     std::unordered_map<std::string, GeometryId> _name_to_id;
     std::unordered_map<std::uint64_t, std::string> _id_to_name;
@@ -159,7 +170,7 @@ class GeometryModel {
     mutable bool _mesh_dirty = true;
     mutable TriMeshF _cached_mesh;
     mutable bool _faces_of_node_dirty = true;
-    mutable std::unordered_map<NodeNum, std::vector<FaceId>>
+    mutable std::unordered_map<NodeKey, std::vector<FaceId>>
         _cached_faces_of_node;
 };
 

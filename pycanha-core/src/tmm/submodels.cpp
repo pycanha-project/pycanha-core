@@ -4,11 +4,14 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
+
+#include "pycanha-core/globals.hpp"
 
 namespace pycanha {
 
@@ -21,6 +24,53 @@ constexpr std::string_view root_name = "root";
 }
 
 }  // namespace
+
+std::pair<std::vector<NodeNum>, std::vector<SubmodelId>> node_key::split(
+    std::span<const NodeKey> keys) {
+    std::pair<std::vector<NodeNum>, std::vector<SubmodelId>> result;
+    auto& [numbers, submodels] = result;
+    numbers.reserve(keys.size());
+    submodels.reserve(keys.size());
+    for (const NodeKey key : keys) {
+        numbers.push_back(number(key));
+        submodels.push_back(submodel(key));
+    }
+    return result;
+}
+
+std::vector<NodeKey> node_key::join(std::span<const NodeNum> numbers,
+                                    std::span<const SubmodelId> submodels) {
+    if (numbers.size() != submodels.size()) {
+        throw std::invalid_argument(
+            std::to_string(submodels.size()) + " submodels for " +
+            std::to_string(numbers.size()) + " node numbers");
+    }
+    std::vector<NodeKey> keys;
+    keys.reserve(numbers.size());
+    for (std::size_t entry = 0; entry < numbers.size(); ++entry) {
+        const NodeNum node = numbers[entry];
+        const auto id = std::to_underlying(submodels[entry]);
+        if (!is_valid_node_num(node) || id > MAX_SUBMODEL_ID) {
+            throw std::invalid_argument(
+                "No node can have the number " + std::to_string(node) +
+                " and the submodel id " + std::to_string(id));
+        }
+        keys.push_back(node == -1 ? NodeKey{-1} : make(node, submodels[entry]));
+    }
+    return keys;
+}
+
+std::string detail::node_key_label(const SubmodelRegistry& submodels,
+                                   NodeKey key) {
+    if (!node_key::in_submodel(key)) {
+        return std::to_string(key);
+    }
+    const SubmodelId submodel = node_key::submodel(key);
+    return (submodels.contains(submodel)
+                ? submodels.name(submodel)
+                : "#" + std::to_string(std::to_underlying(submodel))) +
+           ":" + std::to_string(node_key::number(key));
+}
 
 SubmodelRegistry::SubmodelRegistry()
     : _names{std::string(root_name)},

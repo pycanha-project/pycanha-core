@@ -163,6 +163,10 @@ TmmBuildReport build_tmm_from_gmm(ThermalModel& model,
             });
     }
 
+    if (std::ranges::any_of(parts, &NetworkPart::has_submodel_nodes)) {
+        gmm::detail::check_submodels(model.gmm());
+    }
+
     PYCANHA_PROFILE_SCOPE("build_tmm_from_gmm: commit");
     return commit_network_parts(tmm, parts, options);
 }

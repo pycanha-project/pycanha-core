@@ -1,15 +1,21 @@
 #include <array>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <cstdint>
+#include <span>
+#include <stdexcept>
 #include <vector>
 
 #include "pycanha-core/globals.hpp"
 #include "pycanha-core/gmm/ids.hpp"
 #include "pycanha-core/radiative/aggregate.hpp"
 #include "pycanha-core/radiative/results.hpp"
+#include "pycanha-core/tmm/submodels.hpp"
 
 namespace rad = pycanha::radiative;
 using pycanha::NodeNum;
+using pycanha::ROOT_SUBMODEL;
+using pycanha::SubmodelId;
 using pycanha::gmm::NO_NODE;
 
 namespace {
@@ -180,6 +186,67 @@ TEST_CASE("radiative aggregate: virtual bucket columns map to nodes",
     REQUIRE(node_value(mapped.matrix, 0, 2) == Catch::Approx(0.5));
     REQUIRE(node_value(mapped.matrix, 1, 2) == Catch::Approx(0.5));
     REQUIRE(node_value(mapped.matrix, 0, 1) == Catch::Approx(0.25));
+}
+
+namespace {
+
+// Faces of nodes 1, ctr:1, plm:1, none and ctr:1, and the same network
+// numbered 1, 2, 3.
+constexpr auto ctr = static_cast<SubmodelId>(std::uint16_t{1});
+constexpr auto plm = static_cast<SubmodelId>(std::uint16_t{2});
+constexpr std::array<NodeNum, 5> repeated_numbers = {1, 1, 1, NO_NODE, 1};
+constexpr std::array<SubmodelId, 5> face_submodels = {ROOT_SUBMODEL, ctr, plm,
+                                                      ctr, ctr};
+constexpr std::array<NodeNum, 5> own_numbers = {1, 2, 3, NO_NODE, 2};
+
+}  // namespace
+
+TEST_CASE("radiative aggregate: one number in three submodels is three nodes",
+          "[radiative][submodels]") {
+    std::vector<Eigen::Triplet<double>> entries;
+    for (rad::SparseIndex row = 0; row < 5; ++row) {
+        for (rad::SparseIndex col = row; col < 5; ++col) {
+            entries.emplace_back(row, col, 1.0 + row + (0.1 * col));
+        }
+    }
+    const rad::SparseMatrix matrix = make_csr(5, 5, entries);
+
+    const auto result =
+        rad::aggregate_matrix(matrix, repeated_numbers, face_submodels);
+    const auto expected = rad::aggregate_matrix(matrix, own_numbers);
+    REQUIRE(result.matrix.toDense() == expected.matrix.toDense());
+    REQUIRE(result.intra_node_total == expected.intra_node_total);
+    REQUIRE(rad::aggregate_matrix(matrix, repeated_numbers, face_submodels,
+                                  repeated_numbers, face_submodels)
+                .matrix.toDense() ==
+            rad::aggregate_matrix(matrix, own_numbers, own_numbers)
+                .matrix.toDense());
+}
+
+TEST_CASE("radiative aggregate: nodes and fluxes with submodels",
+          "[radiative][submodels]") {
+    const auto [nodes, ids] =
+        rad::aggregate_nodes(repeated_numbers, face_submodels);
+    REQUIRE(nodes == std::vector<NodeNum>{1, 1, 1});
+    REQUIRE(ids == std::vector<SubmodelId>{ROOT_SUBMODEL, ctr, plm});
+
+    constexpr std::array<double, 5> areas = {1.0, 2.0, 3.0, 4.0, 5.0};
+    const Eigen::VectorXd flux = Eigen::VectorXd::LinSpaced(5, 10.0, 50.0);
+    REQUIRE(
+        rad::aggregate_flux(flux, repeated_numbers, face_submodels, areas) ==
+        rad::aggregate_flux(flux, own_numbers, areas));
+}
+
+TEST_CASE("radiative aggregate: submodels that do not fit the faces",
+          "[radiative][submodels]") {
+    // One submodel per face, and a number a node can have.
+    const auto submodels = std::span(face_submodels);
+    REQUIRE_THROWS_AS(
+        rad::aggregate_nodes(repeated_numbers, submodels.first(4U)),
+        std::invalid_argument);
+    constexpr std::array<NodeNum, 1> too_large = {pycanha::MAX_NODE_NUM + 1};
+    REQUIRE_THROWS_AS(rad::aggregate_nodes(too_large, submodels.first(1U)),
+                      std::invalid_argument);
 }
 
 TEST_CASE("radiative aggregate: flux to watts per node", "[radiative]") {

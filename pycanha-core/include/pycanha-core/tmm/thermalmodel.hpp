@@ -26,6 +26,10 @@ class ThermalMathematicalModel;
 class ThermalModel {
   public:
     explicit ThermalModel(const std::string& model_name);
+    /// Joins a network and a geometry. From then on they have one submodel
+    /// registry: that of the one that has submodels, or either when both have
+    /// the same names with the same ids. Throws std::invalid_argument when
+    /// both have submodels and they differ, or for a null pointer.
     ThermalModel(std::string model_name,
                  std::shared_ptr<ThermalMathematicalModel> tmm,
                  std::shared_ptr<gmm::GeometryModel> gmm);
@@ -43,6 +47,12 @@ class ThermalModel {
 
     [[nodiscard]] gmm::GeometryModel& gmm() noexcept;
     [[nodiscard]] const gmm::GeometryModel& gmm() const noexcept;
+
+    /// Names and ids of the submodels, for the network, the geometry and the
+    /// formulas. To remove one, use tmm().remove_submodel, which removes its
+    /// nodes too.
+    [[nodiscard]] SubmodelRegistry& submodels() noexcept;
+    [[nodiscard]] const SubmodelRegistry& submodels() const noexcept;
 
     [[nodiscard]] Parameters& parameters() noexcept;
     [[nodiscard]] const Parameters& parameters() const noexcept;
@@ -68,8 +78,11 @@ class ThermalModel {
     [[nodiscard]] conduction::TmmBuildReport build_tmm_from_gmm(
         const conduction::TmmBuildOptions& options = {});
 
-    /// Moves every submodel node to ROOT and back, see
-    /// ThermalMathematicalModel::flatten and unflatten.
+    /// Moves every submodel node to ROOT and back, in the network and in the
+    /// geometry, see ThermalMathematicalModel::flatten and unflatten. The
+    /// mapping has the nodes of the faces too, in the network or not. A side
+    /// of the geometry goes back to its submodel when all its faces do; one
+    /// changed so that they do not stays in ROOT, with a warning.
     FlattenMapping flatten();
     FlattenMapping flatten(std::span<const SubmodelId> submodels,
                            std::span<const NodeNum> offsets);
@@ -82,9 +95,8 @@ class ThermalModel {
         const std::optional<std::string>& new_name = std::nullopt,
         bool with_thermal_data = false) const;
 
-    /// A flattened copy of the model and its geometry, see
-    /// ThermalMathematicalModel::flattened. The geometry refers only to ROOT
-    /// nodes, whose numbers flatten keeps, so it needs no change.
+    /// A flattened copy of the model and its geometry, see flatten and
+    /// ThermalMathematicalModel::flattened.
     [[nodiscard]] std::pair<std::shared_ptr<ThermalModel>, FlattenMapping>
     flattened(const std::optional<std::string>& new_name = std::nullopt,
               bool with_thermal_data = false) const;
@@ -95,6 +107,13 @@ class ThermalModel {
               bool with_thermal_data = false) const;
 
   private:
+    /// Gives the network and the geometry one submodel registry.
+    void join_submodels();
+    /// Flattens the network and the geometry with offsets[id], or throws
+    /// std::invalid_argument and changes neither.
+    FlattenMapping flatten_with(
+        std::span<const std::optional<NodeNum>> offsets);
+
     std::string _name;
     std::shared_ptr<ThermalMathematicalModel> _tmm;
     std::shared_ptr<gmm::GeometryModel> _gmm;

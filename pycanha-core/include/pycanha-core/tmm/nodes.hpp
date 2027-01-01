@@ -84,6 +84,8 @@ class Nodes {
     friend class Couplings;
     friend class ThermalNetwork;
     friend class ThermalMathematicalModel;
+    // Gives the network and the geometry one submodel registry.
+    friend class ThermalModel;
     // Marks the node quantities its formulas target (see formula_mark).
     friend class Formulas;
     // Merges a generator's new network into these nodes.
@@ -116,8 +118,10 @@ class Nodes {
     // The concatenated vector [_diff_node_keys, _bound_node_keys] holds the
     // key of every node of the model in internal order.
 
-    /// Names and ids of the submodels.
-    SubmodelRegistry _submodels;
+    /// Names and ids of the submodels. Shared with the geometry of the
+    /// thermal model, see share_submodels; a copy of the nodes has its own.
+    std::shared_ptr<SubmodelRegistry> _submodels =
+        std::make_shared<SubmodelRegistry>();
 
   public:
     // NOLINTBEGIN(readability-identifier-naming)
@@ -394,6 +398,7 @@ class Nodes {
     /// Every existing submodel, ROOT first, then by id.
     [[nodiscard]] std::vector<SubmodelId> submodel_ids() const;
     [[nodiscard]] const SubmodelRegistry& submodels() const noexcept;
+    [[nodiscard]] std::shared_ptr<SubmodelRegistry> submodels_ptr() noexcept;
     /// Whether any node belongs to a submodel other than ROOT.
     [[nodiscard]] bool has_submodel_nodes() const noexcept;
 
@@ -718,6 +723,12 @@ class Nodes {
         const NodeBatch& batch, std::span<const NodeKey> keys,
         bool keys_are_numbers,
         const std::function<std::string(std::size_t)>& invalid_message);
+
+    /// Takes `submodels` as the registry. It must have every submodel of the
+    /// nodes, with its id.
+    void share_submodels(std::shared_ptr<SubmodelRegistry> submodels) noexcept {
+        _submodels = std::move(submodels);
+    }
 
     void add_observer(Couplings* couplings) noexcept;
     void remove_observer(Couplings* couplings) noexcept;

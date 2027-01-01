@@ -7,6 +7,8 @@
 #include <memory>
 #include <ranges>
 #include <span>
+#include <stdexcept>
+#include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -18,6 +20,7 @@
 #include "pycanha-core/gmm/ids.hpp"
 #include "pycanha-core/gmm/mesh/mesh_options.hpp"
 #include "pycanha-core/gmm/mesh/node_numbering.hpp"
+#include "pycanha-core/gmm/mesh/thermal_mesh.hpp"
 #include "pycanha-core/gmm/mesh/trimesh.hpp"
 #include "pycanha-core/gmm/ops/transform.hpp"
 #include "pycanha-core/gmm/scene/coordinate_transformation.hpp"
@@ -201,8 +204,8 @@ TriMeshD concatenate_at(std::span<const TriMeshD> pieces,
     combined.vertices.resize(total_vertices, 3);
     combined.triangles.resize(total_triangles, 3);
     combined.face_ids.resize(total_triangles);
-    combined.node_numbers.setConstant(static_cast<Eigen::Index>(total_faces),
-                                      NO_NODE);
+    TriMeshD::NodeKeyVector node_keys = TriMeshD::NodeKeyVector::Constant(
+        static_cast<Eigen::Index>(total_faces), NO_NODE);
     combined.primitives.reserve(total_ranges);
 
     Eigen::Index vertex_offset = 0;
@@ -224,9 +227,9 @@ TriMeshD concatenate_at(std::span<const TriMeshD> pieces,
             combined.face_ids.segment(triangle_offset, piece.face_ids.rows()) =
                 (piece.face_ids.array() + face_offset).matrix();
         }
-        if (piece.node_numbers.rows() > 0) {
-            combined.node_numbers.segment(
-                face_offset, piece.node_numbers.rows()) = piece.node_numbers;
+        if (piece.node_keys().rows() > 0) {
+            node_keys.segment(face_offset, piece.node_keys().rows()) =
+                piece.node_keys();
         }
         for (const auto& range : piece.primitives) {
             combined.primitives.push_back(TriMeshD::PrimitiveRange{
@@ -238,6 +241,7 @@ TriMeshD concatenate_at(std::span<const TriMeshD> pieces,
         vertex_offset += piece.vertices.rows();
         triangle_offset += piece.triangles.rows();
     }
+    combined.set_node_keys(std::move(node_keys));
 
     return combined;
 }
@@ -251,6 +255,31 @@ TriMeshD concatenate_in_order(std::span<const TriMeshD> pieces) {
         next_face += piece.nf();
     }
     return concatenate_at(pieces, face_offsets);
+}
+
+void check_submodels(const GeometryModel& model) {
+    std::string sides;
+    for (const auto& object : model.children_recursive()) {
+        const auto* item = dynamic_cast<const GeometryItem*>(object.get());
+        if (item == nullptr) {
+            continue;
+        }
+        const ThermalMesh& mesh = item->thermal_mesh();
+        for (const auto& [side, submodel] :
+             {std::pair{1U, mesh.get_node1_submodel()},
+              std::pair{2U, mesh.get_node2_submodel()}}) {
+            if (mesh.is_side_active(side) &&
+                !model.submodels().contains(submodel)) {
+                sides += (sides.empty() ? "'" : ", '") + item->name() +
+                         "' side " + std::to_string(side) + " (id " +
+                         std::to_string(std::to_underlying(submodel)) + ")";
+            }
+        }
+    }
+    if (!sides.empty()) {
+        throw std::invalid_argument(
+            "The geometry has nodes in submodels that do not exist: " + sides);
+    }
 }
 
 TriMeshD resolve_subtree(const Geometry& root) {

@@ -83,7 +83,7 @@ TEST_CASE("GeometryModel builds a world mesh with primitive provenance",
     REQUIRE(mesh.vertices.rows() > 0);
     REQUIRE(mesh.triangles.rows() > 0);
     REQUIRE(mesh.face_ids.rows() == mesh.triangles.rows());
-    REQUIRE(mesh.node_numbers.rows() == static_cast<Eigen::Index>(mesh.nf()));
+    REQUIRE(mesh.node_numbers().rows() == static_cast<Eigen::Index>(mesh.nf()));
 
     // Two primitives (panel, tube), each owning a disjoint face_id range.
     REQUIRE(mesh.primitives.size() == 2U);

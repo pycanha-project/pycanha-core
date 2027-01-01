@@ -49,7 +49,7 @@ Nodes::Nodes(const Nodes& other)
     : estimated_number_of_nodes(other.estimated_number_of_nodes),
       _diff_node_keys(other._diff_node_keys),
       _bound_node_keys(other._bound_node_keys),
-      _submodels(other._submodels),
+      _submodels(std::make_shared<SubmodelRegistry>(*other._submodels)),
       T_vector(other.T_vector),
       C_vector(other.C_vector),
       qs_vector(other.qs_vector),
@@ -86,7 +86,7 @@ Nodes& Nodes::operator=(const Nodes& other) {
         estimated_number_of_nodes = other.estimated_number_of_nodes;
         _diff_node_keys = other._diff_node_keys;
         _bound_node_keys = other._bound_node_keys;
-        _submodels = other._submodels;
+        *_submodels = *other._submodels;
         T_vector = other.T_vector;
         C_vector = other.C_vector;
         qs_vector = other.qs_vector;
@@ -465,7 +465,7 @@ void Nodes::add_node(Node& node, SubmodelId submodel) {
 
     Index insert_idx = 0;
 
-    if (!_submodels.contains(submodel)) {
+    if (!_submodels->contains(submodel)) {
         SPDLOG_LOGGER_ERROR(pycanha::get_logger(),
                             "Node {} not inserted: there is no submodel with "
                             "id {}.",
@@ -977,7 +977,7 @@ void Nodes::create_node_num_map() const {
     const Index node_count =
         to_idx(_diff_node_keys.size()) + to_idx(_bound_node_keys.size());
     const Index limit = dense_map_limit(node_count);
-    _submodel_tables.resize(_submodels.id_bound());
+    _submodel_tables.resize(_submodels->id_bound());
 
     // Each run of one submodel is sorted, so its ends bound its numbers.
     std::vector<NumberBounds> bounds(_submodel_tables.size());
@@ -1029,7 +1029,7 @@ bool Nodes::store_key_index(NodeKey key, Index index) const {
     }
     const std::size_t slot = slot_of(node_key::submodel(key));
     if (slot >= _submodel_tables.size()) {
-        return false;
+        _submodel_tables.resize(_submodels->id_bound());
     }
     return _submodel_tables[slot].store(node_key::number(key), index, limit);
 }
@@ -1085,7 +1085,7 @@ std::string Nodes::key_label(NodeKey key) const {
     if (!node_key::in_submodel(key)) {
         return std::to_string(key);
     }
-    return _submodels.name(node_key::submodel(key)) + ":" +
+    return _submodels->name(node_key::submodel(key)) + ":" +
            std::to_string(node_key::number(key));
 }
 
@@ -1148,8 +1148,8 @@ std::string Nodes::node_label(NodeNum node_num, SubmodelId submodel) const {
         return std::to_string(node_num);
     }
     const std::string name =
-        _submodels.contains(submodel)
-            ? _submodels.name(submodel)
+        _submodels->contains(submodel)
+            ? _submodels->name(submodel)
             : "#" + std::to_string(std::to_underlying(submodel));
     return name + ":" + std::to_string(node_num);
 }
@@ -1466,23 +1466,22 @@ void Nodes::remove_node(NodeNum node_num, SubmodelId submodel) {
 }
 
 SubmodelId Nodes::add_submodel(std::string_view name) {
-    const SubmodelId submodel = _submodels.add(name);
-    _submodel_tables.resize(_submodels.id_bound());
+    const SubmodelId submodel = _submodels->add(name);
     SPDLOG_LOGGER_DEBUG(pycanha::get_logger(), "Submodel '{}' added, id {}",
-                        _submodels.name(submodel),
+                        _submodels->name(submodel),
                         std::to_underlying(submodel));
     return submodel;
 }
 
 void Nodes::rename_submodel(SubmodelId submodel, std::string_view name) {
-    _submodels.rename(submodel, name);
+    _submodels->rename(submodel, name);
 }
 
 void Nodes::remove_submodel(SubmodelId submodel) {
     if (submodel == ROOT_SUBMODEL) {
         throw std::invalid_argument("The root submodel cannot be removed");
     }
-    const std::string name = _submodels.name(submodel);  // throws if unknown
+    const std::string name = _submodels->name(submodel);  // throws if unknown
     const auto [first_key, last_key] = node_key::range(submodel);
     const auto run = [first_key, last_key](const std::vector<NodeKey>& keys) {
         const auto first = std::ranges::lower_bound(keys, first_key);
@@ -1493,24 +1492,34 @@ void Nodes::remove_submodel(SubmodelId submodel) {
     const auto [diff_first, diff_last] = run(_diff_node_keys);
     const auto [bound_first, bound_last] = run(_bound_node_keys);
     remove_ranges(diff_first, diff_last, bound_first, bound_last);
-    _submodels.remove(submodel);
-    _submodel_tables[slot_of(submodel)] = NumberTable{};
+    _submodels->remove(submodel);
+    if (slot_of(submodel) < _submodel_tables.size()) {
+        _submodel_tables[slot_of(submodel)] = NumberTable{};
+    }
     SPDLOG_LOGGER_INFO(pycanha::get_logger(),
                        "Submodel '{}' removed with its {} nodes", name,
                        diff_last - diff_first + bound_last - bound_first);
 }
 
 std::optional<SubmodelId> Nodes::submodel_id(std::string_view name) const {
-    return _submodels.find(name);
+    return _submodels->find(name);
 }
 
 const std::string& Nodes::submodel_name(SubmodelId submodel) const {
-    return _submodels.name(submodel);
+    return _submodels->name(submodel);
 }
 
-std::vector<SubmodelId> Nodes::submodel_ids() const { return _submodels.ids(); }
+std::vector<SubmodelId> Nodes::submodel_ids() const {
+    return _submodels->ids();
+}
 
-const SubmodelRegistry& Nodes::submodels() const noexcept { return _submodels; }
+const SubmodelRegistry& Nodes::submodels() const noexcept {
+    return *_submodels;
+}
+
+std::shared_ptr<SubmodelRegistry> Nodes::submodels_ptr() noexcept {
+    return _submodels;
+}
 
 bool Nodes::has_submodel_nodes() const noexcept {
     return (!_diff_node_keys.empty() &&
@@ -2507,7 +2516,7 @@ BulkReport Nodes::add_nodes(const NodeBatch& batch, SubmodelId submodel) {
     if (submodel == ROOT_SUBMODEL) {
         return add_nodes(batch);
     }
-    if (!_submodels.contains(submodel)) {
+    if (!_submodels->contains(submodel)) {
         return reject_batch(batch.numbers.size(),
                             "there is no submodel with id " +
                                 std::to_string(std::to_underlying(submodel)));
@@ -2519,7 +2528,7 @@ BulkReport Nodes::add_nodes(const NodeBatch& batch, SubmodelId submodel) {
                              ? node_key::make(node_num, submodel)
                              : invalid_key(position);
     }
-    const std::string& name = _submodels.name(submodel);
+    const std::string& name = _submodels->name(submodel);
     return add_keyed_nodes(batch, keys, /*keys_are_numbers=*/false,
                            [&batch, &name](std::size_t position) {
                                return "node " + name + ":" +
@@ -2541,7 +2550,7 @@ BulkReport Nodes::add_nodes(const NodeBatch& batch,
         const NodeNum node_num = batch.numbers[position];
         const SubmodelId submodel = submodels[position];
         keys[position] =
-            is_valid_node_num(node_num) && _submodels.contains(submodel)
+            is_valid_node_num(node_num) && _submodels->contains(submodel)
                 ? node_key::make(node_num, submodel)
                 : invalid_key(position);
     }
@@ -2550,7 +2559,7 @@ BulkReport Nodes::add_nodes(const NodeBatch& batch,
         [&](std::size_t position) -> std::string {
             const NodeNum node_num = batch.numbers[position];
             const SubmodelId submodel = submodels[position];
-            if (!_submodels.contains(submodel)) {
+            if (!_submodels->contains(submodel)) {
                 return "node " + std::to_string(node_num) +
                        " is in submodel id " +
                        std::to_string(std::to_underlying(submodel)) +
@@ -2558,7 +2567,7 @@ BulkReport Nodes::add_nodes(const NodeBatch& batch,
             }
             const std::string prefix = submodel == ROOT_SUBMODEL
                                            ? std::string{}
-                                           : _submodels.name(submodel) + ":";
+                                           : _submodels->name(submodel) + ":";
             return "node " + prefix + std::to_string(node_num) + out_of_range;
         });
 }

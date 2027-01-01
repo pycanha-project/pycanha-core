@@ -93,6 +93,25 @@ static_assert(submodel_base == 2 * number_bias);
                : key;
 }
 
+/// Whether some node can have this key.
+[[nodiscard]] constexpr bool is_valid(NodeKey key) noexcept {
+    return key >= MIN_NODE_NUM &&
+           submodel(key) <= SubmodelId{MAX_SUBMODEL_ID} &&
+           is_valid_node_num(number(key));
+}
+
+/// The numbers and the submodels of the nodes with these keys. A key of -1,
+/// a face without a node, gives the number -1 in ROOT.
+[[nodiscard]] std::pair<std::vector<NodeNum>, std::vector<SubmodelId>> split(
+    std::span<const NodeKey> keys);
+
+/// The keys of the nodes with these numbers and submodels: the inverse of
+/// split. The number -1 is a face without a node, in any submodel, and gives
+/// the key -1. Throws std::invalid_argument when the lengths differ, or for a
+/// number or a submodel id no node can have.
+[[nodiscard]] std::vector<NodeKey> join(std::span<const NodeNum> numbers,
+                                        std::span<const SubmodelId> submodels);
+
 /// First key of submodel `submodel` (ROOT: the smallest valid number), and
 /// one past its last key.
 [[nodiscard]] constexpr std::pair<NodeKey, NodeKey> range(
@@ -118,8 +137,13 @@ struct SubmodelColumn {
     }
 };
 
+class Nodes;
+
 /**
  * @brief Names and ids of the submodels of one model.
+ *
+ * The network and the geometry of a thermal model share one registry and hold
+ * only ids, so a rename here reaches both, and the formulas too.
  *
  * Names are case-insensitive: they are stored in lower case, must start with
  * a letter and contain only letters, digits and '_'. "root" is reserved for
@@ -128,6 +152,9 @@ struct SubmodelColumn {
  * others.
  */
 class SubmodelRegistry {
+    // Removes a submodel together with its nodes.
+    friend class Nodes;
+
   public:
     SubmodelRegistry();
 
@@ -138,10 +165,6 @@ class SubmodelRegistry {
     /// Renames a submodel. Throws std::invalid_argument for ROOT, an unknown
     /// id, or an invalid or taken name.
     void rename(SubmodelId id, std::string_view name);
-
-    /// Forgets a submodel (its nodes are removed by the caller). Throws
-    /// std::invalid_argument for ROOT or an unknown id.
-    void remove(SubmodelId id);
 
     /// The id of a submodel name (any case), if it exists. "root" gives ROOT.
     [[nodiscard]] std::optional<SubmodelId> find(std::string_view name) const;
@@ -171,7 +194,17 @@ class SubmodelRegistry {
     [[nodiscard]] static std::optional<std::string> normalize(
         std::string_view name);
 
+    /// Whether both have the same names with the same ids, and gave out the
+    /// same ids so far.
+    [[nodiscard]] bool operator==(const SubmodelRegistry& other) const {
+        return _names == other._names;
+    }
+
   private:
+    /// Forgets a submodel (its nodes are removed by the caller). Throws
+    /// std::invalid_argument for ROOT or an unknown id.
+    void remove(SubmodelId id);
+
     // Indexed by id; an empty string marks a removed id.
     std::vector<std::string> _names;
     std::unordered_map<std::string, SubmodelId> _ids_by_name;
@@ -189,6 +222,11 @@ struct FlattenMapping {
 };
 
 namespace detail {
+
+/// A node key as text: "12" for ROOT, "panel:12" for a node of submodel
+/// "panel", "#7:12" for a submodel id 7 that `submodels` does not have.
+[[nodiscard]] std::string node_key_label(const SubmodelRegistry& submodels,
+                                         NodeKey key);
 
 /// The nodes a renumbering gives a new key: their old keys, sorted, with the
 /// new key of each; and the same pairs sorted by new key.

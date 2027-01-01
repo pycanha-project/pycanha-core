@@ -90,7 +90,7 @@ TEST_CASE("Mesh assembly of many items is correct and single-pass",
     REQUIRE(mesh.triangles.rows() == static_cast<Eigen::Index>(count) * 2);
     REQUIRE(mesh.vertices.rows() == static_cast<Eigen::Index>(count) * 4);
     REQUIRE(mesh.face_ids.rows() == mesh.triangles.rows());
-    REQUIRE(mesh.node_numbers.rows() == static_cast<Eigen::Index>(mesh.nf()));
+    REQUIRE(mesh.node_numbers().rows() == static_cast<Eigen::Index>(mesh.nf()));
     // Face ids are contiguous and even across every piece.
     REQUIRE(mesh.face_ids.minCoeff() == 0U);
     REQUIRE(mesh.face_ids.maxCoeff() ==
