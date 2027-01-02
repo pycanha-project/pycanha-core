@@ -4,6 +4,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 #include <catch2/generators/catch_generators_range.hpp>
+#include <cmath>
 #include <initializer_list>
 #include <memory>
 #include <stdexcept>
@@ -266,11 +267,36 @@ TEST_CASE("check_isolated_nodes stops a solve with isolated nodes",
     REQUIRE(solve_error(*solver).contains("the matrix is singular: node 1"));
     REQUIRE_FALSE(solver->converged());
     model->conductive_couplings().set_coupling_value(3, 9, 0.5);
-    for (const int number : {1, 2, 3}) {
+    // Node 4 too: a solve that stops can leave any temperature in every node.
+    for (const int number : {1, 2, 3, 4}) {
         model->nodes().set_T(number, 300.0);
     }
     REQUIRE(solve_error(*solver).empty());
     REQUIRE(model->nodes().get_T(3) == Catch::Approx(282.0));
+}
+
+TEST_CASE("A solve that isolated nodes stop leaves finite temperatures",
+          "[solver][isolated]") {
+    Settings settings = GENERATE(from_range(configurations()));
+    settings.check_isolated_nodes = true;
+    const bool transient = GENERATE(false, true);
+    INFO(settings.to_string());
+    // Rounding decides how an iteration on old factors ends on a singular
+    // matrix, so one chain would prove nothing.
+    for (int chain = 0; chain < 20; ++chain) {
+        const Model model = make_chain(/*path=*/0.5, /*capacity=*/0.0);
+        model->conductive_couplings().set_coupling_value(1, 2,
+                                                         0.1 + (0.01 * chain));
+        const auto solver = make_solver(model, transient, settings);
+        solver->initialize();
+        REQUIRE(solve_error(*solver).empty());
+        model->conductive_couplings().set_coupling_value(3, 9, 0.0);
+        REQUIRE(
+            solve_error(*solver).contains("the matrix is singular: node 1"));
+        for (const int number : {1, 2, 3, 4}) {
+            REQUIRE(std::isfinite(model->nodes().get_T(number)));
+        }
+    }
 }
 
 TEST_CASE("check_isolated_nodes finds a path that closes in the run",

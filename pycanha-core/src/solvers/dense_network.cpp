@@ -259,7 +259,8 @@ class FactorReuse {
         return work_size(size) * double_bytes;
     }
 
-    // Solves matrix x = b from the x given; false when it does not converge.
+    // Solves matrix x = b from the x given; false when it does not converge
+    // or its solution is not finite.
     [[nodiscard]] bool solve(const DenseMatrix& matrix,
                              const DenseFactors& factors, Eigen::VectorXd& b,
                              Eigen::VectorXd& x, int threads) {
@@ -309,7 +310,8 @@ class FactorReuse {
         MKL_INT iterations = 0;
         dfgmres_get(&size, x.data(), b.data(), &request, _ipar.data(),
                     _dpar.data(), work.data(), &iterations);
-        return request == 0;
+        // On a singular matrix it can report success with a solution of NaN.
+        return request == 0 && x.allFinite();
     }
 
   private:

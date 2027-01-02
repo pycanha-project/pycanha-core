@@ -1,5 +1,6 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <limits>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -101,6 +102,29 @@ TEST_CASE("A transient stops at the first step that ends below 0 K",
     const auto& output = solver.output_model().T().values();
     REQUIRE(output(1, 0) == Catch::Approx(132.0));
     REQUIRE(output(2, 0) == Catch::Approx(31.2));
+}
+
+TEST_CASE("A temperature that is not a number is an error", "[solver]") {
+    // Node 5 has a path of its own, so node 3 converges without it.
+    const Model model = make_node(/*load=*/1.0, /*sink_temperature=*/280.0);
+    Node node(5);
+    node.set_T(300.0);
+    node.set_C(10.0);
+    model->add_node(node);
+    model->add_conductive_coupling(5, 4, 0.5);
+    model->nodes().set_qi(5, std::numeric_limits<double>::quiet_NaN());
+
+    std::unique_ptr<Solver> solver;
+    SECTION("Steady state") { solver = std::make_unique<SteadyState>(model); }
+    SECTION("Transient") {
+        solver = std::make_unique<CrankNicolson>(model);
+        solver->set("end_time", 100.0);
+        solver->set("time_step", 10.0);
+    }
+    REQUIRE(solve_error(*solver).contains(
+        "the temperature of node 5 is not a finite number"));
+    REQUIRE_FALSE(solver->converged());
+    REQUIRE(solver->report().status == SolveStatus::FAILED);
 }
 
 TEST_CASE("A temperature of 0 K is no error", "[solver]") {

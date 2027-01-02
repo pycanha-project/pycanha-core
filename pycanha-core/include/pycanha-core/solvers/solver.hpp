@@ -355,9 +355,10 @@ class Solver {
     /// singular.
     void check_isolated_nodes(const VectorXd& capacity);
 
-    /// Throws std::runtime_error when a diffusive node is below 0 K by more
-    /// than the tolerance. Only for the temperatures a loop ends with: an
-    /// iteration may pass below 0 K on the way to the solution.
+    /// Throws std::runtime_error when the temperature of a diffusive node is
+    /// not finite, or below 0 K by more than the tolerance. Only for the
+    /// temperatures a loop ends with: an iteration may pass below 0 K on the
+    /// way to the solution.
     void check_temperatures() const;
 
     /// Starts the relaxation of a solve(): call after

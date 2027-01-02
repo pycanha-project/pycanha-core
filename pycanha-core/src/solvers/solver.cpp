@@ -314,6 +314,18 @@ int Solver::threads_now() const noexcept {
 }
 
 void Solver::check_temperatures() const {
+    // First: a comparison with NaN does not find it.
+    if (!Td.allFinite()) {
+        Index node = 0;
+        while (std::isfinite(Td[node])) {
+            ++node;
+        }
+        throw std::runtime_error(std::format(
+            "{}: the temperature of node {} is not a finite number. Check the "
+            "starting temperatures, the loads, the capacities and the "
+            "couplings",
+            name(), tmm.nodes().node_label_from_idx(node)));
+    }
     Index coldest = 0;
     if (nd == 0 || Td.minCoeff(&coldest) >= -_resolved.tolerance) {
         return;
