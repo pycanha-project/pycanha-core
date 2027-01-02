@@ -17,7 +17,7 @@ Formulas are stored by target. `find(target)` and `contains(target)` look one up
 
 ## Evaluation order
 
-Formulas run in insertion order, so a formula may read what an earlier one set. During a solve the model applies all formulas at every callback, after updating `time` and the tables evaluated at a parameter, and before the C and Python user callbacks. A steady-state solve also applies them once before its first linear solve, so it starts from the parameters as they are, and a transient applies them before its first step. A value written by hand on something a formula writes is therefore replaced when the next solve starts. A removed formula leaves the order of the others unchanged; a formula added again goes to the end.
+Formulas run in insertion order, so a formula may read what an earlier one set. During a solve the model applies all formulas at every callback, after updating `time` and the tables evaluated at a parameter, and before the C and Python user callbacks. The solver's `initialize()` applies them once, a transient's at its start time. A steady-state solve also applies them once before its first linear solve, so it starts from the parameters as they are, and a transient applies them before its first step. A value written by hand on something a formula writes is therefore replaced at the next `initialize()` or `solve()`. A removed formula leaves the order of the others unchanged; a formula added again goes to the end.
 
 Two switches turn parts of this off, independently and at any time:
 
@@ -191,6 +191,6 @@ pycanha has two process-wide thread counts:
 - `pycanha::solver_threads()`: the solvers (where `Settings::threads` is 0) and the formulas. By default MKL's own setting in builds with MKL (`MKL_NUM_THREADS`, else the physical cores), the physical cores otherwise.
 - `pycanha::application_threads()`: the boolean cuts of the geometry, the conduction network and node areas built from it, and the assembly of the radiative matrices. By default every logical CPU, because the cuts run faster with two threads per core.
 
-`pycanha::set_threads(n)` sets both for the whole process and `set_threads(0)` restores both defaults. `set_solver_threads(n)` and `set_application_threads(n)` set one of them, whatever `set_threads` did before. `physical_cores()` reports the cores with at least one logical CPU in the process's CPU affinity.
+`pycanha::set_threads(n)` sets both for the whole process and `set_threads(0)` restores both defaults. `set_solver_threads(n)` and `set_application_threads(n)` set one of them, whatever `set_threads` did before. A solver keeps the count of its `initialize()`: a higher count afterwards only gives a WARN, and with a lower one `solve()` throws until `initialize()` is called again. `physical_cores()` reports the cores with at least one logical CPU in the process's CPU affinity.
 
 `debug_formulas = true` applies the formulas one at a time and logs each target and value at INFO. It is slower and meant for tracing.

@@ -387,8 +387,7 @@ TEST_CASE("SteadyState refactorizes when a coupling changes every iteration",
 TEST_CASE("SteadyState reports a floating group of nodes without crashing",
           "[solver][steady]") {
     // The matrix is singular: the factorization stops at a zero pivot or
-    // PARDISO perturbs it. Both are reported as a failure and leave the
-    // temperatures untouched.
+    // PARDISO perturbs it. Both throw and leave the temperatures untouched.
     const auto config =
         GENERATE(from_range(direct_configs(/*radiation=*/true)));
     const bool radiation = GENERATE(false, true);
@@ -397,7 +396,7 @@ TEST_CASE("SteadyState reports a floating group of nodes without crashing",
     SteadyState solver(model);
     configure(solver, config.settings, 1e-6);
     solver.initialize();
-    solver.solve();
+    REQUIRE_THROWS_AS(solver.solve(), std::runtime_error);
     REQUIRE_FALSE(solver.converged());
     REQUIRE(model->nodes().get_T(1) == 300.0);
 }

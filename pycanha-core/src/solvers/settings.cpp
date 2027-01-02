@@ -279,6 +279,7 @@ constexpr int default_max_iterations = 10;
 constexpr double default_relaxation = 1.0;
 constexpr bool default_reuse_factors = false;
 constexpr bool default_fixed_couplings = false;
+constexpr bool default_check_isolated_nodes = false;
 constexpr int default_threads = 0;
 constexpr double default_time = 0.0;
 constexpr CapacityScheme default_capacity_scheme = CapacityScheme::AVERAGE_RATE;
@@ -664,7 +665,7 @@ using R = ResolvedSettings;
 
 // Resolution walks the table in order: a default or an applicability rule
 // may only read fields above it.
-constexpr std::size_t field_count = 29;
+constexpr std::size_t field_count = 30;
 constexpr std::array<FieldEntry, field_count> field_table{
     field<Path<&S::tolerance>, Path<&R::tolerance>,
           &constant<default_tolerance>, &positive>(
@@ -801,8 +802,13 @@ constexpr std::array<FieldEntry, field_count> field_table{
                                 .group = "",
                                 .doc = "Threads of the PARDISO and LAPACK "
                                        "calls; 0 uses the global setting, "
-                                       "pycanha::solver_threads().",
-                                .mutability = Mutability::LIVE,
+                                       "pycanha::solver_threads(), as it is "
+                                       "at initialize(). The count stays the "
+                                       "same until the next initialize(): "
+                                       "solve() refuses a global setting "
+                                       "that is lower by then, and warns "
+                                       "about a higher one.",
+                                .mutability = Mutability::INIT,
                                 .solver_types = all_types},
                                &uses_mkl, only_mkl, &threads_reason),
     field<Path<&S::start_time>, Path<&R::start_time>, &constant<default_time>,
@@ -814,13 +820,17 @@ constexpr std::array<FieldEntry, field_count> field_table{
     field<Path<&S::end_time>, Path<&R::end_time>, &constant<default_time>,
           &finite>({.name = "end_time",
                     .group = "",
-                    .doc = "End of the transient [s].",
+                    .doc = "End of the transient [s], where the last step "
+                           "ends. Required.",
                     .mutability = Mutability::INIT,
                     .solver_types = transient_types}),
     field<Path<&S::time_step>, Path<&R::time_step>, &constant<default_time>,
           &positive>({.name = "time_step",
                       .group = "",
-                      .doc = "Time step [s]. Required.",
+                      .doc = "Time step [s]. Required. In a run that is not a "
+                             "whole number of steps the last two are "
+                             "shorter and equal, between half a time_step "
+                             "and a whole one.",
                       .mutability = Mutability::INIT,
                       .solver_types = transient_types}),
     field<Path<&S::output_interval>, Path<&R::output_interval>,
@@ -828,7 +838,8 @@ constexpr std::array<FieldEntry, field_count> field_table{
         {.name = "output_interval",
          .group = "",
          .doc = "Time between stored outputs [s]; 0 stores only the start "
-                "and the end.",
+                "and the end. An output is stored at the end of a step, with "
+                "the time it has.",
          .mutability = Mutability::INIT,
          .solver_types = transient_types}),
     field<Path<&S::output_attributes>, Path<&R::output_attributes>,
@@ -956,6 +967,20 @@ constexpr std::array<FieldEntry, field_count> field_table{
                 "temperature). Default: false.",
          .mutability = Mutability::LIVE,
          .solver_types = transient_types}),
+    field<Path<&S::check_isolated_nodes>, Path<&R::check_isolated_nodes>,
+          &constant<default_check_isolated_nodes>, &any_value<bool>>(
+        {.name = "check_isolated_nodes",
+         .group = "",
+         .doc = "Look for groups of nodes whose temperatures nothing sets at "
+                "the end of every steady state and of every time step, and "
+                "throw when there is one: no path of couplings joins them to "
+                "a boundary node (in a transient, nor to a node with "
+                "capacity). initialize() looks once and only warns; this "
+                "also finds a path that a formula or a callback closes "
+                "later. It costs one pass over the couplings, below 1 % of a "
+                "solve. Default: false.",
+         .mutability = Mutability::LIVE,
+         .solver_types = all_types}),
     field<Path<&S::pardiso, &PardisoSettings::ordering>,
           Path<&R::pardiso, &ResolvedPardiso::ordering>,
           &default_pardiso_ordering, &any_value<PardisoOrdering>>(
@@ -1132,6 +1157,9 @@ void check_transient(const Settings& settings, const ResolvedSettings& resolved,
     const std::string_view type = enum_name(context.solver_type);
     if (!settings.time_step.has_value()) {
         contradictions.push_back(std::format("{} needs time_step", type));
+    }
+    if (!settings.end_time.has_value()) {
+        contradictions.push_back(std::format("{} needs end_time", type));
     }
     if (resolved.end_time < resolved.start_time) {
         contradictions.emplace_back("end_time is before start_time");

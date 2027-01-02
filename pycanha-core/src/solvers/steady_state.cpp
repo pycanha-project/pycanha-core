@@ -2,7 +2,10 @@
 
 #include <spdlog/spdlog.h>
 
+#include <format>
 #include <memory>
+#include <stdexcept>
+#include <string>
 #include <utility>
 
 #include "factorizer.hpp"
@@ -36,6 +39,9 @@ void SteadyState::initialize() {
         }
     }
     compile_formulas();
+    // They give the couplings their values.
+    apply_formulas();
+    warn_isolated_nodes(VectorXd{});
     _network->allocate();
     if (const auto hint = _network->hint(_resolved)) {
         warn(*hint);
@@ -106,7 +112,7 @@ void SteadyState::assemble_rhs() {
     }
 }
 
-bool SteadyState::factorize_and_solve_step() {
+void SteadyState::factorize_and_solve_step() {
     PYCANHA_PROFILE_SCOPE("Steady state factorize and solve");
     const auto start = Clock::now();
     const detail::SolveOutcome outcome = _network->solve(_b, Td_solver);
@@ -114,37 +120,25 @@ bool SteadyState::factorize_and_solve_step() {
                         solver_iter + 1,
                         outcome.factorized ? "computed" : "reused");
 
-    if (!outcome.succeeded) {
-        if (_network->zero_pivot()) {
-            SPDLOG_LOGGER_ERROR(
-                get_logger(),
-                "{}: zero pivot in the {} factorization ({}). The matrix is "
-                "singular: a group of diffusive nodes has no conductive or "
-                "radiative path to a boundary node.",
-                name(), _symmetric ? "Cholesky" : "LU",
-                _network->error_message());
-        } else {
-            SPDLOG_LOGGER_ERROR(get_logger(), "{}: {}.", name(),
-                                _network->error_message());
-        }
-        return false;
-    }
-
     // PARDISO replaces a pivot below 1e-13 relative to the matrix by that
     // value. A matrix diagonally dominant by columns never needs it unless
     // it is singular, and the solution is then meaningless.
-    if (outcome.factorized && _network->perturbed_pivots() > 0) {
-        SPDLOG_LOGGER_ERROR(
-            get_logger(),
-            "{}: {} pivots perturbed in the LU factorization. The matrix is "
-            "singular: a group of diffusive nodes has no conductive or "
-            "radiative path to a boundary node.",
-            name(), _network->perturbed_pivots());
+    const bool perturbed = outcome.succeeded && outcome.factorized &&
+                           _network->perturbed_pivots() > 0;
+    if (!outcome.succeeded || perturbed) {
+        const std::string reason =
+            perturbed ? std::format("{} pivots perturbed",
+                                    _network->perturbed_pivots())
+                      : _network->error_message();
         _network->discard_factors();
-        return false;
+        check_isolated_nodes(VectorXd{});
+        throw std::runtime_error(std::format(
+            "{}: solve failed ({}). The matrix is singular to rounding when a "
+            "path to a boundary node is too weak beside the other couplings, "
+            "or radiative from nodes near 0 K",
+            name(), reason));
     }
     record_linear_solve(start, outcome.factorized);
-    return true;
 }
 
 void SteadyState::solve() {
@@ -206,9 +200,8 @@ void SteadyState::solve() {
         // A zero residual is solved by a zero change, and PARDISO's
         // iteration on old factors fails on a zero right-hand side.
         const bool settled = _resolved.reuse_factors && _b.isZero(0.0);
-        if (!settled && !factorize_and_solve_step()) {
-            finish_solve_report(start, /*failed=*/true);
-            return;
+        if (!settled) {
+            factorize_and_solve_step();
         }
 
         if (_resolved.reuse_factors) {
@@ -232,6 +225,12 @@ void SteadyState::solve() {
         // Judged now, against the trace this solve used: the callback below
         // may trace again at the new temperatures.
         const bool accepted = within_tolerance && retracer_accepts();
+        if (accepted || iterations_done == _resolved.max_iterations) {
+            if (_resolved.check_isolated_nodes) {
+                check_isolated_nodes(VectorXd{});
+            }
+            check_temperatures();
+        }
 
         this->callback_solver_loop();
 

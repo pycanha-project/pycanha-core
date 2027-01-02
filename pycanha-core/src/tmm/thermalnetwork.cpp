@@ -2,6 +2,7 @@
 
 #include <spdlog/spdlog.h>
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <memory>
@@ -10,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "isolated_groups.hpp"
 #include "pycanha-core/globals.hpp"
 #include "pycanha-core/parameters/entity.hpp"
 #include "pycanha-core/tmm/bulk.hpp"
@@ -162,6 +164,32 @@ BulkReport ThermalNetwork::add_nodes(const NodeBatch& batch,
 void ThermalNetwork::synchronize_structure() {
     _conductive_couplings->_couplings.synchronize_structure();
     _radiative_couplings->_couplings.synchronize_structure();
+}
+
+std::vector<std::vector<std::pair<NodeNum, SubmodelId>>>
+ThermalNetwork::isolated_groups(bool transient) {
+    synchronize_structure();
+    Eigen::VectorXd capacity;
+    if (transient) {
+        capacity = Eigen::Map<const Eigen::VectorXd>(
+            _nodes->C_vector.data(), _nodes->get_num_diff_nodes());
+    }
+    const std::vector<std::vector<Index>> found = detail::isolated_groups(
+        conductive_matrices(), radiative_matrices(), capacity);
+    if (found.empty()) {
+        return {};
+    }
+    const auto numbers = _nodes->node_numbers_sm();
+    std::vector<std::vector<std::pair<NodeNum, SubmodelId>>> groups;
+    groups.reserve(found.size());
+    for (const std::vector<Index>& indices : found) {
+        auto& group = groups.emplace_back(indices.size());
+        std::ranges::transform(indices, group.begin(), [&numbers](Index index) {
+            return std::pair{numbers.first[to_sizet(index)],
+                             numbers.second[to_sizet(index)]};
+        });
+    }
+    return groups;
 }
 
 StructureVersions ThermalNetwork::structure_versions() const noexcept {

@@ -24,15 +24,20 @@ namespace pycanha::solvers::transient {
 /**
  * The time and output settings (start_time, end_time, time_step,
  * output_interval, output_attributes, output_name) are read by initialize(),
- * which also creates the output model in the thermal data; time_step is
- * required. The factorization is LU, or Cholesky for a model without
+ * which also creates the output model in the thermal data; end_time and
+ * time_step are required. The run ends at end_time: when it is not a whole
+ * number of time steps, the last two are shorter and equal. With end_time
+ * equal to start_time there is no step, and the start is the only output.
+ * The factorization is LU, or Cholesky for a model without
  * radiative couplings (see Settings: factorization). Every inner iteration
  * reads the couplings and the capacities again, so formulas and callbacks
  * may change them during the run; capacity_scheme sets how a capacity that
  * changes over a step is integrated. A node without capacity needs nothing
  * special: it is in balance at the end of every step (see Settings:
- * zero_capacity_handling), and solve() throws std::runtime_error when a group
- * of such nodes has no path to a node with capacity or to a boundary node.
+ * zero_capacity_handling). Nothing sets the temperatures of a group of such
+ * nodes without a path to a node with capacity or to a boundary node:
+ * initialize() warns about it, and check_isolated_nodes looks for it in every
+ * step.
  * A step that starts with a jump, something a callback wrote after the last
  * step, is made of two implicit halves (see Settings:
  * cn_oscillation_damping), and so is the first step of a run when some node
@@ -48,7 +53,9 @@ namespace pycanha::solvers::transient {
  * not stay in the temperatures. A step whose inner
  * iterations do not converge within max_iterations keeps its last iteration
  * and the run goes on: the first such step logs a WARN, the end of the run
- * one summary WARN, and report() lists them.
+ * one summary WARN, and report() lists them. solve() throws
+ * std::runtime_error when a factorization fails, and when a temperature ends
+ * a step below 0 K; the outputs stored until then stay.
  */
 class CrankNicolson : public Solver {
   public:
@@ -97,6 +104,8 @@ class CrankNicolson : public Solver {
     // Throws std::invalid_argument when the solver is not initialised;
     // otherwise rewinds the time to start_time.
     void restart_solve();
+    // Sets the length of step time_iter.
+    void set_step_length();
     // Called at the start of solve(), with an empty name, and after each of its
     // callbacks, with the name of the callback: for a solver whose results
     // need the formulas initialize() read.
@@ -138,9 +147,6 @@ class CrankNicolson : public Solver {
     void report_damped_steps(int damped);
     // The right-hand side of the step for capacity_scheme.
     void build_rhs();
-    // Throws std::runtime_error when nodes without capacity in the matrix see
-    // only each other: nothing sets their temperatures.
-    void check_isolated_nodes() const;
     void solve_step();
     void release() noexcept;
 
@@ -150,6 +156,11 @@ class CrankNicolson : public Solver {
     double time = 0.0;
     int time_iter = 0;
     int num_time_steps = 0;
+    // The length of the current step [s]: time_step, or _short_step in the
+    // last _short_steps of a run that is not a whole number of time steps.
+    double _step = 0.0;
+    double _short_step = 0.0;
+    int _short_steps = 0;
     int num_outputs = 0;
     int wait_n_dtimes = 0;
     int idata_out = 0;

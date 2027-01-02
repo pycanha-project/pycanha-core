@@ -195,6 +195,7 @@ TEST_CASE("Relaxation applies to the steady state and Crank-Nicolson only",
     Settings settings;
     settings.relaxation = 0.5;
     settings.relaxation_mode = RelaxationMode::ADAPTIVE;
+    settings.end_time = 100.0;
     settings.time_step = 1.0;
     // The sensitivities of the Jacobian propagation follow the plain
     // iteration.
